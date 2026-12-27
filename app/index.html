@@ -41,6 +41,7 @@
   .worker{background:var(--card2);border-radius:12px;padding:12px;margin-top:8px}
   .worker .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-end:6px;background:var(--bad)}
+  .worker .tool{margin:8px 0 4px} .worker .tool .row{margin-top:6px}
   .dot.on{background:var(--ok);box-shadow:0 0 0 3px #3ccf7a33}
   .state{margin-top:6px;font-size:14px}
   .ask{margin-top:10px;padding:10px;border-radius:10px;background:#2b2410;border:1px solid #5a4a12}
@@ -235,6 +236,9 @@ function renderNow(r) {
         <span class="mute">${online ? "متصل" : "غير متصل · " + ago(w.last_seen)}${w.version ? " · v" + esc(w.version) : ""}</span></div>
       <div class="state">${online ? esc(w.state || "") : "شغّل start.bat على الجهاز"}${!w.enabled ? ' · <span style="color:var(--bad)">موقوف عن سحب الطلبات</span>' : ""}</div>
       ${ask}
+      <div class="tool"><span class="mute">طريقة التمكيس${w.save_tool ? "" : " (حسب إعداد الجهاز)"}:</span>
+        <div class="row">${[["fh6auto", "التول الأول"], ["fh6lite_cli", "التول الثاني"]].map(([k, l]) =>
+          `<button class="${w.save_tool === k ? "okb" : "ghost"}" onclick="setTool('${esc(w.name)}','${k}','${l}',this)">${w.save_tool === k ? "✔ " : ""}${l}</button>`).join("")}</div></div>
       <div class="row">
         <button class="ghost" onclick="snap('${esc(w.name)}',this)" ${online ? "" : "disabled"}>📷 شوف الشاشة</button>
         <button class="ghost" onclick="toggleW('${esc(w.name)}',${!w.enabled})">${w.enabled ? "⏸ إيقاف السحب" : "▶ تشغيل السحب"}</button>
@@ -298,6 +302,13 @@ async function decide(name, value, btn) {
   await call("admin.decide", { name, value });
   btn.textContent = "✓ انرسل";
   setTimeout(refresh, 4500);
+}
+async function setTool(name, tool, label, btn) {
+  if (!confirm(`${name}: يمكّس بـ ${label}؟\n(الطلب الشغّال الحين يكمل بطريقته، والتغيير يطبق على الطلب اللي بعده)`)) return;
+  btn.disabled = true;
+  const r = await call("admin.worker_tool", { name, save_tool: tool });
+  if (r && r.ok === false) alert(r.error || "ما تغيّر");
+  refresh();
 }
 async function toggleW(name, enabled) {
   if (!confirm(enabled ? `تشغيل سحب الطلبات على ${name}؟` : `إيقاف سحب الطلبات الجديدة على ${name}؟ (الطلب الحالي يكمل)`)) return;

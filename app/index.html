@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="التمكيس">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>لوحة التمكيس</title>
+<style>
+  :root{--bg:#0e1013;--card:#171a1f;--card2:#1d2127;--line:#262a31;--text:#eceef1;--mute:#8b929c;--acc:#f2b705;--ok:#3ccf7a;--bad:#ff5d5d;--info:#5aa9ff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif}
+  body{padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 84px)}
+  header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
+  header h1{font-size:19px;margin:0}
+  .badge{background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
+  label{display:block;font-size:12px;color:var(--mute);margin:10px 0 5px}
+  input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1115;color:var(--text);font-family:inherit;font-size:16px}
+  textarea{direction:ltr;font-family:Consolas,monospace;height:140px;font-size:13px}
+  button{padding:11px 14px;border:0;border-radius:10px;background:var(--acc);color:#111;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+  button.ghost{background:#252a32;color:var(--text);font-weight:600}
+  button.bad{background:#3a1a1a;color:#ffb3b3}
+  button.okb{background:#173322;color:#9ef0bf}
+  button:disabled{opacity:.5}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .row > button{flex:1 1 auto}
+  .mono{direction:ltr;unicode-bidi:embed;font-family:Consolas,monospace}
+  .mute{color:var(--mute);font-size:13px}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#252a32;white-space:nowrap}
+  .s-queued{color:var(--mute)} .s-logging_in,.s-launching,.s-mixing{color:var(--info)}
+  .s-need_2fa{color:var(--acc)} .s-done{color:var(--ok)} .s-failed,.s-cancelled{color:var(--bad)}
+  .worker{background:var(--card2);border-radius:12px;padding:12px;margin-top:8px}
+  .worker .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-end:6px;background:var(--bad)}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px #3ccf7a33}
+  .state{margin-top:6px;font-size:14px}
+  .ask{margin-top:10px;padding:10px;border-radius:10px;background:#2b2410;border:1px solid #5a4a12}
+  .ask .t{color:#ffe08a;font-size:13px;margin-bottom:6px;font-weight:600}
+  .order{padding:12px 0;border-bottom:1px solid var(--line)}
+  .order:last-child{border-bottom:0}
+  .order .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .order .l2{margin-top:4px;font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+  .order .row button{padding:7px 10px;font-size:12px;flex:0 0 auto}
+  .alert{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .alert:last-child{border-bottom:0}
+  .alert .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:#252a32;font-size:15px}
+  .alert.error .ic{background:#3a1a1a} .alert.warn .ic{background:#2b2410} .alert.done .ic{background:#173322}
+  .alert .tt{font-weight:600;font-size:14px}
+  .alert .bd{font-size:13px;color:var(--mute);margin-top:2px;white-space:pre-wrap}
+  .alert img{margin-top:8px;width:100%;border-radius:8px;border:1px solid var(--line)}
+  .unseen .tt::after{content:"";display:inline-block;width:7px;height:7px;background:var(--acc);border-radius:50%;margin-inline-start:6px;vertical-align:middle}
+  nav{position:fixed;inset:auto 0 0 0;background:#12151a;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+  nav button{flex:1;background:none;color:var(--mute);font-weight:600;font-size:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button .i{font-size:19px}
+  nav button.on{color:var(--acc)}
+  .tab{display:none} .tab.on{display:block}
+  .hide{display:none!important}
+  .banner{padding:12px;border-radius:10px;font-size:14px;line-height:1.7}
+  .banner.warn{background:#2b2410;color:#ffe08a}
+  .banner.ok{background:#12291c;color:#9ef0bf}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+  th{color:var(--mute);font-weight:500;font-size:12px}
+  .modal{position:fixed;inset:0;background:#000c;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal .box{background:var(--card);border-radius:14px;padding:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
+  .modal img{width:100%;border-radius:8px}
+  .log{font-size:12px;color:var(--mute);line-height:1.8}
+  .empty{color:var(--mute);font-size:14px;padding:8px 0}
+  .stat{display:flex;gap:8px;margin-bottom:12px}
+  .stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:11px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة التمكيس <span id="unseen" class="badge hide"></span></h1>
+  <span id="net" class="mute"></span>
+</header>
+
+<div id="login" class="card">
+  <h2>دخول</h2>
+  <label>مفتاح الأدمن</label>
+  <input id="key" type="password" autocomplete="current-password">
+  <div class="row"><button id="b-login">دخول</button></div>
+</div>
+
+<div id="app" class="hide">
+  <!-- الحين -->
+  <section class="tab on" id="t-now">
+    <div id="push-card" class="card hide"></div>
+    <div class="stat">
+      <div><b id="st-q">0</b><span>بالانتظار</span></div>
+      <div><b id="st-a">0</b><span>شغّال</span></div>
+      <div><b id="st-d">0</b><span>تم اليوم</span></div>
+      <div><b id="st-f">0</b><span>فشل اليوم</span></div>
+    </div>
+    <div class="card"><h2>الأجهزة</h2><div id="workers"></div></div>
+    <div class="card"><h2>الطلبات الشغّالة</h2><div id="active"></div></div>
+    <div class="card"><h2>آخر التنبيهات</h2><div id="recent"></div></div>
+  </section>
+
+  <!-- الطلبات -->
+  <section class="tab" id="t-orders">
+    <div class="card">
+      <input id="q" placeholder="بحث بالكود أو الإيميل">
+      <div id="orders" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- التنبيهات -->
+  <section class="tab" id="t-alerts">
+    <div class="card"><div id="alerts"></div></div>
+  </section>
+
+  <!-- الأكواد -->
+  <section class="tab" id="t-codes">
+    <div class="card">
+      <h2>مخزون الأكواد</h2>
+      <table id="stats"></table>
+    </div>
+    <div class="card">
+      <h2>توليد أكواد</h2>
+      <label>المنتج</label><select id="product"></select>
+      <label>العدد</label><input id="count" type="number" value="20" min="1" max="1000" inputmode="numeric">
+      <div class="row"><button id="b-gen">ولّد</button></div>
+      <label>الأكواد (انسخها لسلة)</label>
+      <textarea id="codes" readonly></textarea>
+      <div class="row"><button class="ghost" id="b-copy">نسخ</button><button class="ghost" id="b-share">مشاركة</button></div>
+    </div>
+    <div class="card">
+      <h2>الإعدادات</h2>
+      <div class="row"><button class="ghost" id="b-push2">الإشعارات</button><button class="ghost" id="b-test">تجربة إشعار</button></div>
+      <div class="row"><button class="bad" id="b-logout">تسجيل خروج من اللوحة</button></div>
+    </div>
+  </section>
+</div>
+
+<nav id="nav" class="hide">
+  <button data-t="now" class="on"><span class="i">◉</span>الحين</button>
+  <button data-t="orders"><span class="i">☰</span>الطلبات</button>
+  <button data-t="alerts"><span class="i">🔔</span>التنبيهات</button>
+  <button data-t="codes"><span class="i">⌗</span>الأكواد</button>
+</nav>
+
+<div id="modal" class="modal hide"><div class="box" id="mbox"></div></div>
+
+<script>
+const API = "https://yiujxcmynjauwwpbikxl.supabase.co/functions/v1/mx-api";
+const $ = (id) => document.getElementById(id);
+let KEY = localStorage.getItem("mx_admin") || "";
+const ST = { queued:"بالانتظار", logging_in:"يسجل دخول", need_2fa:"ينتظر كود الزبون", launching:"يشغل اللعبة", mixing:"يمكّس", done:"تم", failed:"فشل", cancelled:"ملغي" };
+const ICON = { error:"✘", warn:"⚠", done:"✔", info:"ℹ" };
+let products = [], tab = "now", lastOrders = null, timer = null;
+
+async function call(action, data = {}) {
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": KEY }, body: JSON.stringify({ action, ...data }) });
+    const j = await r.json();
+    if (r.status === 401) { localStorage.removeItem("mx_admin"); location.reload(); }
+    $("net").textContent = "";
+    return j;
+  } catch { $("net").textContent = "⚠ ما فيه اتصال"; return { ok: false, error: "network" }; }
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ago = (s) => { if (!s) return ""; const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 1 ? "الحين" : m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : new Date(s).toLocaleDateString("ar-SA"); };
+const fmt = (n) => Number(n).toLocaleString("en");
+const pname = (k) => ((products.find((p) => p.key === k) || {}).title || k).replace("تمكيس ", "").replace(" - فورزا 6 سوني", "");
+
+// ---------- login ----------
+$("b-login").onclick = async () => {
+  KEY = $("key").value.trim();
+  const r = await call("admin.products");
+  if (r.ok) { localStorage.setItem("mx_admin", KEY); start(r); } else alert("مفتاح غلط");
+};
+$("b-logout").onclick = () => { if (confirm("تسجيل خروج من اللوحة؟")) { localStorage.removeItem("mx_admin"); location.reload(); } };
+
+function start(r) {
+  $("login").classList.add("hide"); $("app").classList.remove("hide"); $("nav").classList.remove("hide");
+  renderProducts(r);
+  setTab(location.hash.slice(1) || "now");
+  refresh(); pushStatus();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "open") setTab(e.data.tab); refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+}
+
+// ---------- tabs ----------
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => setTab(b.dataset.t));
+function setTab(t) {
+  if (!["now", "orders", "alerts", "codes"].includes(t)) t = "now";
+  tab = t; history.replaceState(null, "", "#" + t);
+  document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("on", s.id === "t-" + t));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+  if (t === "alerts") loadAlerts(true);
+  if (t === "codes") call("admin.products").then((r) => r.ok && renderProducts(r));
+}
+
+// ---------- refresh ----------
+async function refresh() {
+  clearTimeout(timer);
+  const r = await call("admin.orders");
+  if (r.ok) {
+    lastOrders = r;
+    $("unseen").textContent = r.unseen; $("unseen").classList.toggle("hide", !r.unseen);
+    renderNow(r); renderOrders();
+    if (tab === "now") loadAlerts(false, 4);
+  }
+  timer = setTimeout(refresh, document.hidden ? 30000 : 5000);
+}
+
+function renderNow(r) {
+  const today = new Date().toDateString();
+  const isToday = (o) => o.finished_at && new Date(o.finished_at).toDateString() === today;
+  $("st-q").textContent = r.orders.filter((o) => o.status === "queued").length;
+  $("st-a").textContent = r.orders.filter((o) => ["logging_in", "need_2fa", "launching", "mixing"].includes(o.status)).length;
+  $("st-d").textContent = r.orders.filter((o) => o.status === "done" && isToday(o)).length;
+  $("st-f").textContent = r.orders.filter((o) => o.status === "failed" && isToday(o)).length;
+
+  $("workers").innerHTML = (r.workers || []).map((w) => {
+    const online = w.last_seen && Date.now() - new Date(w.last_seen) < 30000;
+    const ask = w.asking && w.asking.length ? `<div class="ask"><div class="t">🖐 ينتظر قرارك</div>
+      <div class="row">${w.asking.map((a) => `<button class="${/فشل|✘|غلط|إلغاء/.test(a.label) ? "bad" : "okb"}" onclick="decide('${esc(w.name)}','${esc(a.value)}',this)">${esc(a.label)}</button>`).join("")}</div></div>` : "";
+    return `<div class="worker">
+      <div class="top"><b><span class="dot ${online ? "on" : ""}"></span>${esc(w.name)}</b>
+        <span class="mute">${online ? "متصل" : "غير متصل · " + ago(w.last_seen)}${w.version ? " · v" + esc(w.version) : ""}</span></div>
+      <div class="state">${online ? esc(w.state || "") : "شغّل start.bat على الجهاز"}${!w.enabled ? ' · <span style="color:var(--bad)">موقوف عن سحب الطلبات</span>' : ""}</div>
+      ${ask}
+      <div class="row">
+        <button class="ghost" onclick="snap('${esc(w.name)}',this)" ${online ? "" : "disabled"}>📷 شوف الشاشة</button>
+        <button class="ghost" onclick="toggleW('${esc(w.name)}',${!w.enabled})">${w.enabled ? "⏸ إيقاف السحب" : "▶ تشغيل السحب"}</button>
+      </div></div>`;
+  }).join("") || `<div class="empty">ما فيه أجهزة للحين</div>`;
+
+  const act = r.orders.filter((o) => ["queued", "logging_in", "need_2fa", "launching", "mixing"].includes(o.status));
+  $("active").innerHTML = act.map(orderHtml).join("") || `<div class="empty">ما فيه طلبات شغّالة</div>`;
+}
+
+function orderHtml(o) {
+  const gain = o.cr_after != null && o.cr_before != null ? `<span class="mono" style="color:var(--ok)">+${fmt(o.cr_after - o.cr_before)}</span>` : "";
+  const live = ["logging_in", "need_2fa", "launching", "mixing"].includes(o.status);
+  const btn = (what, label, cls = "ghost") => `<button class="${cls}" onclick="act('${o.id}','${what}')">${label}</button>`;
+  return `<div class="order">
+    <div class="l1"><b class="mono" onclick="detail('${o.id}')">${esc(o.code)}</b><span class="pill s-${o.status}">${ST[o.status] || o.status}</span></div>
+    <div class="l2"><span>${esc(pname(o.product_key))}</span><span>${ago(o.created_at)}</span>${o.worker ? `<span>${esc(o.worker)}</span>` : ""}${gain}${o.auto_retries ? `<span>↻ ${o.auto_retries}</span>` : ""}</div>
+    ${o.ms_email ? `<div class="l2"><span class="mono">${esc(o.ms_email)}</span></div>` : ""}
+    ${o.message ? `<div class="l2">${esc(o.message)}</div>` : ""}
+    <div class="row">
+      <button class="ghost" onclick="detail('${o.id}')">تفاصيل</button>
+      ${o.status === "failed" || live ? btn("requeue", "↻ إعادة") : ""}
+      ${o.status !== "done" && o.status !== "cancelled" ? btn("done", "✔ تم يدوي", "okb") : ""}
+      ${o.status !== "done" && o.status !== "cancelled" ? btn("allow_relogin", "بيانات جديدة") : ""}
+      ${o.status !== "done" && o.status !== "cancelled" ? btn("cancel", "إلغاء", "bad") : ""}
+    </div></div>`;
+}
+
+function renderOrders() {
+  if (!lastOrders) return;
+  const q = $("q").value.trim().toLowerCase();
+  const list = lastOrders.orders.filter((o) => !q || (o.code || "").toLowerCase().includes(q) || (o.ms_email || "").toLowerCase().includes(q));
+  $("orders").innerHTML = list.map(orderHtml).join("") || `<div class="empty">ما فيه طلبات</div>`;
+}
+$("q").oninput = renderOrders;
+
+async function loadAlerts(markSeen, limit) {
+  const r = await call("admin.alerts", { mark_seen: !!markSeen });
+  if (!r.ok) return;
+  const html = (list, imgs) => list.map((a) => `<div class="alert ${esc(a.level)} ${a.seen ? "" : "unseen"}">
+      <div class="ic">${ICON[a.level] || "•"}</div>
+      <div style="flex:1;min-width:0"><div class="tt">${esc(a.title)}</div>
+        <div class="bd">${esc(a.body || "")}${a.worker ? " · " + esc(a.worker) : ""} · ${ago(a.at)}</div>
+        ${a.shot_url && imgs ? `<img loading="lazy" src="${esc(a.shot_url)}" onclick="showImg(this.src)">` : a.shot_url ? `<button class="ghost" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="showImg('${esc(a.shot_url)}')">📷 الصورة</button>` : ""}
+      </div></div>`).join("");
+  if (limit) $("recent").innerHTML = html(r.alerts.slice(0, limit), false) || `<div class="empty">ما فيه تنبيهات</div>`;
+  else $("alerts").innerHTML = html(r.alerts, true) || `<div class="empty">ما فيه تنبيهات</div>`;
+  if (markSeen) { $("unseen").classList.add("hide"); navigator.clearAppBadge?.(); }
+}
+
+// ---------- actions ----------
+async function act(id, what) {
+  const label = { requeue: "إعادة الطلب للطابور", done: "تعليم الطلب تم", cancel: "إلغاء الطلب", allow_relogin: "طلب بيانات دخول جديدة من الزبون" }[what];
+  if (!confirm(label + "؟")) return;
+  const r = await call("admin.order_action", { id, what });
+  if (!r.ok) alert(r.error);
+  refresh();
+}
+async function decide(name, value, btn) {
+  btn.disabled = true;
+  await call("admin.decide", { name, value });
+  btn.textContent = "✓ انرسل";
+  setTimeout(refresh, 4500);
+}
+async function toggleW(name, enabled) {
+  if (!confirm(enabled ? `تشغيل سحب الطلبات على ${name}؟` : `إيقاف سحب الطلبات الجديدة على ${name}؟ (الطلب الحالي يكمل)`)) return;
+  await call("admin.worker_toggle", { name, enabled }); refresh();
+}
+async function snap(name, btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "⏳ ينتظر الجهاز...";
+  const before = (await call("admin.worker_shot", { name })).at;
+  await call("admin.command", { name, command: "snap" });
+  for (let i = 0; i < 12; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const r = await call("admin.worker_shot", { name });
+    if (r.url && r.at !== before) { showImg(r.url, `${name} · ${new Date(r.at).toLocaleTimeString("ar-SA")}`); break; }
+    if (i === 11) alert("الجهاز ما رد. تأكد إنه شغّال.");
+  }
+  btn.disabled = false; btn.textContent = old;
+}
+async function detail(id) {
+  const r = await call("admin.order_detail", { id });
+  if (!r.ok) return;
+  const o = r.order;
+  modal(`<b class="mono">${esc(o.code)}</b> <span class="pill s-${o.status}">${ST[o.status] || o.status}</span>
+    ${o.cr_before != null ? `<p class="mute">الرصيد قبل: <span class="mono">${fmt(o.cr_before)}</span>${o.cr_after != null ? ` · بعد: <span class="mono">${fmt(o.cr_after)}</span> · <b style="color:var(--ok)">+${fmt(o.cr_after - o.cr_before)}</b>` : ""}</p>` : ""}
+    ${o.proof_url ? `<img src="${esc(o.proof_url)}">` : ""}
+    <div class="log">${(r.log || []).map((l) => `${new Date(l.at).toLocaleTimeString("ar-SA")} · ${esc(ST[l.status] || l.status || "")} ${esc(l.note || "")}`).join("<br>")}</div>`);
+}
+function showImg(src, cap) { modal(`${cap ? `<div class="mute" style="margin-bottom:8px">${esc(cap)}</div>` : ""}<img src="${esc(src)}">`); }
+function modal(html) { $("mbox").innerHTML = html + `<div class="row"><button class="ghost" onclick="closeModal()">إغلاق</button></div>`; $("modal").classList.remove("hide"); }
+function closeModal() { $("modal").classList.add("hide"); }
+$("modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
+
+// ---------- codes ----------
+function renderProducts(r) {
+  products = r.products;
+  $("product").innerHTML = products.map((p) => `<option value="${esc(p.key)}">${esc(p.title)}</option>`).join("");
+  $("stats").innerHTML = "<tr><th>المنتج</th><th>متاح</th><th>مستخدم</th></tr>" + products.map((p) => {
+    const s = r.stats[p.key] || { unused: 0, used: 0 };
+    return `<tr><td>${esc(pname(p.key))}</td><td style="color:${s.unused < 5 ? "var(--bad)" : "inherit"}">${s.unused}</td><td>${s.used}</td></tr>`;
+  }).join("");
+}
+$("b-gen").onclick = async () => {
+  const n = parseInt($("count").value);
+  if (!confirm(`توليد ${n} كود؟`)) return;
+  const r = await call("admin.generate", { product: $("product").value, count: n });
+  if (!r.ok) return alert(r.error);
+  $("codes").value = r.codes.join("\n");
+  renderProducts(await call("admin.products"));
+};
+$("b-copy").onclick = () => navigator.clipboard.writeText($("codes").value).then(() => alert("انسخت"));
+$("b-share").onclick = () => navigator.share ? navigator.share({ text: $("codes").value }) : navigator.clipboard.writeText($("codes").value);
+
+// ---------- notifications ----------
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function b64ToU8(s) { const p = "=".repeat((4 - (s.length % 4)) % 4); const raw = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(raw, (c) => c.charCodeAt(0)); }
+async function pushStatus() {
+  const card = $("push-card");
+  let html = "";
+  if (isIOS && !standalone) {
+    html = `<div class="banner warn">عشان توصلك الإشعارات على الآيفون: اضغط زر المشاركة <b>⎋</b> تحت في سفاري ثم <b>"إضافة إلى الشاشة الرئيسية"</b>، وافتح التطبيق من الأيقونة.</div>`;
+  } else if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    html = `<div class="banner warn">المتصفح هذا ما يدعم الإشعارات. افتح الرابط من Chrome (أندرويد) أو سفاري (آيفون).</div>`;
+  } else {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub || Notification.permission !== "granted") html = `<div class="banner warn">فعّل الإشعارات عشان يوصلك تنبيه أول ما يصير شي (طلب تم، فشل، الجهاز يحتاجك، الجهاز طفى).</div><div class="row"><button onclick="enablePush(this)">🔔 تفعيل الإشعارات</button></div>`;
+  }
+  card.innerHTML = html; card.classList.toggle("hide", !html);
+}
+async function enablePush(btn) {
+  try {
+    if (btn) btn.disabled = true;
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { alert("لازم تسمح بالإشعارات من إعدادات الجوال"); return; }
+    const key = (await call("admin.vapid")).key;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+    const r = await call("admin.subscribe", { sub: sub.toJSON(), label: (isIOS ? "iPhone" : /android/i.test(navigator.userAgent) ? "Android" : "Browser") });
+    if (!r.ok) throw new Error(r.error);
+    await call("admin.test_push");
+    pushStatus();
+  } catch (e) { alert("ما زبط تفعيل الإشعارات: " + e.message); }
+  finally { if (btn) btn.disabled = false; }
+}
+$("b-push2").onclick = () => enablePush();
+$("b-test").onclick = async () => { await call("admin.test_push"); alert("انرسل إشعار تجربة"); };
+
+if (KEY) call("admin.products").then((r) => r.ok ? start(r) : null);
+</script>
+</body>
+</html>

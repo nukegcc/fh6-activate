@@ -32,8 +32,21 @@
   .banner.ok{background:#12291c;color:#9ef0bf}
   .banner.bad{background:#2c1414;color:#ffb3b3}
   .banner.warn{background:#2b2410;color:#ffe08a}
-  .hide{display:none}
+  .hide{display:none!important}
+  .seg{display:flex;gap:8px;margin-top:6px}
+  .seg button{margin:0;background:#0f1115;color:var(--mute);border:1px solid var(--line);font-weight:600}
+  .seg button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+  .opt{margin-top:10px;background:#0f1115;color:var(--text);border:1px solid var(--line);font-weight:500;text-align:right;padding:13px 14px}
+  .opt:hover{border-color:var(--acc)}
+  .ghost{background:none;color:var(--mute);font-weight:500;font-size:14px;border:1px solid var(--line);margin-top:10px}
+  .big{font-size:42px;font-weight:800;text-align:center;letter-spacing:4px;color:var(--acc);margin:10px 0;direction:ltr}
+  .ptitle{font-weight:700;font-size:16px;margin-top:6px}
   .link{background:none;color:var(--mute);font-weight:400;font-size:13px;margin-top:10px;text-decoration:underline}
+  .eta{font-size:13px;color:var(--mute);margin:-4px 0 6px 24px}
+  .proof{width:100%;border-radius:10px;margin-top:10px;border:1px solid var(--line)}
+  .bal{font-size:26px;font-weight:800;color:var(--ok);direction:ltr;text-align:center;margin:8px 0 2px}
+  .alertbox{animation:glow 1.4s infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 4px #f2b70555}}
 </style>
 </head>
 <body>
@@ -55,15 +68,23 @@
     <p class="note">اكتب بيانات حساب مايكروسوفت المربوط بفورزا في السوني حقك.</p>
     <label for="email">إيميل حساب مايكروسوفت</label>
     <input id="email" type="email" autocomplete="off" placeholder="example@outlook.com">
-    <label for="pass">الباسورد</label>
-    <input id="pass" type="password" autocomplete="off">
+    <label>طريقة الدخول</label>
+    <div class="seg">
+      <button type="button" id="m-pass" class="on">بالباسورد</button>
+      <button type="button" id="m-code">بكود تحقق</button>
+    </div>
+    <div id="pass-wrap">
+      <label for="pass">الباسورد</label>
+      <input id="pass" type="password" autocomplete="off">
+    </div>
+    <p class="note hide" id="code-note">بنرسل لك كود تحقق من مايكروسوفت (على الإيميل أو الجوال المربوط بحسابك)، وتكتبه هنا في الصفحة. لو ما وصلك تقدر تختار طريقة ثانية.</p>
     <button id="b-cred">ابدأ التمكيس</button>
     <div class="err" id="e-cred"></div>
     <p class="note">
       • بياناتك مشفّرة وتنمسح تلقائي أول ما يخلص طلبك.<br>
       • لا تفتح اللعبة ولا تسجل دخول في جهاز ثاني لين يخلص الطلب.<br>
       • ننصحك تغيّر الباسورد بعد ما يخلص التمكيس.<br>
-      • خل هالصفحة مفتوحة، ممكن نطلب منك كود تحقق يوصلك على الإيميل أو الجوال.
+      • خل هالصفحة مفتوحة: بيوصلك هنا كود تحقق من مايكروسوفت تكتبه (الصفحة بتنبهك بصوت).
     </p>
   </section>
 
@@ -72,19 +93,14 @@
     <div class="prod" id="prod2"></div>
     <ul class="steps" id="steps">
       <li data-k="queued"><span class="dot"></span><span id="q-text">بالانتظار</span></li>
-      <li data-k="logging_in"><span class="dot"></span>تسجيل الدخول بحسابك</li>
-      <li data-k="launching"><span class="dot"></span>تشغيل اللعبة</li>
-      <li data-k="mixing"><span class="dot"></span>جاري التمكيس</li>
+      <li class="eta hide" id="eta"></li>
+      <li data-k="logging_in"><span class="dot"></span>التحقق من حسابك</li>
+      <li data-k="launching"><span class="dot"></span>تجهيز الطلب</li>
+      <li data-k="mixing"><span class="dot"></span>تنفيذ التمكيس</li>
       <li data-k="done"><span class="dot"></span>تم</li>
     </ul>
 
-    <div id="twofa" class="hide">
-      <div class="banner warn">مايكروسوفت أرسلت لك كود تحقق (على الإيميل أو الجوال أو تطبيق Authenticator). اكتبه هنا بسرعة.</div>
-      <label for="otp">كود التحقق</label>
-      <input id="otp" class="otp" inputmode="numeric" maxlength="10" autocomplete="one-time-code">
-      <button id="b-otp">إرسال الكود</button>
-      <div class="err" id="e-otp"></div>
-    </div>
+    <div id="prompt" class="hide"></div>
 
     <div id="result"></div>
     <button id="b-retry" class="hide">أدخل البيانات من جديد</button>
@@ -126,24 +142,27 @@ $("b-code").onclick = async () => {
 };
 $("code").addEventListener("keydown", (e) => e.key === "Enter" && $("b-code").click());
 
+let method = "password";
+function setMethod(m) {
+  method = m;
+  $("m-pass").classList.toggle("on", m === "password");
+  $("m-code").classList.toggle("on", m === "code");
+  $("pass-wrap").classList.toggle("hide", m === "code");
+  $("code-note").classList.toggle("hide", m !== "code");
+}
+$("m-pass").onclick = () => setMethod("password");
+$("m-code").onclick = () => setMethod("code");
+
 $("b-cred").onclick = async () => {
   $("e-cred").textContent = "";
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
+  try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch {}
   busy($("b-cred"), true);
-  const r = await call("customer.submit", { email: $("email").value.trim(), password: $("pass").value });
+  const r = await call("customer.submit", { email: $("email").value.trim(), password: method === "password" ? $("pass").value : "", method });
   busy($("b-cred"), false);
   if (!r.ok) return ($("e-cred").textContent = r.error);
   $("pass").value = "";
   render(r.order);
-};
-
-$("b-otp").onclick = async () => {
-  $("e-otp").textContent = "";
-  busy($("b-otp"), true);
-  const r = await call("customer.twofa", { twofa: $("otp").value.trim() });
-  busy($("b-otp"), false);
-  if (!r.ok) return ($("e-otp").textContent = r.error);
-  $("otp").value = "";
-  poll();
 };
 
 $("b-retry").onclick = () => { show("s-cred"); };
@@ -154,17 +173,20 @@ function render(o) {
   show("s-track");
   const st = o.status === "need_2fa" ? "logging_in" : o.status;
   const idx = ORDER.indexOf(st);
-  document.querySelectorAll("#steps li").forEach((li, i) => {
+  document.querySelectorAll("#steps li[data-k]").forEach((li, i) => {
     li.className = o.status === "done" || i < idx ? "done" : i === idx && o.status !== "failed" && o.status !== "cancelled" ? "now" : "";
   });
   $("q-text").textContent = o.status === "queued" && o.position ? `بالانتظار · دورك رقم ${o.position}` : "بالانتظار";
+  const showEta = o.status === "queued" && o.eta_minutes;
+  $("eta").classList.toggle("hide", !showEta);
+  if (showEta) $("eta").textContent = o.position > 1 ? `الوقت المتوقع لين يبدأ طلبك: تقريباً ${o.eta_minutes} دقيقة` : "طلبك التالي، بيبدأ خلال دقايق";
+  keepAwake(!["done", "failed", "cancelled"].includes(o.status));
 
-  $("twofa").classList.toggle("hide", o.status !== "need_2fa");
-  if (o.status === "need_2fa" && lastStatus !== "need_2fa") { $("otp").focus(); try { navigator.vibrate?.(300); } catch {} }
+  renderPrompt(o.status === "need_2fa" ? (o.prompt || { type: "code" }) : null);
 
   let html = "";
-  if (o.status === "done") html = `<div class="banner ok">تم التمكيس بنجاح ✔${o.message ? "<br>" + esc(o.message) : ""}<br>تقدر تفتح اللعبة الحين. ننصحك تغيّر باسورد حسابك.</div>`;
-  if (o.status === "failed") html = `<div class="banner bad">${o.fail_reason === "bad_login" ? "ما قدرنا نسجل دخول بحسابك. تأكد من الإيميل والباسورد وأدخلها من جديد." : "صار عندنا مشكلة في طلبك، بنتواصل معك أو تواصل معنا واتساب."}${o.message ? "<br>" + esc(o.message) : ""}</div>`;
+  if (o.status === "done") html = `<div class="banner ok">تم التمكيس بنجاح ✔${o.balance ? `<div class="note" style="color:#9ef0bf;margin-top:6px">رصيدك الحين</div><div class="bal">${Number(o.balance).toLocaleString("en")} CR</div>` : (o.message ? "<br>" + esc(o.message) : "")}<br>تقدر تفتح اللعبة الحين. ننصحك تغيّر باسورد حسابك.</div>${o.proof_url ? `<img class="proof" src="${esc(o.proof_url)}" alt="">` : ""}`;
+  if (o.status === "failed") html = `<div class="banner bad">${o.fail_reason === "bad_login" ? (o.message ? esc(o.message) : "ما قدرنا نسجل دخول بحسابك. تأكد من الإيميل والباسورد وأدخلها من جديد.") : "صار عندنا مشكلة في طلبك، بنتواصل معك. وتقدر تتواصل معنا من المتجر."}</div>`;
   if (o.status === "cancelled") html = `<div class="banner bad">تم إلغاء الطلب. تواصل معنا لو عندك استفسار.</div>`;
   $("result").innerHTML = html;
   $("b-retry").classList.toggle("hide", !(o.status === "failed" && o.fail_reason === "bad_login"));
@@ -173,6 +195,95 @@ function render(o) {
   clearTimeout(timer);
   if (!["done", "failed", "cancelled"].includes(o.status)) timer = setTimeout(poll, o.status === "need_2fa" ? 3000 : 5000);
 }
+let promptKey = "";
+function renderPrompt(p) {
+  const box = $("prompt");
+  const key = p ? JSON.stringify(p) : "";
+  if (key === promptKey) return;  // لا نمسح اللي يكتبه الزبون مع كل تحديث
+  promptKey = key;
+  box.classList.toggle("hide", !p);
+  if (!p) { box.innerHTML = ""; return; }
+  attention(p);
+  const err = p.error ? `<div class="banner bad">${esc(p.error)}</div>` : "";
+  const sw = p.no_switch ? "" : `<button class="ghost" data-switch>${esc(p.switch_label || "ما زبط؟ جرب طريقة ثانية")}</button>`;
+  let h = "";
+  if (p.type === "choose") {
+    h = `<div class="banner warn">${esc(p.title || "اختر طريقة التحقق")}</div>
+      ${(p.options || []).map((x) => `<button class="opt" data-opt="${esc(x.id)}">${esc(x.label)}</button>`).join("")}`;
+  } else if (p.type === "code") {
+    h = `<div class="banner warn">${esc(p.title || "وصلك كود تحقق من مايكروسوفت، اكتبه هنا")}${p.hint ? "<br><b>" + esc(p.hint) + "</b>" : ""}</div>
+      <label>كود التحقق</label><input id="p-in" class="otp" inputmode="numeric" maxlength="10" autocomplete="one-time-code">
+      <button data-send="code">إرسال الكود</button>`;
+  } else if (p.type === "proof") {
+    h = `<div class="banner warn">${esc(p.title || "مايكروسوفت تبي تتأكد، اكتب المطلوب كامل")}${p.hint ? "<br><b dir=ltr>" + esc(p.hint) + "</b>" : ""}</div>
+      <label>${esc(p.label || "اكتبه كامل")}</label><input id="p-in" class="otp" autocomplete="off">
+      <button data-send="proof">إرسال</button>`;
+  } else if (p.type === "password") {
+    h = `<div class="banner warn">${esc(p.title || "اكتب باسورد حساب مايكروسوفت")}</div>
+      <label>الباسورد</label><input id="p-in" type="password" autocomplete="off">
+      <button data-send="password">إرسال</button>`;
+  } else if (p.type === "approve") {
+    h = `<div class="banner warn">${esc(p.title || "افتح تطبيق Microsoft Authenticator في جوالك ووافق على طلب الدخول")}</div>
+      ${p.number ? `<div class="note">اختر هذا الرقم في التطبيق:</div><div class="big">${esc(p.number)}</div>` : ""}
+      <button data-send="approved">وافقت</button>`;
+  } else {
+    h = `<div class="banner warn">${esc(p.title || "انتظر لحظة...")}</div>`;
+  }
+  box.innerHTML = `<div class="alertbox" style="border-radius:10px">` + err + h + `</div>` + sw + `<div class="err" id="e-p"></div>`;
+  box.querySelector("#p-in")?.focus();
+  box.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => reply({ type: "option", option: b.dataset.opt }, b));
+  box.querySelectorAll("[data-send]").forEach((b) => b.onclick = () => {
+    const t = b.dataset.send;
+    reply(t === "approved" ? { type: t } : { type: t, value: ($("p-in")?.value || "").trim() }, b);
+  });
+  box.querySelector("[data-switch]")?.addEventListener("click", (e) => reply({ type: "switch" }, e.target));
+  box.querySelector("#p-in")?.addEventListener("keydown", (e) => e.key === "Enter" && box.querySelector("[data-send]")?.click());
+}
+async function reply(rep, btn) {
+  $("e-p").textContent = "";
+  btn.disabled = true;
+  const r = await call("customer.reply", { reply: rep });
+  btn.disabled = false;
+  if (!r.ok) return ($("e-p").textContent = r.error);
+  $("prompt").innerHTML = `<div class="banner warn">تمام، جاري التحقق...</div>`;
+  promptKey = "sent";
+  poll();
+}
+
+// ---------- تنبيه الزبون لما نحتاج منه شي ----------
+let audioCtx = null, titleTimer = null;
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach((t) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.2);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.21);
+    });
+  } catch {}
+}
+function attention(p) {
+  try { navigator.vibrate?.([300, 120, 300, 120, 300]); } catch {}
+  beep();
+  clearInterval(titleTimer);
+  const base = document.title; let on = false;
+  titleTimer = setInterval(() => { document.title = (on = !on) ? "🔔 مطلوب منك كود" : base; if (!document.hidden) { clearInterval(titleTimer); document.title = base; } }, 900);
+  try {
+    if (document.hidden && "Notification" in window && Notification.permission === "granted")
+      new Notification("مطلوب منك كود التحقق", { body: p.title || "ارجع لصفحة التفعيل واكتب الكود اللي وصلك", dir: "rtl", lang: "ar" });
+  } catch {}
+}
+// نخلي الشاشة شغّالة وهو ينتظر (عشان الصفحة ما تنام وتفوته)
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && "wakeLock" in navigator && !document.hidden) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => (wakeLock = null)); }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && lastStatus && !["done", "failed", "cancelled"].includes(lastStatus)) { keepAwake(true); poll(); } });
+
 async function poll() {
   const r = await call("customer.lookup");
   if (r.ok && r.order) render(r.order); else timer = setTimeout(poll, 8000);

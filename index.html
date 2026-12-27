@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفعيل طلب التمكيس</title>
+<style>
+  :root{--bg:#0e1013;--card:#171a1f;--line:#262a31;--text:#eceef1;--mute:#8b929c;--acc:#f2b705;--ok:#3ccf7a;--bad:#ff5d5d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:32px 16px}
+  main{width:100%;max-width:440px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--mute);font-size:14px;margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+  input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0f1115;color:var(--text);font-size:16px;font-family:inherit}
+  input:focus{outline:none;border-color:var(--acc)}
+  input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:600;text-transform:uppercase}
+  input[type=email],input[type=password],input.otp{direction:ltr;text-align:left}
+  button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:var(--acc);color:#111;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+  button:disabled{opacity:.5;cursor:wait}
+  .err{color:var(--bad);font-size:14px;margin-top:12px;min-height:1em}
+  .prod{font-weight:600;font-size:16px}
+  .note{font-size:13px;color:var(--mute);line-height:1.7;margin-top:12px}
+  .steps{list-style:none;padding:0;margin:0}
+  .steps li{display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--mute);font-size:15px}
+  .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none}
+  .steps li.done{color:var(--text)} .steps li.done .dot{background:var(--ok);border-color:var(--ok)}
+  .steps li.now{color:var(--text);font-weight:600} .steps li.now .dot{border-color:var(--acc);background:var(--acc);animation:p 1.2s infinite}
+  @keyframes p{50%{opacity:.35}}
+  .banner{padding:14px;border-radius:10px;font-size:15px;line-height:1.7;margin-top:14px}
+  .banner.ok{background:#12291c;color:#9ef0bf}
+  .banner.bad{background:#2c1414;color:#ffb3b3}
+  .banner.warn{background:#2b2410;color:#ffe08a}
+  .hide{display:none}
+  .link{background:none;color:var(--mute);font-weight:400;font-size:13px;margin-top:10px;text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+  <h1>تفعيل طلب التمكيس</h1>
+  <p class="sub">فورزا هورايزن 6 · سوني</p>
+
+  <!-- 1. code -->
+  <section id="s-code" class="card">
+    <label for="code">اكتب الكود اللي وصلك بعد الشراء</label>
+    <input id="code" class="code" placeholder="FH6-XXXX-XXXX" maxlength="13" autocomplete="off">
+    <button id="b-code">متابعة</button>
+    <div class="err" id="e-code"></div>
+  </section>
+
+  <!-- 2. credentials -->
+  <section id="s-cred" class="card hide">
+    <div class="prod" id="prod"></div>
+    <p class="note">اكتب بيانات حساب مايكروسوفت المربوط بفورزا في السوني حقك.</p>
+    <label for="email">إيميل حساب مايكروسوفت</label>
+    <input id="email" type="email" autocomplete="off" placeholder="example@outlook.com">
+    <label for="pass">الباسورد</label>
+    <input id="pass" type="password" autocomplete="off">
+    <button id="b-cred">ابدأ التمكيس</button>
+    <div class="err" id="e-cred"></div>
+    <p class="note">
+      • بياناتك مشفّرة وتنمسح تلقائي أول ما يخلص طلبك.<br>
+      • لا تفتح اللعبة ولا تسجل دخول في جهاز ثاني لين يخلص الطلب.<br>
+      • ننصحك تغيّر الباسورد بعد ما يخلص التمكيس.<br>
+      • خل هالصفحة مفتوحة، ممكن نطلب منك كود تحقق يوصلك على الإيميل أو الجوال.
+    </p>
+  </section>
+
+  <!-- 3. tracking -->
+  <section id="s-track" class="card hide">
+    <div class="prod" id="prod2"></div>
+    <ul class="steps" id="steps">
+      <li data-k="queued"><span class="dot"></span><span id="q-text">بالانتظار</span></li>
+      <li data-k="logging_in"><span class="dot"></span>تسجيل الدخول بحسابك</li>
+      <li data-k="launching"><span class="dot"></span>تشغيل اللعبة</li>
+      <li data-k="mixing"><span class="dot"></span>جاري التمكيس</li>
+      <li data-k="done"><span class="dot"></span>تم</li>
+    </ul>
+
+    <div id="twofa" class="hide">
+      <div class="banner warn">مايكروسوفت أرسلت لك كود تحقق (على الإيميل أو الجوال أو تطبيق Authenticator). اكتبه هنا بسرعة.</div>
+      <label for="otp">كود التحقق</label>
+      <input id="otp" class="otp" inputmode="numeric" maxlength="10" autocomplete="one-time-code">
+      <button id="b-otp">إرسال الكود</button>
+      <div class="err" id="e-otp"></div>
+    </div>
+
+    <div id="result"></div>
+    <button id="b-retry" class="hide">أدخل البيانات من جديد</button>
+  </section>
+
+  <button class="link hide" id="b-other">تفعيل كود ثاني</button>
+</main>
+
+<script>
+const API = "https://yiujxcmynjauwwpbikxl.supabase.co/functions/v1/mx-api";
+const $ = (id) => document.getElementById(id);
+let code = "", timer = null, lastStatus = "";
+
+async function call(action, data) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, code, ...data }) });
+  return r.json().catch(() => ({ ok: false, error: "تعذر الاتصال، جرب مرة ثانية" }));
+}
+function show(id) { for (const s of ["s-code","s-cred","s-track"]) $(s).classList.toggle("hide", s !== id); $("b-other").classList.toggle("hide", id === "s-code"); }
+function busy(btn, on) { btn.disabled = on; }
+
+$("code").addEventListener("input", (e) => {
+  let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (v.startsWith("FH6")) v = v.slice(3);
+  v = v.slice(0, 8);
+  e.target.value = v ? "FH6-" + v.slice(0, 4) + (v.length > 4 ? "-" + v.slice(4) : "") : "";
+});
+
+$("b-code").onclick = async () => {
+  code = $("code").value.trim().toUpperCase();
+  $("e-code").textContent = "";
+  busy($("b-code"), true);
+  const r = await call("customer.lookup");
+  busy($("b-code"), false);
+  if (!r.ok) return ($("e-code").textContent = r.error);
+  localStorage.setItem("mx_code", code);
+  $("prod").textContent = $("prod2").textContent = r.product;
+  if (!r.order) return show("s-cred");
+  render(r.order);
+};
+$("code").addEventListener("keydown", (e) => e.key === "Enter" && $("b-code").click());
+
+$("b-cred").onclick = async () => {
+  $("e-cred").textContent = "";
+  busy($("b-cred"), true);
+  const r = await call("customer.submit", { email: $("email").value.trim(), password: $("pass").value });
+  busy($("b-cred"), false);
+  if (!r.ok) return ($("e-cred").textContent = r.error);
+  $("pass").value = "";
+  render(r.order);
+};
+
+$("b-otp").onclick = async () => {
+  $("e-otp").textContent = "";
+  busy($("b-otp"), true);
+  const r = await call("customer.twofa", { twofa: $("otp").value.trim() });
+  busy($("b-otp"), false);
+  if (!r.ok) return ($("e-otp").textContent = r.error);
+  $("otp").value = "";
+  poll();
+};
+
+$("b-retry").onclick = () => { show("s-cred"); };
+$("b-other").onclick = () => { clearTimeout(timer); localStorage.removeItem("mx_code"); code = ""; $("code").value = ""; show("s-code"); };
+
+const ORDER = ["queued", "logging_in", "launching", "mixing", "done"];
+function render(o) {
+  show("s-track");
+  const st = o.status === "need_2fa" ? "logging_in" : o.status;
+  const idx = ORDER.indexOf(st);
+  document.querySelectorAll("#steps li").forEach((li, i) => {
+    li.className = o.status === "done" || i < idx ? "done" : i === idx && o.status !== "failed" && o.status !== "cancelled" ? "now" : "";
+  });
+  $("q-text").textContent = o.status === "queued" && o.position ? `بالانتظار · دورك رقم ${o.position}` : "بالانتظار";
+
+  $("twofa").classList.toggle("hide", o.status !== "need_2fa");
+  if (o.status === "need_2fa" && lastStatus !== "need_2fa") { $("otp").focus(); try { navigator.vibrate?.(300); } catch {} }
+
+  let html = "";
+  if (o.status === "done") html = `<div class="banner ok">تم التمكيس بنجاح ✔${o.message ? "<br>" + esc(o.message) : ""}<br>تقدر تفتح اللعبة الحين. ننصحك تغيّر باسورد حسابك.</div>`;
+  if (o.status === "failed") html = `<div class="banner bad">${o.fail_reason === "bad_login" ? "ما قدرنا نسجل دخول بحسابك. تأكد من الإيميل والباسورد وأدخلها من جديد." : "صار عندنا مشكلة في طلبك، بنتواصل معك أو تواصل معنا واتساب."}${o.message ? "<br>" + esc(o.message) : ""}</div>`;
+  if (o.status === "cancelled") html = `<div class="banner bad">تم إلغاء الطلب. تواصل معنا لو عندك استفسار.</div>`;
+  $("result").innerHTML = html;
+  $("b-retry").classList.toggle("hide", !(o.status === "failed" && o.fail_reason === "bad_login"));
+
+  lastStatus = o.status;
+  clearTimeout(timer);
+  if (!["done", "failed", "cancelled"].includes(o.status)) timer = setTimeout(poll, o.status === "need_2fa" ? 3000 : 5000);
+}
+async function poll() {
+  const r = await call("customer.lookup");
+  if (r.ok && r.order) render(r.order); else timer = setTimeout(poll, 8000);
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// resume tracking: ?code=... or last code on this device
+const fromUrl = new URLSearchParams(location.search).get("code");
+const saved = fromUrl || localStorage.getItem("mx_code");
+if (saved) { $("code").value = saved.toUpperCase(); $("b-code").click(); }
+</script>
+</body>
+</html>

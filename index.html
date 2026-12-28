@@ -151,11 +151,12 @@
   .prog.all li{color:var(--soft)} .prog.all li::before{background:var(--ok);animation:none}
   @keyframes live{50%{opacity:.45}}
 
-  .fx-icon{width:72px;height:72px;margin:16px auto 8px;display:block}
+  .fx-icon{width:48px;height:48px;margin:12px auto 4px;display:block}
   #fx-coin{animation:flip 2.6s ease-in-out infinite}
   #fx-wheel{animation:spin 1.4s linear infinite}
   @keyframes flip{0%,30%{transform:rotateY(0)}70%,100%{transform:rotateY(360deg)}}
   @keyframes spin{to{transform:rotate(360deg)}}
+  #fx{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin-top:16px} #fx .fx-icon{margin:0} #fx .unit{width:100%;margin:0} #fx-coin:not(.hide) ~ .unit{display:none}
   .num{font-size:38px;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums;line-height:1.2}
   #bal{margin-top:12px}
   .unit{font-size:14px;color:var(--soft);margin-top:4px}
@@ -177,6 +178,11 @@
   .lv-v{font-size:17px;font-weight:600;color:var(--text);margin-top:8px;direction:ltr;text-align:right;overflow-wrap:anywhere}
   .lv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px} .lv-btns button{flex:1 1 40%;margin:0}
   .lv-btns .ghost{margin:0}
+  .lv-wait{display:none;align-items:center;justify-content:center;gap:12px;min-height:52px;margin-top:20px;font-size:16px;font-weight:700}
+  .lv-wait::before{content:"";width:20px;height:20px;border-radius:50%;border:2.5px solid #f5efef33;border-top-color:var(--text);animation:spin .7s linear infinite}
+  #prompt.busy .lv-wait{display:flex} #prompt.busy :is(.opt,.lv-btns,[data-switch],.lv-err){display:none} #prompt.busy input{opacity:.55}
+  #prompt.busy{border-color:var(--line);animation:none}
+  .hold .scene{display:none}
   .lv-err{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:12px 16px;border-radius:10px;background:#2c1214;border:1px solid #ff858066;color:#ffd6d4;font-size:16px;font-weight:600;line-height:1.6;animation:nudge .36s var(--ease)}
   .lv-err svg{flex:none;color:var(--bad);margin-top:3px}
   .lv-err .lv-en{color:#ffc2c0b3}
@@ -189,20 +195,41 @@
   label .lv-en{margin-top:0}
   .big{font-size:48px;font-weight:700;text-align:center;letter-spacing:4px;color:var(--warn);line-height:1.2;margin:8px 0;direction:ltr}
 
-  .stop{display:flex;gap:12px;padding:16px;border-radius:16px;background:#2a1011;margin-bottom:12px;font-size:15px;line-height:1.7;color:#f0c4c2}
-  .stop svg{flex:none;margin-top:2px;color:#ff6a62}
-  .stop b{color:#fff;font-weight:700}
-  .mile{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:#0f2419;border:1px solid #4cc98a40;margin-bottom:12px;font-size:15px;line-height:1.7;color:#bfe8d2;animation:rise .32s var(--ease)}
+  .stop{border-radius:12px;background:#2a1011;margin-bottom:12px;color:#f0c4c2}
+  .stop summary{padding:12px 16px;font-size:15px;font-weight:700;color:#fff;justify-content:flex-start;gap:10px}
+  .stop summary svg{flex:none;color:#ff6a62} .stop summary::after{margin-right:auto;border-color:#f0c4c2}
+  .stop p{padding:0 16px 12px;margin:0;color:inherit;line-height:1.7}
+  .mile{padding:16px;border-radius:16px;background:#0f2419;border:1px solid #4cc98a40;margin-bottom:12px;font-size:15px;line-height:1.7;color:#bfe8d2;animation:rise .32s var(--ease)}
+  .log{padding:16px 20px}
+  .mile .m{display:flex;gap:12px;align-items:flex-start}
+  .mile .m > div{flex:1}
+  .log li{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--soft);line-height:1.6}
+  .log li + li{margin-top:4px}
+  .log li::before{content:"";flex:none;width:6px;height:6px;margin:0 8px;border-radius:50%;background:var(--ok)}
+  .log time,.mile time{margin-right:auto;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mile time{margin-top:4px;color:#9fd0b6}
+  #st-eta{margin-top:8px;font-size:15px;font-weight:700;color:var(--text)}
+  #st-eta:empty{display:none}
+
+  /* the waiting game */
+  .game .top{display:flex;align-items:center;gap:12px}
+  .game .top > div{flex:1;min-width:0}
+  .game h2{font-size:19px;font-weight:700;line-height:1.4}
+  .game .sub{font-size:14px}
+  .game .top button{width:auto;flex:none;margin:0;min-height:44px;padding:0 16px;font-size:15px}
+  .g-box{position:relative;margin-top:16px;border-radius:12px;overflow:hidden;background:#1d1819}
+  .g-box canvas{display:block;width:100%;aspect-ratio:36/42;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .g-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;text-align:center;background:#0b0708d9}
+  .g-over b{font-size:20px;line-height:1.4} .g-over span{font-size:15px;color:var(--soft)} .g-over button{max-width:220px}
   .mile svg{flex:none;margin-top:2px;color:var(--ok)}
   .mile b{display:block;color:#fff;font-weight:700;font-size:17px;line-height:1.5}
   @keyframes rise{from{opacity:0;transform:translateY(6px)}}
-  @media (prefers-reduced-motion:reduce){.mile{animation:none}}
   .net{padding:12px 16px;border-radius:10px;background:#2a210d;color:#ffe3a1;font-size:14px;margin-bottom:12px}
 
   .proof{width:100%;border-radius:10px;margin-top:16px;display:block}
   .next{font-size:15px;color:var(--soft)}
   .next .h{font-weight:700;font-size:19px;color:var(--text);display:block}
-  .cancel{background:none;border:1px solid #ff858066;color:var(--bad);font-weight:500;font-size:15px;min-height:48px;margin:0 0 12px}
+  .cancel{background:none;color:var(--mute);font-weight:400;font-size:14px;min-height:44px;margin:0}
   .confirm .h{display:block;font-weight:700;font-size:19px;margin-bottom:4px}
   .confirm{font-size:15px;color:var(--soft)}
   .row{display:flex;gap:8px}
@@ -298,6 +325,7 @@
         <h2 id="st-title"></h2>
         <p class="sub" id="st-sub"></p>
       </div>
+      <p id="st-eta"></p>
       <div id="fx" class="hide" aria-hidden="true">
         <svg id="fx-coin" class="fx-icon" viewBox="0 0 80 80"><circle cx="40" cy="40" r="37" fill="#8f1013"/><circle cx="40" cy="38.5" r="36" fill="#ed2124"/><circle cx="40" cy="38.5" r="28" fill="#c9181b"/><circle cx="40" cy="38.5" r="28" fill="none" stroke="#ff7a72" stroke-width="1.5"/><path d="M14 26a29 29 0 0 1 18-15" fill="none" stroke="#ffb3ad" stroke-width="3" stroke-linecap="round"/><text x="40" y="46.5" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="22" fill="#fff">CR</text></svg>
         <svg id="fx-wheel" class="fx-icon hide" viewBox="0 0 80 80"><circle cx="40" cy="40" r="37" fill="#f7f3f3"/><g id="wedges"></g><circle cx="40" cy="40" r="9" fill="#f7f3f3"/><circle cx="40" cy="40" r="5" fill="#151112"/></svg>
@@ -305,20 +333,33 @@
         <div class="unit" id="fx-unit">كردت</div>
       </div>
       <div id="bal" class="hide"><div class="num" id="bal-n"></div><div class="unit">رصيدك الحين</div></div>
-      <svg class="scene" id="road2" viewBox="0 0 360 110" aria-hidden="true"></svg>
+      <svg class="scene" id="road2" viewBox="0 -26 360 162" aria-hidden="true"></svg>
       <ol class="prog" id="prog">
         <li>الانتظار</li><li>الحساب</li><li>التجهيز</li><li>التمكيس</li><li>تم</li>
       </ol>
     </div>
 
-    <div id="mile" class="mile hide" role="status"></div>
-
     <div id="prompt" class="card hide"></div>
 
-    <div class="stop hide" id="stop">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
-      <div><b>لا تفتح اللعبة ولا تلعب على أي جهاز لين يخلص الطلب.</b><br>اللعب وقت التنفيذ ممكن يضيّع التمكيس. خل الصفحة مفتوحة وبننبهك أول ما يخلص.</div>
+    <details class="stop hide" id="stop">
+      <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>لا تفتح اللعبة لين يخلص الطلب</summary>
+      <p>اللعب على أي جهاز وقت التنفيذ ممكن يضيّع التمكيس. خل الصفحة مفتوحة وبننبهك أول ما يخلص.</p>
+    </details>
+
+    <div id="mile" class="mile hide" role="status"></div>
+
+    <div id="game" class="card game hide">
+      <div class="top">
+        <div><h2 id="g-h">العب وأنت تنتظر</h2><p class="sub" id="g-sub"></p></div>
+        <button id="g-btn">ابدأ اللعب</button>
+      </div>
+      <div class="g-box hide" id="g-box">
+        <canvas id="g-c" tabindex="0" aria-label="لعبة: المس يمين أو يسار عشان تغيّر المسار"></canvas>
+        <div class="g-over hide" id="g-over"><b id="g-t"></b><span id="g-d"></span><button id="g-go"></button></div>
+      </div>
     </div>
+
+    <ul id="log" class="card log hide"></ul>
 
     <div id="result" class="card hide"></div>
     <a id="wa" class="wa hide" target="_blank" rel="noopener">تواصل معنا واتساب</a>
@@ -436,10 +477,13 @@ function buildRoad(el) {
   const id = el.id, dash = (y, w, c, d) => `<line x1="-168" x2="444" y1="${y}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
   let chk = "";
   for (let r = 0; r < 12; r++) for (let c = 0; c < 2; c++) if ((r + c) % 2 === 0) chk += `<rect x="${20 + c * 7.5}" y="${10 + r * 7.5}" width="7.5" height="7.5"/>`;
+  // جوانب الطريق: شجيرات وأعمدة نور تتحرك معه (تتكرر كل 84 عشان الحركة ما تنقطع)
+  let side = "";
+  for (let x = -168; x < 444; x += 84) side += `<g fill="#2b3a2c"><circle cx="${x + 14}" cy="-14" r="8"/><circle cx="${x + 25}" cy="-11" r="5"/><circle cx="${x + 62}" cy="124" r="8"/><circle cx="${x + 51}" cy="122" r="5"/></g><g fill="#3d5140"><circle cx="${x + 12}" cy="-16" r="4"/><circle cx="${x + 60}" cy="122" r="4"/></g><g fill="#ffe3a1"><circle cx="${x + 56}" cy="-10" r="11" opacity=".09"/><circle cx="${x + 56}" cy="-10" r="2.200"/><circle cx="${x + 20}" cy="120" r="11" opacity=".09"/><circle cx="${x + 20}" cy="120" r="2.200"/></g>`;
   el.innerHTML = `<defs><linearGradient id="${id}b" x1="1" x2="0"><stop stop-color="#fff3d6" stop-opacity=".32"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient></defs>
-    <rect width="360" height="110" fill="#1d1819"/>
+    <rect y="-26" width="360" height="162" fill="#18201a"/><rect width="360" height="110" fill="#1d1819"/>
     <rect width="360" height="6" y="2" fill="#e9e0e0"/><rect width="360" height="6" y="102" fill="#e9e0e0"/>
-    <g class="mv">${dash(5, 6, "#d91c1f", "14 14")}${dash(105, 6, "#d91c1f", "14 14")}${dash(55, 2, "#f5efef55", "22 20")}
+    <g class="mv">${side}${dash(5, 6, "#d91c1f", "14 14")}${dash(105, 6, "#d91c1f", "14 14")}${dash(55, 2, "#f5efef55", "22 20")}
       <g class="wind" stroke="#f5efef" stroke-opacity=".12" stroke-width="1.5"><path d="M-150 22h40M-66 22h40M18 22h40M102 22h40M186 22h40M270 22h40M-120 92h52M-36 92h52M48 92h52M132 92h52M216 92h52M300 92h52"/></g></g>
     <g class="line"><rect x="20" y="10" width="15" height="90" fill="#151112"/><g fill="#f5efef">${chk}</g></g>
     <g class="slots" fill="none" stroke="#f5efef" stroke-opacity=".45" stroke-width="2">${SLOT.map(([x, y]) => `<path d="M${x - 22} ${y - 17}h-14v34h14"/>`).join("")}</g>
@@ -576,7 +620,7 @@ $("b-cred").onclick = async () => {
 };
 
 $("b-other").onclick = () => {
-  seq++; replying = 0; clearTimeout(timer); fxStop(); keepAwake(false); renderPrompt(null); stopFlash();
+  seq++; replying = sentAt = 0; clearTimeout(timer); fxStop(); gPause(); keepAwake(false); renderPrompt(null); stopFlash();
   localStorage.removeItem("mx_code");
   code = product = service = lastStatus = ""; $("pass").value = ""; $("e-cred").textContent = "";
   setCode(""); show("s-code");
@@ -613,6 +657,28 @@ function mins(n) {
 const ORDER = ["queued", "logging_in", "launching", "mixing", "done"];
 const ENDED = ["done", "failed", "cancelled"];
 function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
+// سجل الطلب على هالجهاز: متى شفنا كل مرحلة. منه الوقت المتبقي وأوقات السجل
+let trk = null, lastSeen = 0;
+function track(o, changed) {
+  const id = code + "|" + (o.created_at || ""), now = Date.now();
+  if (!trk || trk.id !== id) { try { trk = JSON.parse(localStorage.getItem("mx_log")); } catch {} if (!trk || trk.id !== id) trk = { id, from: {}, at: {} }; }
+  if (o.created_at) trk.at.queued = Date.parse(o.created_at);
+  const s = o.status === "need_2fa" ? "logging_in" : o.status;
+  if (!trk.from[s]) {
+    trk.from[s] = now;
+    if (changed && now - lastSeen < 30000) trk.at[s] = now;  // لو كانت الصفحة نايمة ما نعرف الوقت بالضبط، فما نكتبه
+    try { localStorage.setItem("mx_log", JSON.stringify(trk)); } catch {}
+  }
+  lastSeen = now;
+}
+// كم دقيقة تاخذ عادة من بداية المرحلة لين النهاية (من أوقات الطلبات اللي خلصت)
+const LEFT = { launching: 6, mixing: 4 };
+function etaText(o) {
+  if (!LEFT[o.status]) return "";
+  const left = LEFT[o.status] - (Date.now() - trk.from[o.status]) / 60000;
+  return left > 1 ? "باقي تقريباً " + mins(Math.ceil(left)) : left > -3 ? "قربنا نخلص" : "ياخذ أكثر من العادة، وطلبك ماشي";
+}
+function clock(t) { const d = new Date(t), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`; }
 function renderStage(o) {
   const s = o.status, ended = s === "failed" || s === "cancelled";
   $("stage").classList.toggle("hide", ended);
@@ -624,13 +690,14 @@ function renderStage(o) {
     sub = o.workers_online === 0 ? "دورك محفوظ، ونبدأ فيه أول ما يفتح التنفيذ"
       : o.eta_minutes ? `الوقت المتوقع تقريباً ${mins(o.eta_minutes)}` : "";
     r = ["grid", ...SLOT[k - 1], k - 1];
-  } else if (s === "logging_in") { title = "نتحقق من حسابك"; sub = "خلك قريب، ممكن نحتاج منك كود تحقق"; cls = "lights"; }
+  } else if (s === "logging_in") { title = "نتحقق من حسابك"; sub = "خلك قريب، ممكن نحتاج منك كود تحقق"; cls = sentAt ? "lights hold" : "lights"; }
   else if (s === "need_2fa") { title = "ننتظرك"; sub = "كمّل الخطوة اللي تحت عشان نكمل طلبك"; cls = "lights wait"; }
   else if (s === "launching") { title = "نجهّز طلبك"; sub = "خطوة وحدة ويبدأ التمكيس"; cls = "lights ready"; }
   else if (s === "mixing") { title = "جاري التمكيس"; r = ["drive", 176, 74, 0]; }
   else if (s === "done") { title = "تم التمكيس"; sub = !o.balance && o.message ? o.message : ""; r = ["finish lit", 116, 55, 0]; }
   $("stage").className = "card stage " + cls;
   put("st-title", title); put("st-sub", sub);
+  put("st-eta", etaText(o));
   road($("road2"), ...r);
   const idx = ORDER.indexOf(s === "need_2fa" ? "logging_in" : s);
   $("prog").classList.toggle("all", s === "done");
@@ -654,12 +721,16 @@ function render(o) {
   const running = !ENDED.includes(o.status);
   const justEnded = !running && lastStatus && !ENDED.includes(lastStatus);
   keepAwake(running);
+  // وصلت صفحة جديدة أو تغيرت المرحلة: نرجع للوضع العادي
+  if (sentAt && o.status !== "logging_in" && !(o.status === "need_2fa" && o.prompt?.pid === livePid)) sentAt = 0;
+  track(o, !!lastStatus && lastStatus !== o.status);
   renderStage(o);
   $("stop").classList.toggle("hide", !running);
   if (o.status === "queued" || !running) sessionStorage.removeItem("mx_fx");
   if (o.status === "mixing") fxStart(); else fxStop();
-  renderPrompt(o.status === "need_2fa" ? (o.prompt || { type: "code" }) : null);
+  if (!sentAt) renderPrompt(o.status === "need_2fa" ? (o.prompt || { type: "code" }) : null);
   renderMile(o.status, !!lastStatus && lastStatus !== o.status);
+  gameFor(o.status);
 
   const contact = WHATSAPP ? "" : " من المتجر";
   const again = o.status === "cancelled" && o.can_resubmit === true;
@@ -700,7 +771,7 @@ function render(o) {
   if (justEnded && o.status !== "cancelled") announceEnd(o);
   lastStatus = o.status;
   clearTimeout(timer);
-  if (running) timer = setTimeout(poll, o.status === "need_2fa" ? 3000 : 5000);
+  if (running) timer = setTimeout(poll, nextWait(o));
 }
 
 // ---------- تم الدخول / فتحت اللعبة (يبقى ظاهر، والصوت بس لما تتغير الحالة قدامه) ----------
@@ -708,20 +779,161 @@ const MILE = {
   launching: ["تم تسجيل الدخول بحسابك", "نفتح اللعبة الحين وننزّل حفظك… لا تفتح اللعبة من جهازك"],
   mixing: ["اللعبة فتحت وحفظك نزل", "نضيف الباقة لحسابك الحين… باقي دقايق بسيطة"],
 };
+const LOG = [["queued", "استلمنا طلبك"], ["logging_in", "بدأنا بحسابك"], ["launching", "تم تسجيل الدخول بحسابك"], ["mixing", "اللعبة فتحت وحفظك نزل"]];
 let mileKey = "";
 function renderMile(s, changed) {
-  const m = MILE[s], box = $("mile");
+  const m = MILE[s], box = $("mile"), i = LOG.findIndex((x) => x[0] === s);
+  const time = (k) => trk.at[k] ? `<time>${clock(trk.at[k])}</time>` : "";
+  const rows = LOG.slice(0, m ? i : i + 1).reverse().map(([k, t]) => `<li>${t}${time(k)}</li>`).join("");
   box.classList.toggle("hide", !m);
-  if (!m) { mileKey = ""; box.innerHTML = ""; return; }
-  if (mileKey === s) return;
-  mileKey = s;
-  box.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><div><b>${m[0]}</b>${m[1]}</div>`;
-  if (!changed) return;
+  $("log").classList.toggle("hide", !rows);
+  const key = i < 0 ? "" : s + rows;
+  if (mileKey === key) return;
+  mileKey = key;
+  $("log").innerHTML = rows;
+  box.innerHTML = (m ? `<div class="m"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><div><b>${m[0]}</b>${m[1]}</div>${time(s)}</div>` : "");
+  if (!changed || !m) return;
   try { navigator.vibrate?.([120, 80, 120]); } catch {}
   tones([[0, 659, .16], [.16, 880, .28]]);
   flash("✔ " + m[0]);
   notify(m[0], m[1]);
 }
+
+// ---------- لعبة الانتظار: نفس السيارة ونفس الطريق، يتفادى السيارات ويجمع الكردت ----------
+const G = { st: "idle", raf: 0 };  // idle | play | pause | over
+const GW = 360, GH = 420, LANE = [80, 180, 280], ME_Y = 340;
+const carImg = (...c) => { const i = new Image(); i.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="-32 -16 64 32">${car(...c)}</svg>`); return i; };
+const CARS = { me: carImg("#ed2124", "#9d1114", "#fff"), riv: [carImg("#8a8183", "#5a5254"), carImg("#d9cfcf", "#8e8485"), carImg("#3f6f8f", "#264759")] };
+// ليل، شروق، نهار، غروب: [جانب الطريق، الشجر، قوة النور]
+const SKY = [[[20, 27, 24], [38, 54, 42], 1], [[70, 45, 40], [96, 78, 52], .45], [[66, 88, 52], [94, 122, 68], 0], [[84, 48, 32], [112, 74, 40], .35]];
+const best = () => { try { return +localStorage.getItem("mx_best") || 0; } catch { return 0; } };
+const score = () => Math.floor(G.dist / 50) + G.coins * 10;
+function gSize() {
+  const c = $("g-c"), w = Math.round(c.clientWidth * Math.min(devicePixelRatio || 1, 2.5));
+  if (w && c.width !== w) { c.width = w; c.height = Math.round(w * GH / GW); }
+}
+function gNew() { Object.assign(G, { lane: 1, x: LANE[1], dist: 0, coins: 0, lives: 3, safe: 0, things: [], next: 260, free: 1, flash: 0, pops: [], old: best() }); }
+// كل صف يترك مسار مفتوح، وقريب من اللي قبله، عشان دايم فيه طريق
+function gRow() {
+  const two = Math.random() < Math.min(.15 + G.dist / 40000, .6);
+  let free = Math.floor(Math.random() * 3);
+  if (Math.abs(free - G.free) > 1) free = 1;
+  const others = [0, 1, 2].filter((l) => l !== free), block = two ? others : [others[Math.floor(Math.random() * 2)]];
+  for (const l of block) G.things.push({ k: "car", l, y: -60, img: CARS.riv[Math.floor(Math.random() * 3)] });
+  const heart = G.lives < 3 && Math.random() < .12;
+  if (heart) G.things.push({ k: "heart", l: free, y: -60 });
+  else if (Math.random() < .75) for (let i = 0; i < 3; i++) G.things.push({ k: "coin", l: free, y: -30 - i * 34 });
+  G.free = free;
+}
+function gStep(dt) {
+  const sp = Math.min(230 + G.dist / 55, 560) * (G.safe > 1 ? .6 : 1), dy = sp * dt;
+  G.dist += dy; G.next -= dy; G.safe = Math.max(0, G.safe - dt); G.flash = Math.max(0, G.flash - dt * 3);
+  G.x += (LANE[G.lane] - G.x) * Math.min(1, dt * 16);
+  if (G.next <= 0) { gRow(); G.next = Math.max(230, sp * .72); }
+  for (const t of G.things) {
+    t.y += dy;
+    const near = Math.abs(LANE[t.l] - G.x);
+    if (t.k === "car") {
+      if (!G.safe && near < 36 && Math.abs(t.y - ME_Y) < 72) {
+        G.lives--; G.safe = 1.8; G.flash = 1;
+        try { navigator.vibrate?.(60); } catch {}
+        if (!G.lives) return gOver();
+      }
+    } else if (near < 40 && Math.abs(t.y - ME_Y) < 48) {
+      if (t.k === "coin") G.coins++; else G.lives = Math.min(3, G.lives + 1);
+      G.pops.push({ x: LANE[t.l], y: ME_Y - 56, t: .6, s: t.k === "coin" ? "+10" : "♥" });
+      t.y = 999;
+    }
+  }
+  G.things = G.things.filter((t) => t.y < GH + 60);
+  for (const p of G.pops) { p.t -= dt; p.y -= 50 * dt; }
+  G.pops = G.pops.filter((p) => p.t > 0);
+}
+function heart(c, x, y, on) {
+  c.fillStyle = on ? "#ed2124" : "#ffffff2e"; c.beginPath(); c.moveTo(x, y + 8);
+  c.bezierCurveTo(x - 14, y - 2, x - 7, y - 12, x, y - 4); c.bezierCurveTo(x + 7, y - 12, x + 14, y - 2, x, y + 8); c.fill();
+}
+function gDraw() {
+  const el = $("g-c"), c = el.getContext("2d"), k = el.width / GW;
+  c.setTransform(k, 0, 0, k, 0, 0);
+  const ph = G.dist / 6000, a = SKY[Math.floor(ph) % 4], b = SKY[(Math.floor(ph) + 1) % 4], f = Math.max(0, (ph % 1 - .6) / .4);
+  const mix = (i) => `rgb(${a[i].map((v, n) => Math.round(v + (b[i][n] - v) * f))})`, night = a[2] + (b[2] - a[2]) * f;
+  c.fillStyle = mix(0); c.fillRect(0, 0, GW, GH);
+  c.fillStyle = mix(1);
+  for (let y = (G.dist % 120) - 120; y < GH + 30; y += 120) for (const [x, o, r] of [[8, 20, 10], [14, 36, 6], [352, 74, 10], [346, 90, 6]]) { c.beginPath(); c.arc(x, y + o, r, 0, 7); c.fill(); }
+  c.fillStyle = "#231d1e"; c.fillRect(30, 0, 300, GH);
+  for (let y = (G.dist % 48) - 48, i = 0; y < GH; y += 24, i++) { c.fillStyle = i % 2 ? "#d91c1f" : "#e9e0e0"; c.fillRect(24, y, 7, 24); c.fillRect(329, y, 7, 24); }
+  c.fillStyle = "#f5efef59";
+  for (let y = (G.dist % 60) - 60; y < GH; y += 60) { c.fillRect(129, y, 3, 32); c.fillRect(229, y, 3, 32); }
+  if (night > .05) {
+    const g = c.createLinearGradient(0, ME_Y - 40, 0, ME_Y - 190);
+    g.addColorStop(0, `rgba(255,243,214,${.3 * night})`); g.addColorStop(1, "rgba(255,243,214,0)");
+    c.fillStyle = g; c.beginPath(); c.moveTo(G.x - 14, ME_Y - 40); c.lineTo(G.x - 44, ME_Y - 190); c.lineTo(G.x + 44, ME_Y - 190); c.lineTo(G.x + 14, ME_Y - 40); c.fill();
+  }
+  const drawCar = (img, x, y, tilt = 0) => { c.save(); c.translate(x, y); c.rotate(Math.PI / 2 + tilt); if (img.complete && img.naturalWidth) c.drawImage(img, -45, -22.5, 90, 45); c.restore(); };
+  c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "ltr";
+  for (const t of G.things) {
+    const x = LANE[t.l];
+    if (t.k === "car") drawCar(t.img, x, t.y);
+    else if (t.k === "heart") { c.save(); c.translate(x, t.y); c.scale(1.7, 1.7); heart(c, 0, 0, true); c.restore(); }
+    else { c.fillStyle = "#b9801a"; c.beginPath(); c.arc(x, t.y + 1.5, 12, 0, 7); c.fill(); c.fillStyle = "#ffc94d"; c.beginPath(); c.arc(x, t.y, 12, 0, 7); c.fill(); c.fillStyle = "#6b4708"; c.font = "700 10px Arial"; c.fillText("CR", x, t.y + .5); }
+  }
+  if (!G.safe || Math.floor(G.safe * 9) % 2 === 0) drawCar(CARS.me, G.x, ME_Y, (LANE[G.lane] - G.x) * .004);
+  c.font = "700 17px Arial";
+  for (const p of G.pops) { c.fillStyle = `rgba(255,255,255,${Math.min(1, p.t * 2.5)})`; c.fillText(p.s, p.x, p.y); }
+  if (G.flash) { c.fillStyle = `rgba(237,33,36,${G.flash * .28})`; c.fillRect(0, 0, GW, GH); }
+  const sc = String(score()); c.font = "700 20px Arial";
+  const w = c.measureText(sc).width + 24;
+  c.fillStyle = "#0b0708e6"; c.beginPath(); c.roundRect ? c.roundRect(40, 10, w, 32, 8) : c.rect(40, 10, w, 32); c.roundRect ? c.roundRect(244, 10, 76, 32, 8) : c.rect(244, 10, 76, 32); c.fill();
+  c.fillStyle = "#fff"; c.fillText(sc, 40 + w / 2, 27);
+  for (let i = 0; i < 3; i++) heart(c, 260 + i * 22, 27, i < G.lives);
+}
+function gLoop(t) {
+  if (G.st !== "play") return;
+  const dt = Math.min(.04, (t - (G.t || t)) / 1000); G.t = t;
+  gStep(dt); gDraw();
+  if (G.st === "play") G.raf = requestAnimationFrame(gLoop);
+}
+function gPanel(t, d, b) { $("g-over").classList.toggle("hide", !t); $("g-btn").classList.toggle("hide", !!t); if (t) { $("g-t").textContent = t; $("g-d").textContent = d; $("g-go").textContent = b; } }
+function gPlay() {
+  if (G.st === "play") return;
+  if (G.st !== "pause") gNew();
+  G.st = "play"; G.t = 0; G.began = Date.now();
+  $("g-box").classList.remove("hide"); $("g-btn").textContent = "وقّف"; $("g-btn").className = "ghost"; gPanel();
+  gSize(); $("game").scrollIntoView({ block: "center", behavior: "smooth" });
+  $("g-c").focus({ preventScroll: true });
+  cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(gLoop);
+}
+function gPause() {
+  if (G.st !== "play") return;
+  G.st = "pause"; cancelAnimationFrame(G.raf);
+  gPanel("اللعبة واقفة", "نتيجتك " + score(), "كمّل اللعب");
+}
+function gOver() {
+  G.st = "over"; const s = score(), rec = s > G.old;
+  if (rec) try { localStorage.setItem("mx_best", s); } catch {}
+  G.ended = Date.now();
+  gPanel(rec ? "رقم جديد لك: " + s : "نتيجتك " + s, rec ? (G.old ? "رقمك القديم " + G.old : "بداية قوية") : "أعلى نتيجة لك " + G.old, "العب مرة ثانية");
+}
+function gMove(d) { if (G.st === "play") G.lane = Math.max(0, Math.min(2, G.lane + d)); }
+// تطلع وقت الانتظار بس. لو احتجنا من الزبون شي أو خلص الطلب توقف على طول
+function gameFor(s) {
+  const on = s === "queued" || !!LEFT[s] || (s === "logging_in" && G.st === "play");
+  if (!on) gPause();
+  $("game").classList.toggle("hide", !on);
+  if (!on) return;
+  const b = best(), eta = $("st-eta").textContent;
+  put("g-h", G.st === "idle" ? "العب وأنت تنتظر" : $("st-title").textContent);
+  put("g-sub", G.st !== "idle" ? eta || $("st-sub").textContent : b ? "أعلى نتيجة لك " + b : "المس يمين أو يسار وتفادى السيارات");
+}
+$("g-btn").onclick = () => { G.st === "play" ? gPause() : gPlay(); if (lastStatus) gameFor(lastStatus); };
+$("g-go").onclick = () => { if (Date.now() - (G.ended || 0) < 500) return;  /* لمسة لعب جت بعد الخسارة على طول */ gPlay(); if (lastStatus) gameFor(lastStatus); };
+$("g-c").addEventListener("pointerdown", (e) => { e.preventDefault(); const r = $("g-c").getBoundingClientRect(); gMove(e.clientX - r.left < r.width / 2 ? -1 : 1); });
+$("g-c").addEventListener("contextmenu", (e) => e.preventDefault());
+$("g-c").addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); gMove(d); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) gPause(); });
+addEventListener("resize", () => { if (G.st !== "idle") { gSize(); gDraw(); } });
+if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (!es[es.length - 1].isIntersecting && Date.now() - G.began > 1200) gPause(); }, { threshold: .25 }).observe($("g-box"));
 
 // ---------- عداد التنفيذ (شكلي، ما يمثل الرصيد الحقيقي) ----------
 const fx = { on: false, raf: 0, t0: 0, last: 0, max: 0, popT: 0 };
@@ -751,7 +963,7 @@ function fxPop(d) {
   s.className = "pop";
   s.textContent = "+" + (fx.wheel ? d : d >= 1e6 ? Math.round(d / 1e6) + "M" : Math.max(1, Math.round(d / 1e3)) + "K");
   s.style.left = (Math.random() < .5 ? 8 + Math.random() * 14 : 72 + Math.random() * 12) + "%";
-  s.style.top = 92 + Math.random() * 40 + "px";
+  s.style.top = 170 + Math.random() * 40 + "px";
   $("fx").appendChild(s);
   setTimeout(() => s.remove(), 1500);
 }
@@ -759,6 +971,8 @@ function fxStop() { if (!fx.on) return; fx.on = false; cancelAnimationFrame(fx.r
 
 // ---------- المطلوب من الزبون ----------
 let promptKey = "", livePid = "", wasLive = false;
+let sentAt = 0;  // وقت آخر رد وصل في وضع التجربة، وننتظر الصفحة اللي بعده
+const nextWait = (o) => sentAt && !document.hidden && Date.now() - sentAt < 90000 ? 1000 : o.status === "need_2fa" ? 3000 : 5000;
 function renderPrompt(p) {
   const box = $("prompt");
   // بعد الرد نبقى على «انتظر لحظة...» لين توصل صفحة جديدة (pid جديد)
@@ -769,7 +983,7 @@ function renderPrompt(p) {
   promptKey = key;
   const liveBefore = wasLive; wasLive = p?.type === "live";
   box.classList.toggle("hide", !p);
-  box.classList.remove("sent");
+  box.classList.remove("sent", "busy");
   if (!p) { box.innerHTML = ""; stopFlash(); return; }
   // ما نزعجه مع كل صفحة وهو قاعد يتابع، إلا إذا انرفض اللي كتبه توه
   const rejected = p.type === "live" && !!p.error && justSent;
@@ -824,7 +1038,7 @@ function renderPrompt(p) {
   } else {
     h = `<div class="banner">${esc(p.title || "انتظر لحظة...")}</div>`;
   }
-  box.innerHTML = (p.type === "live" ? "" : err) + h + sw + `<div class="err" id="e-p" role="alert"></div>`;
+  box.innerHTML = (p.type === "live" ? "" : err) + h + sw + (p.type === "live" ? `<div class="lv-wait" role="status"></div>` : "") + `<div class="err" id="e-p" role="alert"></div>`;
   box.querySelectorAll("[data-eye]").forEach(bindEye);
   (box.querySelector("#p-in") || box.querySelector("[data-f]"))?.focus({ preventScroll: true });
   if (p.type === "live") {
@@ -851,9 +1065,11 @@ function renderPrompt(p) {
 let replying = 0;
 async function reply(rep, pid) {
   const btns = $("prompt").querySelectorAll("button");
-  if (btns[0]?.disabled || replying) return;
+  if (btns[0]?.disabled || replying || sentAt) return;
   $("e-p").textContent = "";
   btns.forEach((b) => (b.disabled = true));
+  const busyBox = (on) => { if (!pid) return; $("prompt").classList.toggle("busy", on); $("prompt").querySelectorAll("input").forEach((i) => (i.readOnly = on)); const w = $("prompt").querySelector(".lv-wait"); if (w) w.textContent = on ? "جاري..." : ""; };
+  busyBox(true);
   clearTimeout(timer);
   const my = replying = ++seq, asked = promptKey;
   let r = await call("customer.reply", { reply: rep }, false);
@@ -871,13 +1087,12 @@ async function reply(rep, pid) {
   }
   if (replying === my) replying = 0;
   btns.forEach((b) => (b.disabled = false));
-  if (my !== seq) return;
-  if (!r.ok) { if ($("e-p")) $("e-p").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
+  if (my !== seq) return busyBox(false);
+  if (!r.ok) { busyBox(false); if ($("e-p")) $("e-p").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
   stopFlash();
-  if (pid) livePid = pid;
-  $("prompt").innerHTML = `<div class="banner">${pid ? "انتظر لحظة..." : "تمام، جاري التحقق..."}</div>`;
-  $("prompt").classList.add("sent");
   promptKey = "sent";
+  if (pid) { livePid = pid; sentAt = Date.now(); $("e-p").textContent = ""; }  // الصفحة تبقى مكانها ومكان الأزرار «جاري...» لين توصل اللي بعدها
+  else { $("prompt").innerHTML = `<div class="banner">تمام، جاري التحقق...</div>`; $("prompt").classList.add("sent"); }
   poll();
 }
 

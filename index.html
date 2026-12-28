@@ -25,7 +25,7 @@
   html{background:var(--bg);overflow-x:hidden;-webkit-text-size-adjust:100%}
   body{margin:0;font-family:PingARLT,"Segoe UI",Tahoma,system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;font-size:16px;
     min-height:100vh;min-height:100dvh;display:flex;justify-content:center;
-    padding:max(16px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+    padding:max(16px,env(safe-area-inset-top)) 16px max(80px,env(safe-area-inset-bottom))}
   main{width:100%;max-width:460px}
   h1,h2,p,ol,ul{margin:0;padding:0}
   ol,ul{list-style:none}
@@ -218,9 +218,15 @@
   .game .sub{font-size:14px}
   .game .top button{width:auto;flex:none;margin:0;min-height:44px;padding:0 16px;font-size:15px}
   .g-box{position:relative;margin-top:16px;border-radius:12px;overflow:hidden;background:#1d1819}
-  .g-box canvas{display:block;width:100%;aspect-ratio:36/42;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .g-box canvas{display:block;width:100%;aspect-ratio:36/44;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .g-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;text-align:center;background:#0b0708d9}
-  .g-over b{font-size:20px;line-height:1.4} .g-over span{font-size:15px;color:var(--soft)} .g-over button{max-width:220px}
+  .g-over b{font-size:20px;line-height:1.4} .g-over span{font-size:15px;color:var(--soft)} .g-over > button{max-width:220px;margin-top:12px}
+  .g-over{justify-content:safe center;overflow:auto}
+  #g-cars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;margin-top:16px}
+  #g-cars button{margin:0;min-height:68px;padding:8px 0 4px;background:#201a1b;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+  #g-cars button.on{border-color:var(--text)} #g-cars button:disabled{opacity:1} #g-cars button:disabled img{filter:brightness(0);opacity:.6}
+  #g-cars img{width:44px;height:22px} #g-cars small{font-size:12px;font-weight:500;color:var(--soft);line-height:1.5}
+  #g-mute:not(.hide){display:grid;place-items:center} #g-mute{background:none;color:var(--soft);padding:0;width:44px!important} #g-mute.off .on{display:none} #g-mute:not(.off) .x{display:none}
   .mile svg{flex:none;margin-top:2px;color:var(--ok)}
   .mile b{display:block;color:#fff;font-weight:700;font-size:17px;line-height:1.5}
   @keyframes rise{from{opacity:0;transform:translateY(6px)}}
@@ -236,7 +242,15 @@
   .row button{margin-top:16px;min-height:48px;font-size:15px}
   .row .ghost{color:var(--text)}
 
-  .wa{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;min-height:52px;border-radius:10px;background:#174a2c;color:#d8fbe5;text-decoration:none;font-weight:700;font-size:16px}
+/* help */
+  .help{position:fixed;z-index:5;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:8px;transition:transform .2s var(--ease),opacity .2s}
+  .help.away,.playing .help{transform:translateX(80px);opacity:0;pointer-events:none;visibility:hidden;transition:transform .2s var(--ease),opacity .2s,visibility 0s .2s}
+  .help > button,.help a{width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 2px 10px #0008}
+  .help > button{background:#2c2425;border:1px solid #f5efef2e;color:var(--text)}
+  .help > button[aria-expanded=true] .q,.help > button[aria-expanded=false] .x{display:none}
+  .help div{display:flex;flex-direction:column;gap:8px}
+  .help a{animation:rise .2s var(--ease)} .help a:active{transform:scale(.94)}
+  #h-wa{background:#1fa855} #h-dc{background:#5865f2}
   .faq{padding:20px 20px 4px;margin-top:20px}
   .faq h2{margin-bottom:4px}
   details + details{border-top:1px solid var(--line)}
@@ -350,19 +364,19 @@
 
     <div id="game" class="card game hide">
       <div class="top">
-        <div><h2 id="g-h">العب وأنت تنتظر</h2><p class="sub" id="g-sub"></p></div>
+        <div><h2 id="g-h">درفت وأنت تنتظر</h2><p class="sub" id="g-sub"></p></div>
+        <button id="g-mute" class="hide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.500 9H3v6h3.500L11 19z"/><path class="on" d="M15 9.500a4 4 0 0 1 0 5M17.500 7a8 8 0 0 1 0 10"/><path class="x" d="M16 10l5 5M21 10l-5 5"/></svg></button>
         <button id="g-btn">ابدأ اللعب</button>
       </div>
       <div class="g-box hide" id="g-box">
-        <canvas id="g-c" tabindex="0" aria-label="لعبة: المس يمين أو يسار عشان تغيّر المسار"></canvas>
-        <div class="g-over hide" id="g-over"><b id="g-t"></b><span id="g-d"></span><button id="g-go"></button></div>
+        <canvas id="g-c" tabindex="0" aria-label="لعبة درفت: كل لمسة تلفّ السيارة"></canvas>
+        <div class="g-over hide" id="g-over"><b id="g-t"></b><span id="g-d"></span><div id="g-cars"></div><button id="g-go"></button></div>
       </div>
     </div>
 
     <ul id="log" class="card log hide"></ul>
 
     <div id="result" class="card hide"></div>
-    <a id="wa" class="wa hide" target="_blank" rel="noopener">تواصل معنا واتساب</a>
     <div id="cancel-wrap" class="hide">
       <button id="b-cancel" class="cancel">إلغاء الطلب</button>
       <div id="cancel-confirm" class="card confirm hide">
@@ -376,6 +390,11 @@
 
   <button class="link hide" id="b-other">تفعيل كود ثاني</button>
 
+  <div class="help hide" id="help">
+    <div id="h-menu" class="hide"><a id="h-wa" target="_blank" rel="noopener" aria-label="واتساب"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a><a id="h-dc" target="_blank" rel="noopener" aria-label="دسكورد"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></div>
+    <button id="h-btn" aria-label="تحتاج مساعدة؟" aria-expanded="false" aria-controls="h-menu"><svg class="x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="q" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.500 8.500 0 0 1-12.600 7.440L3 21l1.560-5.400A8.500 8.500 0 1 1 21 12z"/><path d="M10 9.800a2.200 2.200 0 1 1 3 2.050c-.7.300-1 .750-1 1.400M12 16h.01"/></svg></button>
+  </div>
+
   <!-- FAQ -->
   <section class="card faq">
     <h2>أسئلة شائعة</h2>
@@ -386,14 +405,16 @@
     <details><summary>أقدر ألغي طلبي؟</summary><p>إيه، من زر «إلغاء الطلب» في صفحة المتابعة. وترسله من جديد بنفس الكود متى ما بغيت، بس الكود ينتهي بعد ثالث إلغاء.</p></details>
     <details><summary>سكّرت الصفحة بالغلط، وش أسوي؟</summary><p>طلبك ما يوقف. افتح نفس الرابط من نفس الجوال وبترجع لطلبك على طول، أو اكتب كودك من جديد. بس حاول تخليها مفتوحة عشان ما يفوتك كود التحقق.</p></details>
     <details><summary>وش أسوي بعد ما يخلص؟</summary><p>افتح اللعبة عشان يتحمّل رصيدك الجديد. لو كانت اللعبة مفتوحة سكّرها وافتحها من جديد. وبعدها غيّر باسورد حسابك.</p></details>
-    <a id="wa2" class="wa hide" target="_blank" rel="noopener">عندك سؤال ثاني؟ كلمنا واتساب</a>
   </section>
 </main>
 
 <script>
 const API = "https://yiujxcmynjauwwpbikxl.supabase.co/functions/v1/mx-api";
 // رقم الواتساب بالصيغة الدولية بدون + (مثال: 9665XXXXXXXX). فاضي = زر الواتساب ما يطلع
-const WHATSAPP = "";
+const WHATSAPP = "966552483072";
+// رابط دعوة الدسكورد (الأفضل يفتح على روم التكتات). فاضي = زر الدسكورد ما يطلع
+const DISCORD = "https://discord.gg/rhcHgKVXRm";
+const HELP = !!(WHATSAPP || DISCORD);
 const $ = (id) => document.getElementById(id);
 const TITLE = document.title;
 const NET_ERR = "الاتصال ضعيف أو انقطع، تأكد من النت وجرب مرة ثانية";
@@ -458,8 +479,24 @@ function busy(btn, on, label) {
   btn.disabled = on;
   if (on) { btn.dataset.t = btn.textContent; btn.textContent = label || "لحظة..."; } else if (btn.dataset.t) btn.textContent = btn.dataset.t;
 }
-if (WHATSAPP) for (const id of ["wa", "wa2"]) $(id).href = "https://wa.me/" + WHATSAPP;
-$("wa2").classList.toggle("hide", !WHATSAPP);
+// رسالة الواتساب تنكتب جاهزة، ومعها كود الطلب إذا كان مفتوح عشان نعرفه على طول
+$("help").classList.toggle("hide", !HELP);
+$("h-wa").classList.toggle("hide", !WHATSAPP); $("h-dc").classList.toggle("hide", !DISCORD);
+if (DISCORD) $("h-dc").href = DISCORD;
+function helpLink() { if (WHATSAPP) $("h-wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("عندي مشكلة بالموقع" + (product && code ? "\nكود الطلب: " + code : "")); }
+$("h-wa").addEventListener("click", helpLink); helpLink();
+function helpMenu(on) { $("h-menu").classList.toggle("hide", !on); $("h-btn").setAttribute("aria-expanded", on); }
+$("h-btn").onclick = () => { helpLink(); helpMenu($("h-menu").classList.contains("hide")); };
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest?.("#help")) helpMenu(false); });
+// يختفي وقت السحب ووقت الكتابة، ويرجع أول ما توقف الحركة
+let helpT = null;
+function helpAway() {
+  clearTimeout(helpT); $("help").classList.add("away"); helpMenu(false);
+  helpT = setTimeout(() => { if (!document.activeElement?.matches("input:not([readonly])")) $("help").classList.remove("away"); }, 700);
+}
+addEventListener("scroll", helpAway, { passive: true });
+document.addEventListener("focusin", (e) => { if (e.target.matches("input")) helpAway(); });
+document.addEventListener("focusout", helpAway);
 
 // ---------- الطريق والسيارات ----------
 function car(body, dark, stripe) {
@@ -732,7 +769,7 @@ function render(o) {
   renderMile(o.status, !!lastStatus && lastStatus !== o.status);
   gameFor(o.status);
 
-  const contact = WHATSAPP ? "" : " من المتجر";
+  const contact = HELP ? " من زر المساعدة اللي بالطرف" : " من المتجر";
   const again = o.status === "cancelled" && o.can_resubmit === true;
   let html = "", retry = "";
   if (o.status === "done") {
@@ -747,7 +784,7 @@ function render(o) {
     retry = "أدخل البيانات من جديد";
     html = `<div class="banner bad"><span class="h">ما قدرنا ندخل حسابك</span>${o.message ? esc(o.message) : "غالباً الإيميل أو الباسورد فيه غلطة بسيطة. تأكد منها وأدخلها من جديد."}</div>`;
   } else if (o.status === "failed") {
-    html = `<div class="banner bad"><span class="h">صار تعطّل في طلبك</span>لا تشيل هم، بنشيّك عليه ونتواصل معك. وتقدر تكلمنا${WHATSAPP ? " الحين على الواتساب" : " من المتجر"}.</div>`;
+    html = `<div class="banner bad"><span class="h">صار تعطّل في طلبك</span>لا تشيل هم، بنشيّك عليه ونتواصل معك. وتقدر تكلمنا${contact}.</div>`;
   } else if (again) {
     retry = "أرسل الطلب من جديد";
     html = `<div class="banner warn"><span class="h">تم إلغاء طلبك</span>تقدر ترسل الطلب من جديد بنفس الكود متى ما بغيت.${typeof o.cancels_left === "number" ? ` باقي لك ${times(o.cancels_left)} إلغاء.` : ""}</div>`;
@@ -759,7 +796,6 @@ function render(o) {
   $("result").innerHTML = html + (retry ? `<button id="b-retry">${retry}</button>` : "");
   $("result").classList.toggle("hide", !html);
   if (retry) $("b-retry").onclick = () => { $("e-cred").textContent = ""; show("s-cred"); };
-  $("wa").classList.toggle("hide", !WHATSAPP || !!retry || running || o.status === "done");
 
   // يطلع بس لما السيرفر يرسل cancels_left (يعني الإلغاء مدعوم)
   $("cancel-wrap").classList.toggle("hide", !running || typeof o.cancels_left !== "number" || o.cancels_left === 0);
@@ -799,123 +835,221 @@ function renderMile(s, changed) {
   notify(m[0], m[1]);
 }
 
-// ---------- لعبة الانتظار: نفس السيارة ونفس الطريق، يتفادى السيارات ويجمع الكردت ----------
-const G = { st: "idle", raf: 0 };  // idle | play | pause | over
-const GW = 360, GH = 420, LANE = [80, 180, 280], ME_Y = 340;
+// ---------- لعبة الانتظار: درفت بلمسة وحدة. السيارة تمشي لحالها، وكل لمسة تلفّها للجهة الثانية ----------
+const G = { st: "idle", raf: 0, segs: [] };  // idle | play | pause | over
+const GW = 360, GH = 440, Q = Math.SQRT1_2;
 const carImg = (...c) => { const i = new Image(); i.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="-32 -16 64 32">${car(...c)}</svg>`); return i; };
-const CARS = { me: carImg("#ed2124", "#9d1114", "#fff"), riv: [carImg("#8a8183", "#5a5254"), carImg("#d9cfcf", "#8e8485"), carImg("#3f6f8f", "#264759")] };
-// ليل، شروق، نهار، غروب: [جانب الطريق، الشجر، قوة النور]
-const SKY = [[[20, 27, 24], [38, 54, 42], 1], [[70, 45, 40], [96, 78, 52], .45], [[66, 88, 52], [94, 122, 68], 0], [[84, 48, 32], [112, 74, 40], .35]];
-const best = () => { try { return +localStorage.getItem("mx_best") || 0; } catch { return 0; } };
-const score = () => Math.floor(G.dist / 50) + G.coins * 10;
+// الكراج: كل سيارة تنفتح بعدد نجوم يجمعها على مدى اللعب
+const CARS = [[0, "#ed2124", "#9d1114", "#fff"], [40, "#2f8fd6", "#1b5988", "#fff"], [120, "#ffc94d", "#a87a12", "#1a1415"], [260, "#4cc98a", "#22754c", "#fff"], [500, "#2a2426", "#0f0c0d", "#ed2124"]]
+  .map(([need, ...c]) => ({ need, img: carImg(...c) }));
+// ليل، شروق، نهار، غروب: [الأرض، الشجر، قوة النور]
+const SKY = [[[20, 30, 26], [40, 62, 47], 1], [[74, 50, 44], [110, 88, 58], .4], [[70, 96, 56], [100, 132, 74], 0], [[90, 52, 36], [124, 82, 46], .3]];
+const mem = (k, v) => { try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, v); } catch { return 0; } };
+const best = () => mem("mx_best2");
+function blip(f, len = .09, vol = .05, type = "triangle") {
+  if (mem("mx_mute")) return;
+  try {
+    unlockAudio();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+    o.type = type; o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.start(t); o.stop(t + len);
+  } catch {}
+}
 function gSize() {
   const c = $("g-c"), w = Math.round(c.clientWidth * Math.min(devicePixelRatio || 1, 2.5));
   if (w && c.width !== w) { c.width = w; c.height = Math.round(w * GH / GW); }
 }
-function gNew() { Object.assign(G, { lane: 1, x: LANE[1], dist: 0, coins: 0, lives: 3, safe: 0, things: [], next: 260, free: 1, flash: 0, pops: [], old: best() }); }
-// كل صف يترك مسار مفتوح، وقريب من اللي قبله، عشان دايم فيه طريق
-function gRow() {
-  const two = Math.random() < Math.min(.15 + G.dist / 40000, .6);
-  let free = Math.floor(Math.random() * 3);
-  if (Math.abs(free - G.free) > 1) free = 1;
-  const others = [0, 1, 2].filter((l) => l !== free), block = two ? others : [others[Math.floor(Math.random() * 2)]];
-  for (const l of block) G.things.push({ k: "car", l, y: -60, img: CARS.riv[Math.floor(Math.random() * 3)] });
-  const heart = G.lives < 3 && Math.random() < .12;
-  if (heart) G.things.push({ k: "heart", l: free, y: -60 });
-  else if (Math.random() < .75) for (let i = 0; i < 3; i++) G.things.push({ k: "coin", l: free, y: -30 - i * 34 });
-  G.free = free;
-}
-function gStep(dt) {
-  const sp = Math.min(230 + G.dist / 55, 560) * (G.safe > 1 ? .6 : 1), dy = sp * dt;
-  G.dist += dy; G.next -= dy; G.safe = Math.max(0, G.safe - dt); G.flash = Math.max(0, G.flash - dt * 3);
-  G.x += (LANE[G.lane] - G.x) * Math.min(1, dt * 16);
-  if (G.next <= 0) { gRow(); G.next = Math.max(230, sp * .72); }
-  for (const t of G.things) {
-    t.y += dy;
-    const near = Math.abs(LANE[t.l] - G.x);
-    if (t.k === "car") {
-      if (!G.safe && near < 36 && Math.abs(t.y - ME_Y) < 72) {
-        G.lives--; G.safe = 1.8; G.flash = 1;
-        try { navigator.vibrate?.(60); } catch {}
-        if (!G.lives) return gOver();
-      }
-    } else if (near < 40 && Math.abs(t.y - ME_Y) < 48) {
-      if (t.k === "coin") G.coins++; else G.lives = Math.min(3, G.lives + 1);
-      G.pops.push({ x: LANE[t.l], y: ME_Y - 56, t: .6, s: t.k === "coin" ? "+10" : "♥" });
-      t.y = 999;
-    }
+// الإحداثيات: محور 0 = فوق يمين، محور 1 = فوق يسار. كل قطعة طريق مستطيل على واحد منهم
+const SX = (p) => (p[0] - p[1]) * Q, SY = (p) => -(p[0] + p[1]) * Q;
+function gRoad() {
+  while (G.segs.length < G.i + 12) {
+    const n = G.made++, a = G.segs[G.segs.length - 1], d = a ? 1 - a.d : 0, s = a ? a.e.slice() : [0, 0];
+    const w = Math.max(68, 104 - n * .7), len = n ? w * 1.15 + Math.random() * Math.max(110, 190 - n) : 230;
+    const e = s.slice(); e[d] += len;
+    const seg = { d, s, e, w, len, stars: [] };
+    if (n && Math.random() < .7) for (let k = 0, c = len > 170 ? 3 : 2; k < c; k++) { const p = s.slice(); p[d] += len * (.35 + k * .2); seg.stars.push(p); }
+    G.segs.push(seg);
   }
-  G.things = G.things.filter((t) => t.y < GH + 60);
-  for (const p of G.pops) { p.t -= dt; p.y -= 50 * dt; }
-  G.pops = G.pops.filter((p) => p.t > 0);
+  if (G.i > 6) { G.segs.splice(0, G.i - 5); G.i = 5; }
+}
+const onSeg = (g, p, m = 0) => { const o = 1 - g.d; return p[g.d] > g.s[g.d] - g.w / 2 - m && p[g.d] < g.e[g.d] + g.w / 2 + m && Math.abs(p[o] - g.s[o]) < g.w / 2 + m; };
+function gNew() {
+  Object.assign(G, { segs: [], made: 0, i: 0, p: [20, 0], v: [0, 0], d: 0, h: [1, 0], cam: [70, 50], t0: 0, turns: 0, pts: 0, stars: 0, lives: 3, streak: 0, nitro: 0, wait: true, hold: 0, blink: 0, shake: 0, skid: [], puff: [], pops: [], old: best() });
+  gRoad();
+}
+const score = () => G.pts;
+const speed = () => Math.min(150 + G.turns * 2.6, 300);
+const pop = (s, big, c = "#fff") => G.pops.push({ s, big, c, t: .9, p: G.p.slice() });
+function gTap() {
+  if (G.st !== "play") return;
+  if (G.wait) { G.wait = false; G.v = [0, 0]; G.v[G.d] = speed(); blip(330, .12); return; }
+  if (G.nitro > 0 || G.hold > 0) return;
+  const old = G.d, a = G.segs[G.i], b = G.segs[G.i + 1];
+  G.d = 1 - old;
+  blip(180, .1, .03, "sawtooth");
+  if (a.d !== old || b.rated) return;
+  // وين بتستقر السيارة بعد الانزلاق مقارنة بنص الطريق الجاي
+  const off = Math.abs(G.p[old] + G.v[old] / grip() - b.s[old]);
+  if (off > b.w) return;
+  b.rated = true; G.turns++;
+  if (off < 11) {
+    G.streak++; const m = Math.min(G.streak, 5);
+    G.pts += 10 * m; if (m < 5) pop(m > 1 ? `مثالي ×${m}` : "مثالي", true, "#ffc94d"); blip(520 + m * 90, .16, .06);
+    if (G.streak >= 5) { G.nitro = 3; G.streak = 0; pop("نيترو!", true, "#7fd4ff"); G.shake = 1; [440, 660, 880].forEach((f, k) => setTimeout(() => blip(f, .15, .06), k * 70)); }
+  } else if (off < 24) { G.pts += 5; pop("حلو"); }
+  else { G.pts += 2; G.streak = 0; }
+}
+const grip = () => 6 + speed() / 45;
+function gStep(dt) {
+  G.t0 += dt; G.shake = Math.max(0, G.shake - dt * 3); G.blink = Math.max(0, G.blink - dt);
+  for (const x of G.pops) x.t -= dt; G.pops = G.pops.filter((x) => x.t > 0);
+  for (const x of G.puff) { x.t -= dt; x.r += dt * 16; } G.puff = G.puff.filter((x) => x.t > 0);
+  if (G.wait) return;
+  if (G.hold > 0) { G.hold -= dt; if (G.hold <= 0) { if (!G.lives) return gOver(); gBack(); } G.p[0] += G.v[0] * dt * .4; G.p[1] += G.v[1] * dt * .4; return; }
+  const sp = speed(), a = G.segs[G.i];
+  if (G.nitro > 0) {  // نيترو: تسوق لحالها على نص الطريق وتجمع كل شي
+    G.nitro -= dt; const o = 1 - a.d;
+    G.d = a.d; G.p[a.d] += sp * 1.8 * dt; G.p[o] += (a.s[o] - G.p[o]) * Math.min(1, dt * 12);
+    G.v = [0, 0]; G.v[a.d] = sp;
+    if (G.p[a.d] >= a.e[a.d]) { G.p = a.e.slice(); G.i++; G.turns += .5; G.pts += 5; G.segs[G.i].rated = true; }
+    const n = G.segs[G.i]; G.d = n.d; G.v = [0, 0]; G.v[n.d] = sp;
+    // ما نرجّع له التحكم إلا وقدامه مسافة كافية قبل اللفة
+    if (G.nitro <= 0) { if (n.e[n.d] - G.p[n.d] < sp * .5) G.nitro = .02; else { G.nitro = 0; pop("دورك!", true); } }
+  } else {
+    const k = Math.min(1, dt * grip());
+    for (const x of [0, 1]) { G.v[x] += ((x === G.d ? sp : 0) - G.v[x]) * k; G.p[x] += G.v[x] * dt; }
+    if (onSeg(G.segs[G.i + 1], G.p) && G.p[G.segs[G.i + 1].d] > G.segs[G.i + 1].s[G.segs[G.i + 1].d] + G.segs[G.i + 1].w * .1 && G.d === G.segs[G.i + 1].d) G.i++;
+  }
+  gRoad();
+  const slip = G.v[1 - G.d] / sp;
+  for (const x of [0, 1]) G.h[x] += ((x === G.d ? 1 : -slip * .55) - G.h[x]) * Math.min(1, dt * 14);
+  if ((slip > .12 || G.nitro > 0) && !G.blink) {
+    G.skid.push({ p: G.p.slice(), h: G.h.slice(), t: G.t0, n: G.nitro > 0 }); if (G.skid.length > 90) G.skid.shift();
+    if (Math.random() < .7) G.puff.push({ p: [G.p[0] - G.h[0] * 24 + Math.random() * 10 - 5, G.p[1] - G.h[1] * 24 + Math.random() * 10 - 5], r: 4, t: .5, n: G.nitro > 0 });
+  }
+  for (const g of G.segs.slice(Math.max(0, G.i - 1), G.i + 3)) g.stars = g.stars.filter((s) => {
+    if (Math.hypot(s[0] - G.p[0], s[1] - G.p[1]) > (G.nitro > 0 ? 60 : 32)) return true;
+    G.stars++; G.pts += 3; blip(880 + (G.stars % 5) * 60, .07, .04); return false;
+  });
+  if (G.nitro <= 0 && ![-1, 0, 1].some((n) => G.segs[G.i + n] && onSeg(G.segs[G.i + n], G.p, 3))) {
+    G.lives--; G.streak = 0; G.hold = .7; G.shake = 1; blip(90, .3, .09, "sawtooth");
+    try { navigator.vibrate?.(60); } catch {}
+    for (let n = 0; n < 14; n++) G.puff.push({ p: [G.p[0] + Math.random() * 40 - 20, G.p[1] + Math.random() * 40 - 20], r: 5, t: .7, d: true });
+    pop(G.lives ? "طلعت من الطريق" : "انتهت", true, "#ffb3ad");
+  }
+}
+// يرجع لنص الطريق وفيه مسافة قدامه قبل اللفة
+function gBack() {
+  let a = G.segs[G.i];
+  let at = Math.min(Math.max(G.p[a.d], a.s[a.d]), a.e[a.d]);
+  if (a.e[a.d] - at < a.len * .6) { G.i++; a = G.segs[G.i]; at = a.s[a.d]; a.rated = true; gRoad(); a = G.segs[G.i]; }
+  G.p = a.s.slice(); G.p[a.d] = at; G.d = a.d; G.h = [0, 0]; G.h[a.d] = 1; G.v = [0, 0]; G.v[a.d] = speed() * .4; G.blink = 1.2; G.skid = [];
 }
 function heart(c, x, y, on) {
   c.fillStyle = on ? "#ed2124" : "#ffffff2e"; c.beginPath(); c.moveTo(x, y + 8);
   c.bezierCurveTo(x - 14, y - 2, x - 7, y - 12, x, y - 4); c.bezierCurveTo(x + 7, y - 12, x + 14, y - 2, x, y + 8); c.fill();
 }
-function gDraw() {
+function star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+function gDraw(dt = 0) {
   const el = $("g-c"), c = el.getContext("2d"), k = el.width / GW;
+  const ph = G.turns / 22, A = SKY[Math.floor(ph) % 4], B = SKY[(Math.floor(ph) + 1) % 4], f = Math.max(0, (ph % 1 - .6) / .4);
+  const mix = (i) => `rgb(${A[i].map((v, n) => Math.round(v + (B[i][n] - v) * f))})`, night = A[2] + (B[2] - A[2]) * f;
+  // الكاميرا تسبق السيارة شوي
+  for (const x of [0, 1]) G.cam[x] += (G.p[x] + 52 - G.cam[x]) * (dt ? Math.min(1, dt * 5) : 1);
+  const jx = calm ? 0 : (Math.random() - .5) * 9 * G.shake, jy = calm ? 0 : (Math.random() - .5) * 9 * G.shake;
+  const ox = GW / 2 - SX(G.cam) + jx, oy = GH * .52 - SY(G.cam) + jy, P = (p) => [SX(p) + ox, SY(p) + oy];
   c.setTransform(k, 0, 0, k, 0, 0);
-  const ph = G.dist / 6000, a = SKY[Math.floor(ph) % 4], b = SKY[(Math.floor(ph) + 1) % 4], f = Math.max(0, (ph % 1 - .6) / .4);
-  const mix = (i) => `rgb(${a[i].map((v, n) => Math.round(v + (b[i][n] - v) * f))})`, night = a[2] + (b[2] - a[2]) * f;
   c.fillStyle = mix(0); c.fillRect(0, 0, GW, GH);
-  c.fillStyle = mix(1);
-  for (let y = (G.dist % 120) - 120; y < GH + 30; y += 120) for (const [x, o, r] of [[8, 20, 10], [14, 36, 6], [352, 74, 10], [346, 90, 6]]) { c.beginPath(); c.arc(x, y + o, r, 0, 7); c.fill(); }
-  c.fillStyle = "#231d1e"; c.fillRect(30, 0, 300, GH);
-  for (let y = (G.dist % 48) - 48, i = 0; y < GH; y += 24, i++) { c.fillStyle = i % 2 ? "#d91c1f" : "#e9e0e0"; c.fillRect(24, y, 7, 24); c.fillRect(329, y, 7, 24); }
-  c.fillStyle = "#f5efef59";
-  for (let y = (G.dist % 60) - 60; y < GH; y += 60) { c.fillRect(129, y, 3, 32); c.fillRect(229, y, 3, 32); }
-  if (night > .05) {
-    const g = c.createLinearGradient(0, ME_Y - 40, 0, ME_Y - 190);
-    g.addColorStop(0, `rgba(255,243,214,${.3 * night})`); g.addColorStop(1, "rgba(255,243,214,0)");
-    c.fillStyle = g; c.beginPath(); c.moveTo(G.x - 14, ME_Y - 40); c.lineTo(G.x - 44, ME_Y - 190); c.lineTo(G.x + 44, ME_Y - 190); c.lineTo(G.x + 14, ME_Y - 40); c.fill();
+  // شجر ثابت بمكانه حول الطريق
+  const near = G.segs.slice(0, G.i + 9), C = 58;
+  for (let gx = Math.floor(-ox / C) - 1; gx * C + ox < GW + 30; gx++) for (let gy = Math.floor(-oy / C) - 1; gy * C + oy < GH + 30; gy++) {
+    const r = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5) % 1; if (r > .62) continue;
+    const x = gx * C + r * 50, y = gy * C + ((r * 7) % 1) * 40, p = [(x * Q - y * Q), (-x * Q - y * Q)];
+    if (near.some((g) => onSeg(g, p, 26))) continue;
+    const R = 9 + r * 13; c.fillStyle = "#0000002e"; c.beginPath(); c.arc(x + ox + 3, y + oy + 4, R, 0, 7); c.fill();
+    c.fillStyle = mix(1); c.beginPath(); c.arc(x + ox, y + oy, R, 0, 7); c.fill();
+    c.fillStyle = "#ffffff12"; c.beginPath(); c.arc(x + ox - R * .25, y + oy - R * .3, R * .55, 0, 7); c.fill();
   }
-  const drawCar = (img, x, y, tilt = 0) => { c.save(); c.translate(x, y); c.rotate(Math.PI / 2 + tilt); if (img.complete && img.naturalWidth) c.drawImage(img, -45, -22.5, 90, 45); c.restore(); };
-  c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "ltr";
-  for (const t of G.things) {
-    const x = LANE[t.l];
-    if (t.k === "car") drawCar(t.img, x, t.y);
-    else if (t.k === "heart") { c.save(); c.translate(x, t.y); c.scale(1.7, 1.7); heart(c, 0, 0, true); c.restore(); }
-    else { c.fillStyle = "#b9801a"; c.beginPath(); c.arc(x, t.y + 1.5, 12, 0, 7); c.fill(); c.fillStyle = "#ffc94d"; c.beginPath(); c.arc(x, t.y, 12, 0, 7); c.fill(); c.fillStyle = "#6b4708"; c.font = "700 10px Arial"; c.fillText("CR", x, t.y + .5); }
-  }
-  if (!G.safe || Math.floor(G.safe * 9) % 2 === 0) drawCar(CARS.me, G.x, ME_Y, (LANE[G.lane] - G.x) * .004);
-  c.font = "700 17px Arial";
-  for (const p of G.pops) { c.fillStyle = `rgba(255,255,255,${Math.min(1, p.t * 2.5)})`; c.fillText(p.s, p.x, p.y); }
-  if (G.flash) { c.fillStyle = `rgba(237,33,36,${G.flash * .28})`; c.fillRect(0, 0, GW, GH); }
-  const sc = String(score()); c.font = "700 20px Arial";
-  const w = c.measureText(sc).width + 24;
-  c.fillStyle = "#0b0708e6"; c.beginPath(); c.roundRect ? c.roundRect(40, 10, w, 32, 8) : c.rect(40, 10, w, 32); c.roundRect ? c.roundRect(244, 10, 76, 32, 8) : c.rect(244, 10, 76, 32); c.fill();
-  c.fillStyle = "#fff"; c.fillText(sc, 40 + w / 2, 27);
-  for (let i = 0; i < 3; i++) heart(c, 260 + i * 22, 27, i < G.lives);
+  // الطريق
+  const box = (g, m) => { const h = g.w / 2 + m, o = 1 - g.d, r = [0, 0, 0, 0]; r[g.d] = g.s[g.d] - h; r[2 + g.d] = g.len + h * 2; r[o] = g.s[o] - h; r[2 + o] = h * 2; return r; };
+  c.save(); c.transform(Q, -Q, -Q, -Q, ox, oy);
+  for (const g of near) { c.fillStyle = "#e9e0e0"; c.fillRect(...box(g, 7)); }
+  c.strokeStyle = "#d91c1f"; c.lineWidth = 7; c.setLineDash([13, 13]);
+  for (const g of near) c.strokeRect(...box(g, 3.5));
+  c.setLineDash([]); c.fillStyle = "#2a2425"; for (const g of near) c.fillRect(...box(g, 0));
+  c.strokeStyle = "#f5efef38"; c.lineWidth = 2.5; c.setLineDash([14, 14]); c.beginPath();
+  near.forEach((g, i) => { if (!i) c.moveTo(...g.s); c.lineTo(...g.e); }); c.stroke(); c.setLineDash([]);
+  if (G.made && G.segs[0].len === 230 && G.segs[0].s[0] === 0) for (let r = 0; r < 8; r++) for (let q = 0; q < 2; q++) { c.fillStyle = (r + q) % 2 ? "#f5efef" : "#151112"; c.fillRect(52 + q * 8, -52 + r * 13, 8, 13); }
+  // آثار الكفرات
+  for (const s of G.skid) { const al = Math.max(0, 1 - (G.t0 - s.t) / 2.5); if (!al) continue; c.fillStyle = s.n ? `rgba(127,212,255,${al * .4})` : `rgba(8,5,5,${al * .55})`; for (const w of [-9, 9]) c.fillRect(s.p[0] - s.h[0] * 18 - s.h[1] * w - 2.5, s.p[1] - s.h[1] * 18 + s.h[0] * w - 2.5, 5, 5); }
+  c.restore();
+  for (const g of near) for (const s of g.stars) { const [x, y] = P(s), b = 1 + Math.sin(G.t0 * 5 + x) * .08; c.fillStyle = "#00000040"; star(c, x + 1.5, y + 3, 11 * b); c.fillStyle = "#ffc94d"; star(c, x, y, 11 * b); }
+  for (const s of G.puff) { const [x, y] = P(s.p); c.fillStyle = s.n ? `rgba(127,212,255,${s.t})` : s.d ? `rgba(196,170,140,${s.t * .8})` : `rgba(235,228,228,${s.t * .55})`; c.beginPath(); c.arc(x, y, s.r, 0, 7); c.fill(); }
+  // السيارة
+  const [x, y] = P(G.p), hx = (G.h[0] - G.h[1]) * Q, hy = -(G.h[0] + G.h[1]) * Q, ang = Math.atan2(hy, hx) + (G.hold > 0 ? (.7 - G.hold) * 9 : 0);
+  c.save(); c.translate(x, y); c.rotate(ang);
+  if (night > .05) { const g = c.createLinearGradient(26, 0, 150, 0); g.addColorStop(0, `rgba(255,243,214,${.34 * night})`); g.addColorStop(1, "rgba(255,243,214,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(26, -10); c.lineTo(150, -42); c.lineTo(150, 42); c.lineTo(26, 10); c.fill(); }
+  if (G.nitro > 0) for (const w of [-6, 6]) { const L = 20 + Math.random() * 16; c.fillStyle = "#7fd4ff"; c.beginPath(); c.moveTo(-28, w - 5); c.lineTo(-28 - L, w); c.lineTo(-28, w + 5); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.moveTo(-28, w - 2.5); c.lineTo(-28 - L * .5, w); c.lineTo(-28, w + 2.5); c.fill(); }
+  c.rotate(Math.PI);
+  const im = CARS[gCar()].img;
+  if (im.complete && im.naturalWidth && (!G.blink || Math.floor(G.blink * 9) % 2)) c.drawImage(im, -32, -16, 64, 32);
+  c.restore();
+  c.textAlign = "center"; c.textBaseline = "middle";
+  const font = (n) => (c.font = `700 ${n}px PingARLT,Tahoma,Arial`);
+  c.direction = "rtl";
+  for (const s of G.pops) { const [px, py] = P(s.p); font(s.big ? 22 : 17); c.globalAlpha = Math.min(1, s.t * 2.5); c.lineWidth = 5; c.strokeStyle = "#0b0708b3"; c.lineJoin = "round"; const ty = Math.max(76, py - 46 - (.9 - s.t) * 40), tx = Math.min(GW - 60, Math.max(60, px)); c.strokeText(s.s, tx, ty); c.fillStyle = s.c; c.fillText(s.s, tx, ty); }
+  c.globalAlpha = 1; c.direction = "ltr";
+  // العداد فوق: النقاط، القلوب، وعداد النيترو
+  const pill = (px, w) => { c.fillStyle = "#0b0708d9"; c.beginPath(); c.roundRect ? c.roundRect(px, 10, w, 34, 10) : c.rect(px, 10, w, 34); c.fill(); };
+  font(20); const sc = String(G.pts), w = Math.max(44, c.measureText(sc).width + 24);
+  pill(12, w); c.fillStyle = "#fff"; c.fillText(sc, 12 + w / 2, 28);
+  pill(GW - 90, 78); for (let i = 0; i < 3; i++) heart(c, GW - 73 + i * 22, 28, i < G.lives);
+  pill(GW / 2 - 52, 104);
+  for (let i = 0; i < 5; i++) { const on = G.nitro > 0 ? G.nitro / 3 * 5 > i : i < G.streak; c.fillStyle = on ? (G.nitro > 0 ? "#7fd4ff" : "#ffc94d") : "#ffffff2e"; c.beginPath(); c.arc(GW / 2 - 36 + i * 18, 27, 6, 0, 7); c.fill(); }
+  if (G.wait) { c.fillStyle = "#0b070880"; c.fillRect(0, GH - 92, GW, 92); c.fillStyle = "#fff"; c.direction = "rtl"; font(19); c.fillText("المس الشاشة عشان تنطلق", GW / 2, GH - 60); font(14); c.fillStyle = "#d8cdcd"; c.fillText("وكل لمسة تلفّ السيارة للجهة الثانية", GW / 2, GH - 32); }
 }
 function gLoop(t) {
   if (G.st !== "play") return;
   const dt = Math.min(.04, (t - (G.t || t)) / 1000); G.t = t;
-  gStep(dt); gDraw();
+  gStep(dt); gDraw(dt);
   if (G.st === "play") G.raf = requestAnimationFrame(gLoop);
 }
-function gPanel(t, d, b) { $("g-over").classList.toggle("hide", !t); $("g-btn").classList.toggle("hide", !!t); if (t) { $("g-t").textContent = t; $("g-d").textContent = d; $("g-go").textContent = b; } }
+function gCar() { const i = mem("mx_car"); return CARS[i] && CARS[i].need <= mem("mx_stars") ? i : 0; }
+function gGarage() {
+  const have = mem("mx_stars"), now = gCar();
+  $("g-cars").innerHTML = CARS.map((x, i) => `<button type="button" data-car="${i}" class="${i === now ? "on" : ""}" ${x.need > have ? "disabled" : ""} aria-label="${x.need > have ? `تنفتح بعد ${x.need} نجمة` : "سيارة " + (i + 1)}"><img src="${x.img.src}" alt=""><small>${x.need > have ? x.need + " ★" : i === now ? "سيارتك" : "اختر"}</small></button>`).join("");
+}
+$("g-cars").onclick = (e) => { const b = e.target.closest("[data-car]"); if (!b || b.disabled) return; mem("mx_car", b.dataset.car); gGarage(); gDraw(); };
+function gPanel(t, d, b) {
+  $("g-over").classList.toggle("hide", !t); $("g-btn").classList.toggle("hide", !!t); $("g-mute").classList.toggle("hide", !!t || G.st === "idle");
+  document.body.classList.toggle("playing", G.st === "play");
+  if (t) { $("g-t").textContent = t; $("g-d").textContent = d; $("g-go").textContent = b; gGarage(); }
+}
 function gPlay() {
   if (G.st === "play") return;
-  if (G.st !== "pause") gNew();
+  if (G.st !== "pause") gNew(); else if (G.nitro <= 0 && !G.hold) G.wait = true;
   G.st = "play"; G.t = 0; G.began = Date.now();
   $("g-box").classList.remove("hide"); $("g-btn").textContent = "وقّف"; $("g-btn").className = "ghost"; gPanel();
   gSize(); $("game").scrollIntoView({ block: "center", behavior: "smooth" });
   $("g-c").focus({ preventScroll: true });
   cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(gLoop);
 }
+function gBank() { mem("mx_stars", mem("mx_stars") + G.stars); G.stars = 0; }
 function gPause() {
   if (G.st !== "play") return;
-  G.st = "pause"; cancelAnimationFrame(G.raf);
-  gPanel("اللعبة واقفة", "نتيجتك " + score(), "كمّل اللعب");
+  G.st = "pause"; cancelAnimationFrame(G.raf); gBank();
+  gPanel("اللعبة واقفة", "نقاطك " + score(), "كمّل اللعب");
 }
 function gOver() {
-  G.st = "over"; const s = score(), rec = s > G.old;
-  if (rec) try { localStorage.setItem("mx_best", s); } catch {}
-  G.ended = Date.now();
-  gPanel(rec ? "رقم جديد لك: " + s : "نتيجتك " + s, rec ? (G.old ? "رقمك القديم " + G.old : "بداية قوية") : "أعلى نتيجة لك " + G.old, "العب مرة ثانية");
+  G.st = "over"; const s = score(), rec = s > G.old, had = mem("mx_stars"), got = G.stars;
+  if (rec) mem("mx_best2", s);
+  gBank(); G.ended = Date.now();
+  const opened = CARS.some((x) => x.need > had && x.need <= had + got), next = CARS.find((x) => x.need > had + got);
+  if (rec || opened) [523, 659, 784].forEach((f, k) => setTimeout(() => blip(f, .18, .06), k * 110));
+  gPanel(opened ? "انفتحت لك سيارة جديدة" : rec ? "رقم جديد لك: " + s : "نقاطك " + s,
+    (opened ? "نقاطك " + s : rec ? (G.old ? "رقمك القديم " + G.old : "بداية قوية") : "أعلى رقم لك " + G.old) + (next ? `، وباقي ${next.need - had - got} ★ للسيارة الجاية` : ""), "العب مرة ثانية");
 }
-function gMove(d) { if (G.st === "play") G.lane = Math.max(0, Math.min(2, G.lane + d)); }
 // تطلع وقت الانتظار بس. لو احتجنا من الزبون شي أو خلص الطلب توقف على طول
 function gameFor(s) {
   const on = s === "queued" || !!LEFT[s] || (s === "logging_in" && G.st === "play");
@@ -923,14 +1057,16 @@ function gameFor(s) {
   $("game").classList.toggle("hide", !on);
   if (!on) return;
   const b = best(), eta = $("st-eta").textContent;
-  put("g-h", G.st === "idle" ? "العب وأنت تنتظر" : $("st-title").textContent);
-  put("g-sub", G.st !== "idle" ? eta || $("st-sub").textContent : b ? "أعلى نتيجة لك " + b : "المس يمين أو يسار وتفادى السيارات");
+  put("g-h", G.st === "idle" ? "درفت وأنت تنتظر" : $("st-title").textContent);
+  put("g-sub", G.st !== "idle" ? eta || $("st-sub").textContent : b ? "أعلى رقم لك " + b : "لفّ بلمسة، واجمع النجوم وافتح سيارات");
 }
 $("g-btn").onclick = () => { G.st === "play" ? gPause() : gPlay(); if (lastStatus) gameFor(lastStatus); };
 $("g-go").onclick = () => { if (Date.now() - (G.ended || 0) < 500) return;  /* لمسة لعب جت بعد الخسارة على طول */ gPlay(); if (lastStatus) gameFor(lastStatus); };
-$("g-c").addEventListener("pointerdown", (e) => { e.preventDefault(); const r = $("g-c").getBoundingClientRect(); gMove(e.clientX - r.left < r.width / 2 ? -1 : 1); });
+const muteUi = () => { const m = !!mem("mx_mute"); $("g-mute").classList.toggle("off", m); $("g-mute").setAttribute("aria-label", m ? "شغّل صوت اللعبة" : "اكتم صوت اللعبة"); };
+$("g-mute").onclick = () => { mem("mx_mute", mem("mx_mute") ? 0 : 1); muteUi(); }; muteUi();
+$("g-c").addEventListener("pointerdown", (e) => { e.preventDefault(); gTap(); });
 $("g-c").addEventListener("contextmenu", (e) => e.preventDefault());
-$("g-c").addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); gMove(d); } });
+$("g-c").addEventListener("keydown", (e) => { if ([" ", "ArrowLeft", "ArrowRight", "Enter"].includes(e.key)) { e.preventDefault(); if (!e.repeat) gTap(); } });
 document.addEventListener("visibilitychange", () => { if (document.hidden) gPause(); });
 addEventListener("resize", () => { if (G.st !== "idle") { gSize(); gDraw(); } });
 if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (!es[es.length - 1].isIntersecting && Date.now() - G.began > 1200) gPause(); }, { threshold: .25 }).observe($("g-box"));

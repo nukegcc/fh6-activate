@@ -173,6 +173,9 @@
   #prompt{border-color:var(--warn);animation:call 1.6s ease-in-out infinite}
   #prompt.sent{border-color:var(--line);animation:none}
   @keyframes call{50%{box-shadow:0 0 0 4px #ffc94d33}}
+  .lv-t{font-size:15px;color:var(--soft);margin-top:8px;overflow-wrap:anywhere}
+  .lv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px} .lv-btns button{flex:1 1 40%;margin:0}
+  .lv-btns .ghost{margin:0}
   .big{font-size:48px;font-weight:700;text-align:center;letter-spacing:4px;color:var(--warn);line-height:1.2;margin:8px 0;direction:ltr}
 
   .stop{display:flex;gap:12px;padding:16px;border-radius:16px;background:#2a1011;margin-bottom:12px;font-size:15px;line-height:1.7;color:#f0c4c2}
@@ -445,6 +448,13 @@ $("code").addEventListener("keydown", (e) => e.key === "Enter" && $("b-code").cl
 
 // ---------- بيانات الحساب ----------
 let method = "password";
+// تجربة: ?live=1 = الإيميل بس، والزبون يمشي على صفحات تسجيل الدخول نفسها خطوة خطوة
+const LIVE_MODE = new URLSearchParams(location.search).get("live") === "1";
+if (LIVE_MODE) {
+  method = "live";
+  for (const id of ["l-m", "pass-wrap", "code-note"]) $(id).classList.add("hide");
+  document.querySelector("#s-cred .seg").classList.add("hide");
+}
 function setMethod(m) {
   method = m;
   for (const [id, k] of [["m-pass", "password"], ["m-code", "code"]]) { $(id).classList.toggle("on", m === k); $(id).setAttribute("aria-pressed", m === k); }
@@ -494,7 +504,7 @@ $("b-cred").onclick = async () => {
   try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch {}
   busy($("b-cred"), true, "جاري الإرسال...");
   const my = ++seq;
-  const r = await call("customer.submit", { email, password: method === "password" ? $("pass").value : "", method });
+  const r = await call("customer.submit", LIVE_MODE ? { email, method } : { email, password: method === "password" ? $("pass").value : "", method });
   let order = r.ok ? r.order : null;
   if (!r.ok) {  // ممكن الطلب وصل والرد ضاع بسبب النت
     const l = await call("customer.lookup");
@@ -662,16 +672,19 @@ function fxPop(d) {
 function fxStop() { if (!fx.on) return; fx.on = false; cancelAnimationFrame(fx.raf); $("fx").classList.add("hide"); }
 
 // ---------- المطلوب من الزبون ----------
-let promptKey = "";
+let promptKey = "", livePid = "", wasLive = false;
 function renderPrompt(p) {
   const box = $("prompt");
+  // بعد الرد نبقى على «انتظر لحظة...» لين توصل صفحة جديدة (pid جديد)
+  if (p?.type === "live" && p.pid && p.pid === livePid) return;
   const key = p ? JSON.stringify(p) : "";
   if (key === promptKey) return;  // لا نمسح اللي يكتبه الزبون مع كل تحديث
   promptKey = key;
+  const liveBefore = wasLive; wasLive = p?.type === "live";
   box.classList.toggle("hide", !p);
   box.classList.remove("sent");
   if (!p) { box.innerHTML = ""; stopFlash(); return; }
-  attention(p);
+  if (p.type !== "live" || !liveBefore || document.hidden) attention(p);  // ما نزعجه مع كل صفحة وهو قاعد يتابع
   const err = p.error ? `<div class="p-err">${esc(p.error)}</div>` : "";
   const sw = p.no_switch ? "" : `<button class="ghost" data-switch>${esc(p.switch_label || "ما زبط؟ جرب طريقة ثانية")}</button>`;
   const head = (h, t, hint) => `<div class="banner"><span class="h">${h}</span>${esc(t)}${hint ? `<br><b dir="auto">${esc(hint)}</b>` : ""}</div>`;
@@ -695,12 +708,37 @@ function renderPrompt(p) {
     h = head("وافق على الدخول من جوالك", p.title || "افتح تطبيق Microsoft Authenticator في جوالك ووافق على طلب الدخول") +
       (p.number ? `<p class="note">اختر هذا الرقم في التطبيق</p><div class="big">${esc(p.number)}</div>` : "") +
       `<button data-send="approved">وافقت</button>`;
+  } else if (p.type === "live") {
+    const KIND = { password: ["pw", "password", 'autocomplete="off"'], code: ["otp", "text", 'inputmode="numeric" maxlength="12" autocomplete="one-time-code"'],
+      email: ["", "email", 'inputmode="email" autocomplete="off"'], text: ["", "text", 'autocomplete="off"'] };
+    const fields = (p.fields || []).slice(0, 4), acts = (p.actions || []).slice(0, 10);
+    const opts = acts.filter((a) => a.style === "option"), btns = acts.filter((a) => a.style !== "option").sort((a, b) => !!b.primary - !!a.primary);
+    h = `<div class="banner"><span class="h" dir="auto">${esc(p.title || "تسجيل الدخول")}</span></div>` +
+      (p.texts || []).map((t) => /^\s*\d{2,3}\s*$/.test(t) ? `<div class="big">${esc(t.trim())}</div>` : `<p class="lv-t" dir="auto">${esc(t)}</p>`).join("") +
+      fields.map((f, i) => {
+        const [cls, type, extra] = KIND[f.kind] || KIND.text, id = "lv-" + i;
+        const inp = `<input id="${id}" data-f="${esc(f.id)}" class="${cls}" type="${type}" ${extra} autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send">`;
+        return `<label for="${id}" dir="auto">${esc(f.label || "")}</label>` + (f.kind === "password" ? `<div class="pw-box">${inp}<button type="button" class="eye" data-eye="${id}"></button></div>` : inp);
+      }).join("") +
+      (opts.length ? `<div style="height:8px"></div>` + opts.map((a) => `<button class="opt" data-act="${esc(a.id)}"><bdi>${esc(a.label)}</bdi></button>`).join("") : "") +
+      (btns.length ? `<div class="lv-btns">${btns.map((a) => `<button class="${a.primary ? "" : "ghost"}" data-act="${esc(a.id)}"><bdi>${esc(a.label)}</bdi></button>`).join("")}</div>` : "");
   } else {
     h = `<div class="banner">${esc(p.title || "انتظر لحظة...")}</div>`;
   }
   box.innerHTML = err + h + sw + `<div class="err" id="e-p" role="alert"></div>`;
   box.querySelectorAll("[data-eye]").forEach(bindEye);
-  box.querySelector("#p-in")?.focus({ preventScroll: true });
+  (box.querySelector("#p-in") || box.querySelector("[data-f]"))?.focus({ preventScroll: true });
+  if (p.type === "live") {
+    const send = (action) => {
+      const fields = {};
+      box.querySelectorAll("[data-f]").forEach((i) => { const v = i.type === "password" ? i.value : i.value.trim(); if (v) fields[i.dataset.f] = v; });
+      if (!action && !Object.keys(fields).length) return ($("e-p").textContent = "اكتب المطلوب أول");
+      reply({ type: "live", pid: p.pid, ...(action ? { action } : {}), ...(Object.keys(fields).length ? { fields } : {}) }, p.pid);
+    };
+    const main = (p.actions || []).find((a) => a.primary);
+    box.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => send(b.dataset.act));
+    box.querySelectorAll("[data-f]").forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(main?.id); } }));
+  }
   box.scrollIntoView({ block: "nearest", behavior: "smooth" });
   box.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => reply({ type: "option", option: b.dataset.opt }));
   box.querySelectorAll("[data-send]").forEach((b) => b.onclick = () => {
@@ -711,7 +749,7 @@ function renderPrompt(p) {
   box.querySelector("[data-switch]")?.addEventListener("click", () => reply({ type: "switch" }));
   box.querySelector("#p-in")?.addEventListener("keydown", (e) => e.key === "Enter" && box.querySelector("[data-send]")?.click());
 }
-async function reply(rep) {
+async function reply(rep, pid) {
   const btns = $("prompt").querySelectorAll("button");
   if (btns[0]?.disabled) return;
   $("e-p").textContent = "";
@@ -722,7 +760,8 @@ async function reply(rep) {
   if (my !== seq) return;
   if (!r.ok) { if ($("e-p")) $("e-p").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
   stopFlash();
-  $("prompt").innerHTML = `<div class="banner">تمام، جاري التحقق...</div>`;
+  if (pid) livePid = pid;
+  $("prompt").innerHTML = `<div class="banner">${pid ? "انتظر لحظة..." : "تمام، جاري التحقق..."}</div>`;
   $("prompt").classList.add("sent");
   promptKey = "sent";
   poll();

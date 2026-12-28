@@ -173,7 +173,8 @@
   #prompt{border-color:var(--warn);animation:call 1.6s ease-in-out infinite}
   #prompt.sent{border-color:var(--line);animation:none}
   @keyframes call{50%{box-shadow:0 0 0 4px #ffc94d33}}
-  .lv-t{font-size:15px;color:var(--soft);margin-top:8px;overflow-wrap:anywhere}
+  .lv-t{font-size:15px;color:var(--soft);margin-top:8px;overflow-wrap:anywhere;text-align:right}
+  .lv-v{font-size:17px;font-weight:600;color:var(--text);margin-top:8px;direction:ltr;text-align:right;overflow-wrap:anywhere}
   .lv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px} .lv-btns button{flex:1 1 40%;margin:0}
   .lv-btns .ghost{margin:0}
   .lv-err{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:12px 16px;border-radius:10px;background:#2c1214;border:1px solid #ff858066;color:#ffd6d4;font-size:16px;font-weight:600;line-height:1.6;animation:nudge .36s var(--ease)}
@@ -191,6 +192,11 @@
   .stop{display:flex;gap:12px;padding:16px;border-radius:16px;background:#2a1011;margin-bottom:12px;font-size:15px;line-height:1.7;color:#f0c4c2}
   .stop svg{flex:none;margin-top:2px;color:#ff6a62}
   .stop b{color:#fff;font-weight:700}
+  .mile{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:#0f2419;border:1px solid #4cc98a40;margin-bottom:12px;font-size:15px;line-height:1.7;color:#bfe8d2;animation:rise .32s var(--ease)}
+  .mile svg{flex:none;margin-top:2px;color:var(--ok)}
+  .mile b{display:block;color:#fff;font-weight:700;font-size:17px;line-height:1.5}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}}
+  @media (prefers-reduced-motion:reduce){.mile{animation:none}}
   .net{padding:12px 16px;border-radius:10px;background:#2a210d;color:#ffe3a1;font-size:14px;margin-bottom:12px}
 
   .proof{width:100%;border-radius:10px;margin-top:16px;display:block}
@@ -305,6 +311,8 @@
       </ol>
     </div>
 
+    <div id="mile" class="mile hide" role="status"></div>
+
     <div id="prompt" class="card hide"></div>
 
     <div class="stop hide" id="stop">
@@ -352,12 +360,47 @@ let code = "", timer = null, lastStatus = "", product = "", service = "";
 // كل عملية جديدة تزيد seq، والردود القديمة اللي توصل متأخرة نتجاهلها
 let seq = 0;
 
-async function call(action, data) {
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
+// سفاري يوقف طلبات الصفحة أو يقطعها وهي بالخلفية، فأول طلب بعد الرجوع ممكن يفشل.
+// عشان كذا نعيد المحاولة بهدوء، وما نطلع رسالة الاتصال إلا إذا استمر الفشل وهو قدام الصفحة.
+const inflight = new Set();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function untilVisible() {
+  return !document.hidden ? Promise.resolve() : new Promise((r) => {
+    const f = () => { if (!document.hidden) { document.removeEventListener("visibilitychange", f); r(); } };
+    document.addEventListener("visibilitychange", f);
+  });
+}
+async function call1(action, data) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+  ac.stale = document.hidden;  // بدأ والصفحة بالخلفية
+  inflight.add(ac);
   try {
     const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, code, ...data }), signal: ac.signal });
-    return await r.json();
-  } catch { return { ok: false, error: NET_ERR, net: true }; } finally { clearTimeout(t); }
+    const j = await r.json();
+    netOk(); return j;
+  } catch { netBad(); return { ok: false, error: NET_ERR, net: true }; } finally { clearTimeout(t); inflight.delete(ac); }
+}
+// retry=false للطلبات اللي ما ينفع تنرسل مرتين (الإرسال والإلغاء والرد)
+async function call(action, data, retry = true) {
+  let r = await call1(action, data);
+  for (const wait of retry ? [1000, 2000, 4000] : []) {
+    if (!r.net) break;
+    await sleep(wait); await untilVisible();
+    r = await call1(action, data);
+  }
+  return r;
+}
+let failSince = 0;
+const RESEND = "النت ضعيف، وبنرسل اللي كتبته لحالنا أول ما يرجع";
+function netOk() {
+  failSince = 0; $("net").classList.add("hide");
+  for (const id of ["e-p", "e-cancel", "e-code", "e-cred"]) if ([NET_ERR, RESEND].includes($(id)?.textContent)) $(id).textContent = "";
+}
+function netBad() {
+  failSince = failSince || Date.now();
+  if (document.hidden || Date.now() - failSince < 10000) return;
+  $("net").classList.remove("hide");
+  if (replying && $("e-p")) $("e-p").textContent = RESEND;
 }
 const SCREENS = ["s-load", "s-code", "s-cred", "s-track"];
 function show(id) {
@@ -514,7 +557,12 @@ $("b-cred").onclick = async () => {
   try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch {}
   busy($("b-cred"), true, "جاري الإرسال...");
   const my = ++seq;
-  const r = await call("customer.submit", LIVE_MODE ? { email, method } : { email, password: method === "password" ? $("pass").value : "", method });
+  const cred = LIVE_MODE ? { email, method } : { email, password: method === "password" ? $("pass").value : "", method };
+  let r = await call("customer.submit", cred, false);
+  if (r.net) {  // نعيده بس إذا تأكدنا إنه ما وصل
+    const l = await call("customer.lookup");
+    if (my === seq && l.ok) r = l.order && !ENDED.includes(l.order.status) ? l : await call("customer.submit", cred, false);
+  }
   let order = r.ok ? r.order : null;
   if (!r.ok) {  // ممكن الطلب وصل والرد ضاع بسبب النت
     const l = await call("customer.lookup");
@@ -528,7 +576,7 @@ $("b-cred").onclick = async () => {
 };
 
 $("b-other").onclick = () => {
-  seq++; clearTimeout(timer); fxStop(); keepAwake(false); renderPrompt(null); stopFlash();
+  seq++; replying = 0; clearTimeout(timer); fxStop(); keepAwake(false); renderPrompt(null); stopFlash();
   localStorage.removeItem("mx_code");
   code = product = service = lastStatus = ""; $("pass").value = ""; $("e-cred").textContent = "";
   setCode(""); show("s-code");
@@ -537,11 +585,18 @@ $("b-other").onclick = () => {
 // ---------- الإلغاء ----------
 $("b-cancel").onclick = () => { $("b-cancel").classList.add("hide"); $("cancel-confirm").classList.remove("hide"); $("e-cancel").textContent = ""; $("cancel-confirm").scrollIntoView({ block: "center", behavior: "smooth" }); };
 $("c-no").onclick = () => { $("cancel-confirm").classList.add("hide"); $("b-cancel").classList.remove("hide"); };
+let cancelling = false;
 $("c-yes").onclick = async () => {
   $("e-cancel").textContent = "";
   busy($("c-yes"), true, "جاري الإلغاء...");
   const my = ++seq; clearTimeout(timer);
-  const r = await call("customer.cancel");
+  cancelling = true;
+  let r = await call("customer.cancel", {}, false);
+  if (r.net) {  // نفس الشي: نشيّك قبل ما نعيد الإلغاء
+    const l = await call("customer.lookup");
+    if (my === seq && l.ok && l.order) r = ENDED.includes(l.order.status) ? l : await call("customer.cancel", {}, false);
+  }
+  cancelling = false;
   busy($("c-yes"), false);
   if (my !== seq) return;
   if (!r.ok) { $("e-cancel").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
@@ -604,6 +659,7 @@ function render(o) {
   if (o.status === "queued" || !running) sessionStorage.removeItem("mx_fx");
   if (o.status === "mixing") fxStart(); else fxStop();
   renderPrompt(o.status === "need_2fa" ? (o.prompt || { type: "code" }) : null);
+  renderMile(o.status, !!lastStatus && lastStatus !== o.status);
 
   const contact = WHATSAPP ? "" : " من المتجر";
   const again = o.status === "cancelled" && o.can_resubmit === true;
@@ -645,6 +701,26 @@ function render(o) {
   lastStatus = o.status;
   clearTimeout(timer);
   if (running) timer = setTimeout(poll, o.status === "need_2fa" ? 3000 : 5000);
+}
+
+// ---------- تم الدخول / فتحت اللعبة (يبقى ظاهر، والصوت بس لما تتغير الحالة قدامه) ----------
+const MILE = {
+  launching: ["تم تسجيل الدخول بحسابك", "نفتح اللعبة الحين وننزّل حفظك… لا تفتح اللعبة من جهازك"],
+  mixing: ["اللعبة فتحت وحفظك نزل", "نضيف الباقة لحسابك الحين… باقي دقايق بسيطة"],
+};
+let mileKey = "";
+function renderMile(s, changed) {
+  const m = MILE[s], box = $("mile");
+  box.classList.toggle("hide", !m);
+  if (!m) { mileKey = ""; box.innerHTML = ""; return; }
+  if (mileKey === s) return;
+  mileKey = s;
+  box.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><div><b>${m[0]}</b>${m[1]}</div>`;
+  if (!changed) return;
+  try { navigator.vibrate?.([120, 80, 120]); } catch {}
+  tones([[0, 659, .16], [.16, 880, .28]]);
+  flash("✔ " + m[0]);
+  notify(m[0], m[1]);
 }
 
 // ---------- عداد التنفيذ (شكلي، ما يمثل الرصيد الحقيقي) ----------
@@ -734,7 +810,10 @@ function renderPrompt(p) {
     const hint = (a) => a.hint ? `<span class="lv-hint" dir="auto">${esc(a.hint)}</span>` : "";
     const actBtn = (a, cls) => `<button class="${cls}" data-act="${esc(a.id)}"><bdi>${esc(a.label)}</bdi>${en(a.label, a.text)}${hint(a)}</button>`;
     h = `<div class="banner"><span class="h" dir="auto">${esc(p.title || "تسجيل الدخول")}</span>${en(p.title, p.title_en)}</div>` +
-      (p.texts || []).map((t, i) => /^\s*\d{2,3}\s*$/.test(t) ? `<div class="big">${esc(t.trim())}</div>` : `<p class="lv-t" dir="auto">${esc(t)}${en(t, texts_en[i])}</p>`).join("") + err +
+      (p.texts || []).map((t, i) => /^\s*\d{2,3}\s*$/.test(t) ? `<div class="big">${esc(t.trim())}</div>`
+        // إيميل أو رقم مخفي (بدون حروف عربية) نبرزه عشان الزبون يعرفه على طول
+        : t.trim().length <= 60 && /[@*\d]/.test(t) && !/[\u0600-\u06FF]/.test(t) ? `<p class="lv-v" dir="ltr">${esc(t.trim())}</p>`
+        : `<p class="lv-t" dir="auto">${esc(t)}${en(t, texts_en[i])}</p>`).join("") + err +
       fields.map((f, i) => {
         const [cls, type, extra] = KIND[f.kind] || KIND.text, id = "lv-" + i;
         const inp = `<input id="${id}" data-f="${esc(f.id)}" class="${cls}" type="${type}" ${extra} autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send">`;
@@ -769,13 +848,28 @@ function renderPrompt(p) {
   box.querySelector("[data-switch]")?.addEventListener("click", () => reply({ type: "switch" }));
   box.querySelector("#p-in")?.addEventListener("keydown", (e) => e.key === "Enter" && box.querySelector("[data-send]")?.click());
 }
+let replying = 0;
 async function reply(rep, pid) {
   const btns = $("prompt").querySelectorAll("button");
-  if (btns[0]?.disabled) return;
+  if (btns[0]?.disabled || replying) return;
   $("e-p").textContent = "";
   btns.forEach((b) => (b.disabled = true));
-  const my = ++seq; clearTimeout(timer);
-  const r = await call("customer.reply", { reply: rep });
+  clearTimeout(timer);
+  const my = replying = ++seq, asked = promptKey;
+  let r = await call("customer.reply", { reply: rep }, false);
+  // النت فشل: اللي كتبه يبقى، ونشيّك أول هل الرد وصل (السيرفر يغيّر الحالة أول ما يوصله) قبل ما نعيده
+  for (let i = 0; r.net && i < 30 && my === seq; i++) {
+    await sleep(Math.min(1000 * 2 ** i, 4000)); await untilVisible();
+    if (my !== seq) break;  // لغى الطلب أو غيّر الكود
+    const l = await call1("customer.lookup");
+    if (l.net) continue;
+    if (my !== seq) break;
+    const o = l.ok && l.order;
+    if (!o) { r = l; break; }
+    if (o.status !== "need_2fa" || JSON.stringify(o.prompt || { type: "code" }) !== asked) { r = { ok: true }; break; }
+    r = await call1("customer.reply", { reply: rep });
+  }
+  if (replying === my) replying = 0;
   btns.forEach((b) => (b.disabled = false));
   if (my !== seq) return;
   if (!r.ok) { if ($("e-p")) $("e-p").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
@@ -843,9 +937,20 @@ async function keepAwake(on) {
     if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch {}
 }
-function wake() { if (!document.hidden && lastStatus && !ENDED.includes(lastStatus) && !$("s-track").classList.contains("hide")) { keepAwake(true); poll(); } }
-document.addEventListener("visibilitychange", wake);
+// الرجوع للصفحة: نقطع الطلبات اللي علقت وهي بالخلفية، ونجيب حالة الطلب من جديد بهدوء
+let lastWake = 0;
+document.addEventListener("visibilitychange", () => { if (document.hidden) inflight.forEach((ac) => (ac.stale = true)); else wake(); });
+function wake() {
+  if (document.hidden) return;
+  inflight.forEach((ac) => ac.stale && ac.abort());
+  netOk();
+  if (Date.now() - lastWake < 800) return;  // visibilitychange وfocus وpageshow يجون مع بعض
+  lastWake = Date.now();
+  if (!replying && !cancelling && lastStatus && !ENDED.includes(lastStatus) && !$("s-track").classList.contains("hide")) { keepAwake(true); poll(); }
+}
 addEventListener("online", wake);
+addEventListener("focus", wake);
+addEventListener("pageshow", (e) => e.persisted && wake());
 
 async function poll() {
   clearTimeout(timer);
@@ -853,7 +958,6 @@ async function poll() {
   const r = await call("customer.lookup");
   if (my !== seq) return;
   if (r.ok && r.order) return render(r.order);
-  $("net").classList.toggle("hide", !r.net);
   timer = setTimeout(poll, 6000);
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }

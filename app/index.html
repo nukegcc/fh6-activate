@@ -77,9 +77,14 @@
   .dot.on{background:var(--ok)} .dot.pause{background:var(--warn)}
   .w-state{margin-top:4px;color:var(--soft);overflow-wrap:anywhere}
   .seg-l{font-size:14px;color:var(--mute);margin:16px 0 8px}
-  .seg{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--field);border:1px solid var(--line)}
-  .seg button{flex:1;min-height:40px;padding:4px 8px;background:none;color:var(--soft);font-weight:500;border-radius:6px}
-  .seg button.on{background:#333942;color:var(--text);font-weight:700}
+  .tools{display:grid;gap:8px}
+  .tools button{display:flex;gap:12px;align-items:flex-start;text-align:start;padding:12px 14px;background:var(--field);border:1px solid var(--line2);color:var(--soft);font-weight:400}
+  .tools i{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:2px solid var(--mute)}
+  .tools .on{background:var(--raise);border-color:var(--text)}
+  .tools .on i{border:6px solid var(--text)}
+  .tools b{font-size:16px;color:var(--text)}
+  .tools small{font-size:13px;color:var(--mute)}
+  .tools em{display:block;font-style:normal;font-size:14px;line-height:1.6;margin-top:2px}
 
   /* الطلبات */
   .list{padding:0 16px}
@@ -119,6 +124,15 @@
   .stock > div{flex:1;min-width:0}
   .stock b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
   .stock.low b{color:var(--bad)}
+
+  .pack .kv{margin:8px 0 0} .pack .kv div:last-child{border-bottom:0} .pack .kv div{min-height:40px;padding:4px 0}
+  .num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+  .hint{font-size:14px;color:var(--mute);margin-top:4px;min-height:22px}
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;margin:12px 0 0;color:var(--text);font-size:15px;cursor:pointer}
+  .sw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;min-height:32px;padding:0;border-radius:16px;background:var(--raise);cursor:pointer;transition:background-color .15s}
+  .sw input::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:transform .15s var(--ease),background-color .15s}
+  .sw input:checked{background:var(--ok)} .sw input:checked::after{transform:translateX(-20px);background:#fff}
+  .sw input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
   nav{position:fixed;inset:auto 0 0 0;background:#121519;border-top:1px solid var(--line);z-index:5;padding:4px 8px calc(env(safe-area-inset-bottom) + 4px)}
   nav > div{display:flex;max-width:640px;margin:0 auto}
@@ -216,6 +230,7 @@
   <section class="tab" id="t-codes">
     <h2 class="sec" style="margin-top:8px">مخزون الأكواد</h2>
     <div class="card list" id="stock"></div>
+    <div id="packs"></div>
     <h2 class="sec">توليد أكواد</h2>
     <div class="card">
       <label for="product" style="margin-top:0">المنتج</label><select id="product"></select>
@@ -252,8 +267,15 @@ const $ = (id) => document.getElementById(id);
 let KEY = localStorage.getItem("mx_admin") || "";
 const ST = { queued:"بالانتظار", logging_in:"يسجل دخول", need_2fa:"ينتظر كود الزبون", launching:"يشغل اللعبة", mixing:"يمكّس", done:"تم", failed:"فشل", cancelled:"ملغي" };
 const LIVE = ["logging_in", "need_2fa", "launching", "mixing"];
-const TOOLS = [["fh6auto", "التول الأول"], ["fh6lite_cli", "التول الثاني"]];
-let products = [], tab = "now", data = null, alerts = [], alertsAt = 0, timer = null, seq = 0, started = false, filter = "all";
+// الجهاز ينفذ بتول الحفظ لحاله إذا الباقة ينقصها ويل سبن أو سكيل بوينت، لأن تول الذاكرة يحط 950 ألف في أي خانة ناقصة
+const TOOLS = [
+  ["lunalite", "تول الذاكرة", "LunaLite", "يعدّل واللعبة شغّالة، ويحط الباقة كاملة. الباقة اللي ينقصها ويل سبن أو سكيل بوينت، مثل الـ500 مليون، تتنفذ بتول الحفظ لحالها."],
+  ["fh6lite_cli", "تول الحفظ", "FH6Lite", "يعدّل ملف الحفظ واللعبة مقفلة، ويحط الباقة كاملة."],
+];
+// أرقام كل منتج لين تنحفظ من اللوحة أول مرة. نفس LITE_PACKAGES في برنامج الجهاز
+const SPEC0 = { "fh6-sony-money-500m": { credits: 500000000 }, "fh6-sony-money-900m": { credits: 950000000, spins: 950000, skill_points: 950000, cars: true } };
+const SPEC_F = [["credits", "الكردت"], ["spins", "الويل سبن"], ["skill_points", "السكيل بوينت"]], SPEC_MAX = 2147483647;
+let products = [], pSeq = 0, tab = "now", data = null, alerts = [], alertsAt = 0, timer = null, seq = 0, started = false, filter = "all";
 const pend = new Map();  // أشياء انرسلت وننتظر ردها، عشان الأزرار ما ترجع لحالتها مع كل تحديث
 
 // iOS: احتياط إضافي ضد زوم الضغط المتكرر
@@ -346,7 +368,7 @@ function setTab(t) {
   document.querySelectorAll("nav button").forEach((b) => { b.classList.toggle("on", b.dataset.t === t); b.dataset.t === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
   scrollTo({ top: 0, behavior: same ? "smooth" : "auto" });
   if (t === "alerts") loadAlerts(true);
-  if (t === "codes") call("admin.products").then((r) => r.ok && renderProducts(r));
+  if (t === "codes") loadProducts();
 }
 async function refresh() {
   clearTimeout(timer);
@@ -387,7 +409,8 @@ function renderNow() {
       ${cur ? `<p class="mute">الطلب الحالي <span class="mono">${esc(cur.code)}</span></p>` : ""}
       ${w.enabled ? "" : `<p style="color:var(--warn)">موقوف عن سحب الطلبات الجديدة</p>`}
       <p class="seg-l">طريقة التمكيس${w.save_tool ? "" : " (حسب إعداد الجهاز)"}</p>
-      <div class="seg">${TOOLS.map(([k, l]) => `<button class="${w.save_tool === k ? "on" : ""}" aria-pressed="${w.save_tool === k}" data-a="tool" data-n="${esc(w.name)}" data-k="${k}">${l}</button>`).join("")}</div>
+      <div class="tools">${TOOLS.map(([k, l, exe, about]) => `<button class="${w.save_tool === k ? "on" : ""}" aria-pressed="${w.save_tool === k}" data-a="tool" data-n="${esc(w.name)}" data-k="${k}"><i></i><span><b>${l}</b> <small class="mono">${exe}</small><em>${about}</em></span></button>`).join("")}</div>
+      ${w.save_tool === "lunalite" && !v4(w, 7) ? `<p style="color:var(--warn);margin-top:8px">الجهاز على إصدار <span class="mono">${esc(w.version || "قديم")}</span>، وتول الذاكرة يحتاج <span class="mono">4.7</span>. لين يتحدث، الطلبات تتنفذ بتول الحفظ.</p>` : ""}
       <div class="row"><button class="ghost ib" data-a="snap" data-n="${esc(w.name)}" ${on && !snap ? "" : "disabled"}>${icon("cam")}${snap ? "ننتظر الجهاز..." : "شوف الشاشة"}</button>
         <button class="ghost ib" data-a="toggle" data-n="${esc(w.name)}">${w.enabled ? icon("pause") + "إيقاف السحب" : icon("play") + "تشغيل السحب"}</button></div>
       ${!on ? "" : canRestart(w) ? `<div class="row" style="margin-top:8px"><button class="ghost ib" data-a="restart" data-n="${esc(w.name)}" ${pend.has("restart:" + w.name) ? "disabled" : ""}>${icon("restart")}${pend.has("restart:" + w.name) ? "انرسل أمر إعادة التشغيل..." : "إعادة تشغيل البرنامج"}</button></div>`
@@ -395,12 +418,14 @@ function renderNow() {
       ${w.version ? `<p class="mute" style="margin-top:12px">الإصدار <span class="mono">${esc(w.version)}</span></p>` : ""}</div>`;
   }).join("") || `<div class="card">${empty("ما فيه أجهزة للحين")}</div>`);
 
+  renderPacks();
   const rank = (o) => o.status === "need_2fa" ? 0 : LIVE.includes(o.status) ? 1 : 2;
   const act = orders.filter((o) => o.status === "queued" || LIVE.includes(o.status)).sort((a, b) => rank(a) - rank(b) || new Date(a.created_at) - new Date(b.created_at));
   draw("active", act.map(orderRow).join("") || empty("ما فيه طلبات شغّالة"));
 }
 // أمر إعادة التشغيل مدعوم من إصدار 4.4
-function canRestart(w) { const [a, b] = String(w.version || "0").split(".").map((x) => parseInt(x) || 0); return a > 4 || (a === 4 && (b || 0) >= 4); }
+const canRestart = (w) => v4(w, 4);
+function v4(w, min) { const [a, b] = String(w.version || "0").split(".").map((x) => parseInt(x) || 0); return a > 4 || (a === 4 && (b || 0) >= min); }
 function orderRow(o) {
   const live = LIVE.includes(o.status), gain = o.status === "done" && o.cr_after != null && o.cr_before != null ? o.cr_after - o.cr_before : null;
   const when = o.status === "need_2fa" ? "ينتظر من " + dur(since(o.updated_at)) : live && o.claimed_at ? "شغّال من " + dur(since(o.claimed_at)) : ago(o.created_at);
@@ -489,9 +514,9 @@ const DO = {
     setTimeout(() => { pend.delete(k); refresh(); }, 9000);  // لو الجهاز ما استلم، ترجع الأزرار
   },
   tool: async (d) => {
-    const l = TOOLS.find((t) => t[0] === d.k)[1];
+    const [, l, , about] = TOOLS.find((t) => t[0] === d.k);
     if (data.workers.find((w) => w.name === d.n)?.save_tool === d.k) return;
-    if (!await ask(`نحوّل ${d.n} على ${l}؟`, "الطلب الشغّال الحين يكمل بطريقته، والتغيير يبدأ من الطلب اللي بعده.", "حوّله")) return;
+    if (!await ask(`نحوّل ${d.n} على ${l}؟`, `${about}\nالطلب الشغّال الحين يكمل بطريقته، والتغيير يبدأ من الطلب اللي بعده.`, "حوّله")) return;
     const r = await call("admin.worker_tool", { name: d.n, save_tool: d.k });
     toast(r.ok ? `${d.n} صار على ${l}` : r.error || "ما تغيّر", !r.ok); refresh();
   },
@@ -536,6 +561,7 @@ const ACTL = { requeue: "رجع للطابور", cancel: "إلغاء من الل
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) DO[b.dataset.a](b.dataset, b); });
 
 // ---------- الأكواد ----------
+async function loadProducts() { const my = ++pSeq, r = await call("admin.products"); if (r.ok && my === pSeq && started) renderProducts(r); }
 function renderProducts(r) {
   products = r.products || [];
   const cur = $("product").value;
@@ -545,7 +571,78 @@ function renderProducts(r) {
     const s = { unused: 0, used: 0, ...(r.stats?.[p.key]) };
     return `<div class="stock ${s.unused < 5 ? "low" : ""}"><div>${esc(pname(p.key))}<div class="mute">${s.used} مستخدم${s.unused < 5 ? " · قرّب يخلص" : ""}</div></div><b>${s.unused}</b><span class="mute">متاح</span></div>`;
   }).join("") || empty("ما فيه منتجات"));
+  renderPacks();
 }
+
+// ---------- أرقام الباقات ----------
+const specOf = (p) => p.spec?.credits ? p.spec : SPEC0[p.key] || {};
+const digits = (v) => String(v).replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, (c) => c.charCodeAt(0) - 1776).replace(/\D/g, "").replace(/^0+/, "");
+const commas = (d) => d.replace(/\B(?=(\d{3})+$)/g, ",");
+// الرقم بالكلام، عشان الصفر الزايد ينتبه له
+const words = (n) => n >= 1e9 ? fmt(n / 1e9) + " مليار" : n >= 1e6 ? fmt(n / 1e6) + " مليون" : n >= 1e3 ? fmt(n / 1e3) + " ألف" : n ? fmt(n) : "";
+function renderPacks() {
+  // السيرفر القديم ما يرجّع spec، فما نطلع شي ما ينحفظ
+  const list = products.filter((p) => p.spec !== undefined);
+  const old = (data?.workers || []).filter((w) => w.last_seen && Date.now() - new Date(w.last_seen) < 30000 && !v4(w, 6));
+  draw("packs", !list.length ? "" : `<h2 class="sec">أرقام الباقات</h2>` + old.map((w) => `<div class="card notice">${esc(w.name)} على إصدار <span class="mono">${esc(w.version || "قديم")}</span>، وما ياخذ الأرقام من هنا إلا من <span class="mono">4.6</span>. ${canRestart(w) ? "أعد تشغيل البرنامج من تبويب «الحين»." : "سكّر البرنامج على الجهاز وشغّل start.bat."}</div>`).join("") + list.map((p) => {
+    const s = specOf(p), k = "spec:" + p.key;
+    return `<div class="card pack"><div class="l1"><b>${esc(pname(p.key))}</b><button class="ghost small" style="margin:0" data-a="spec" data-k="${esc(p.key)}" ${pend.has(k) ? "disabled" : ""}>${pend.has(k) ? "جاري الحفظ..." : "عدّل الأرقام"}</button></div>
+      <div class="kv">${SPEC_F.map(([f, l]) => `<div><span>${l}</span><span ${s[f] ? `class="mono"` : `class="mute"`}>${s[f] ? fmt(s[f]) : "مو ضمن الباقة"}</span></div>`).join("")}<div><span>كل السيارات</span><span ${s.cars ? "" : `class="mute"`}>${s.cars ? "نعم" : "مو ضمن الباقة"}</span></div></div></div>`;
+  }).join(""));
+}
+DO.spec = (d) => {
+  const p = products.find((x) => x.key === d.k); if (!p) return;
+  const s = specOf(p);
+  sheet(`<div class="l1"><h2>${esc(pname(p.key))}</h2><button class="iconb" data-a="no" aria-label="إغلاق">${icon("x")}</button></div>
+    <p>الأرقام الجديدة تبدأ من الطلب الجاي. الطلب الشغّال يكمل بأرقامه.</p>
+    <form id="spec-f" data-k="${esc(p.key)}" novalidate>
+      ${SPEC_F.map(([f, l]) => `<label for="s-${f}">${l}</label><input class="num" id="s-${f}" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-describedby="h-${f}" value="${s[f] ? commas(String(s[f])) : ""}"><div class="hint" id="h-${f}"></div>`).join("")}
+      <label class="sw">كل سيارات اللعبة<input type="checkbox" role="switch" id="s-cars" ${s.cars ? "checked" : ""}></label>
+      <div class="err" id="e-spec" role="alert"></div>
+      <button class="big" id="b-spec" style="margin-top:16px">احفظ الأرقام</button>
+    </form>`, "p:" + p.key);
+  SPEC_F.forEach(([f]) => hint(f));
+};
+function hint(f) {
+  const d = digits($("s-" + f).value), n = Number(d);
+  $("h-" + f).textContent = !d ? f === "credits" ? "لازم تكتب رقم" : "فاضي يعني مو ضمن الباقة" : n > SPEC_MAX ? `أكبر رقم مسموح ${fmt(SPEC_MAX)}` : words(n) + (f === "spins" ? "، ومثلها سوبر ويل سبن" : "");
+  $("h-" + f).style.color = (f === "credits" && !d) || n > SPEC_MAX ? "var(--bad)" : "";
+}
+document.addEventListener("input", (e) => {
+  const i = e.target; if (!i.classList.contains("num")) return;
+  // الفواصل تنضاف وقت الكتابة، والمؤشر يبقى عند نفس الرقم
+  const after = i.value.slice(i.selectionStart).replace(/[^\d٠-٩۰-۹]/g, "").length;
+  i.value = commas(digits(i.value));
+  let pos = i.value.length; for (let n = after; n > 0 && pos > 0; pos--) if (/\d/.test(i.value[pos - 1])) n--;
+  i.setSelectionRange(pos, pos);
+  hint(i.id.slice(2)); $("e-spec").textContent = "";
+});
+const SPEC_ERR = { "credits required": "لازم تكتب رقم الكردت", "bad credits": "رقم الكردت مو مقبول", "bad spins": "رقم الويل سبن مو مقبول", "bad skill_points": "رقم السكيل بوينت مو مقبول", "no such product": "المنتج هذا ما عاد موجود" };
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "spec-f") return;
+  e.preventDefault();
+  const key = e.target.dataset.k, k = "spec:" + key, spec = {}; if (pend.has(k)) return;
+  for (const [f, l] of SPEC_F) {
+    const n = Number(digits($("s-" + f).value));
+    if (n > SPEC_MAX || (f === "credits" && !n)) { $("e-spec").textContent = n ? `${l}: أكبر رقم مسموح ${fmt(SPEC_MAX)}` : SPEC_ERR["credits required"]; return $("s-" + f).focus(); }
+    if (n) spec[f] = n;
+  }
+  spec.cars = $("s-cars").checked;
+  const btn = $("b-spec"); btn.disabled = true; btn.textContent = "جاري الحفظ..."; $("e-spec").textContent = "";
+  pend.set(k, 1); renderPacks();
+  const r = await call("admin.product_spec", { key, spec });
+  pend.delete(k);
+  if (r.ok) {
+    pSeq++;  // رد قديم للمنتجات ما يرجّع الأرقام السابقة
+    const p = products.find((x) => x.key === key); if (p) p.spec = r.product.spec;
+    if (btn.isConnected && sheetKey === "p:" + key) closeSheet();
+    toast(`انحفظت أرقام ${pname(key)}`);
+  } else {
+    const t = SPEC_ERR[r.error] || r.error || "ما انحفظت، جرب مرة ثانية";
+    if (btn.isConnected && sheetKey === "p:" + key) { btn.disabled = false; btn.textContent = "احفظ الأرقام"; $("e-spec").textContent = t; } else if (!r.auth) toast(t, true);
+  }
+  renderPacks();
+});
 $("b-gen").onclick = async () => {
   const n = parseInt($("count").value), key = $("product").value;
   if (!(n >= 1 && n <= 1000)) return toast("العدد لازم يكون من 1 إلى 1000", true);
@@ -556,7 +653,7 @@ $("b-gen").onclick = async () => {
   if (!r.ok) return toast(r.error, true);
   $("codes").value = r.codes.join("\n"); $("codes-l").textContent = `${r.codes.length} كود · ${pname(key)}`;
   $("gen-out").classList.remove("hide"); $("gen-out").scrollIntoView({ block: "center", behavior: "smooth" });
-  const p = await call("admin.products"); if (p.ok) renderProducts(p);
+  loadProducts();
 };
 $("b-copy").onclick = () => copy($("codes").value, "انسخت الأكواد");
 $("b-share").onclick = () => navigator.share ? navigator.share({ text: $("codes").value }).catch(() => {}) : copy($("codes").value, "انسخت الأكواد");

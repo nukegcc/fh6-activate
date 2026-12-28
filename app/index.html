@@ -168,6 +168,7 @@
   <symbol id="i-codes" viewBox="0 0 24 24"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6ZM14 5v3M14 11v2M14 16v3"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
   <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
@@ -389,6 +390,8 @@ function renderNow() {
       <div class="seg">${TOOLS.map(([k, l]) => `<button class="${w.save_tool === k ? "on" : ""}" aria-pressed="${w.save_tool === k}" data-a="tool" data-n="${esc(w.name)}" data-k="${k}">${l}</button>`).join("")}</div>
       <div class="row"><button class="ghost ib" data-a="snap" data-n="${esc(w.name)}" ${on && !snap ? "" : "disabled"}>${icon("cam")}${snap ? "ننتظر الجهاز..." : "شوف الشاشة"}</button>
         <button class="ghost ib" data-a="toggle" data-n="${esc(w.name)}">${w.enabled ? icon("pause") + "إيقاف السحب" : icon("play") + "تشغيل السحب"}</button></div>
+      ${!on ? "" : canRestart(w) ? `<div class="row" style="margin-top:8px"><button class="ghost ib" data-a="restart" data-n="${esc(w.name)}" ${pend.has("restart:" + w.name) ? "disabled" : ""}>${icon("restart")}${pend.has("restart:" + w.name) ? "انرسل أمر إعادة التشغيل..." : "إعادة تشغيل البرنامج"}</button></div>`
+        : `<p class="mute" style="margin-top:12px">إعادة التشغيل من هنا تحتاج إصدار 4.4. سكّر البرنامج على الجهاز وشغّل start.bat مرة وحدة.</p>`}
       ${w.version ? `<p class="mute" style="margin-top:12px">الإصدار <span class="mono">${esc(w.version)}</span></p>` : ""}</div>`;
   }).join("") || `<div class="card">${empty("ما فيه أجهزة للحين")}</div>`);
 
@@ -396,6 +399,8 @@ function renderNow() {
   const act = orders.filter((o) => o.status === "queued" || LIVE.includes(o.status)).sort((a, b) => rank(a) - rank(b) || new Date(a.created_at) - new Date(b.created_at));
   draw("active", act.map(orderRow).join("") || empty("ما فيه طلبات شغّالة"));
 }
+// أمر إعادة التشغيل مدعوم من إصدار 4.4
+function canRestart(w) { const [a, b] = String(w.version || "0").split(".").map((x) => parseInt(x) || 0); return a > 4 || (a === 4 && (b || 0) >= 4); }
 function orderRow(o) {
   const live = LIVE.includes(o.status), gain = o.status === "done" && o.cr_after != null && o.cr_before != null ? o.cr_after - o.cr_before : null;
   const when = o.status === "need_2fa" ? "ينتظر من " + dur(since(o.updated_at)) : live && o.claimed_at ? "شغّال من " + dur(since(o.claimed_at)) : ago(o.created_at);
@@ -495,6 +500,15 @@ const DO = {
     if (!await ask(on ? `نشغّل سحب الطلبات على ${d.n}؟` : `نوقف سحب الطلبات على ${d.n}؟`, on ? "" : "الطلب الحالي يكمل، بس ما ياخذ طلبات جديدة.", on ? "شغّله" : "وقّفه", on ? "" : "bad")) return;
     const r = await call("admin.worker_toggle", { name: d.n, enabled: on });
     toast(r.ok ? on ? "السحب شغّال" : "السحب موقوف" : r.error, !r.ok); refresh();
+  },
+  restart: async (d) => {
+    const k = "restart:" + d.n, busy = !!data.workers.find((w) => w.name === d.n)?.current_order;
+    if (pend.has(k) || !await ask(`نعيد تشغيل البرنامج على ${d.n}؟`, busy ? "عليه طلب الحين، فبيعيد التشغيل بعد ما يخلص الطلب." : "يطفى ويرجع لحاله خلال ثواني. ولو استلم طلب قبلها، بيعيد بعد ما يخلصه.", "أعد التشغيل")) return;
+    pend.set(k, 1); renderNow();
+    const r = await call("admin.command", { name: d.n, command: "restart" });
+    toast(r.ok ? busy ? "انرسل، وبيعيد بعد ما يخلص الطلب" : "انرسل، وبيرجع لحاله خلال ثواني" : r.error, !r.ok);
+    if (!r.ok) { pend.delete(k); return renderNow(); }
+    setTimeout(() => { pend.delete(k); if (started) refresh(); }, 20000);
   },
   snap: async (d) => {
     const k = "snap:" + d.n; if (pend.has(k)) return;

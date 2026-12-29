@@ -405,6 +405,17 @@
   .won #got li{align-content:center} .won #got li.hit{animation:hit .8s var(--ease)} .won #got li.hit .num{animation:pop .5s var(--ease)}
   @keyframes hit{0%{box-shadow:0 0 0 0 rgba(255,255,255,.4)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}} @keyframes pop{40%{transform:scale(1.1)}}
   body:has(#s-track:not(.hide) > .won) .hero{padding-top:24px}
+  /* شاشة اللعبة قبل وبعد: تسحب الخط بينهم */
+  .ba{position:relative;margin-top:10px;animation:rise .8s .8s var(--ease) both}
+  .ba .fr{--p:100%;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:24px;border:1px solid var(--edge);background:#141414;direction:ltr;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline-offset:3px}
+  .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none} .ba .af{clip-path:inset(0 0 0 var(--p))}
+  .ba .ln{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+  .ba .ln::after{content:"";position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ed2124' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+  .ba span{position:absolute;bottom:10px;padding:1px 14px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:14px;font-weight:600;line-height:1.8;pointer-events:none;transition:opacity .2s} .ba .t0{left:10px} .ba .t1{right:10px;background:var(--fire)} .ba .off{opacity:0}
+  .ba button{position:absolute;top:8px;left:8px;width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff;border:1px solid var(--edge-2);box-shadow:none}
+  .ba button svg{width:20px;height:20px}
+  .ba.full{position:fixed;inset:0;z-index:50;margin:0;background:#000;overflow:hidden;animation:none} .ba.full .fr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);width:min(100dvw,177.78dvh);border:0;border-radius:0;touch-action:none}
+  @media (orientation:portrait){.ba.full .fr{width:min(100vh,177.78vw);width:min(100dvh,177.78dvw);transform:translate(-50%,-50%) rotate(90deg)}}
   /* آخر خطوة: كرت واحد فيه الرقصة والجملة */
   .enjoy{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border-radius:24px;border:1px solid var(--edge);background:radial-gradient(80% 130% at 0 50%,rgba(237,33,36,.2),transparent) var(--tile);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);text-align:center;animation:rise .8s 1s var(--ease) both}
   .enjoy p{flex:1;font-size:clamp(18px,5.4vw,22px);font-weight:700;line-height:1.5;color:#fff} .enjoy b{display:block;font:700 clamp(38px,12vw,50px)/1.35 var(--ruq);padding:0 .2em .3em;margin:0 -.2em -.3em;background:linear-gradient(100deg,#ff8a7a,var(--fire) 60%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -498,6 +509,7 @@
       </div>
       <div id="bal" class="hide"><div class="num" id="bal-n"></div><div class="unit">رصيدك الحين</div></div>
       <ul id="got" class="hide"></ul>
+      <div id="ba" class="ba hide"></div>
       <div id="enjoy" class="enjoy hide"><div id="gif"></div><p>افتح اللعبة <b><i>وا</i>ستمتع</b></p></div>
       <ol class="prog" id="prog">
         <li>الانتظار</li><li>الحساب</li><li>التجهيز</li><li>التمكيس</li><li>تم</li>
@@ -1069,6 +1081,40 @@ function renderGot(o, animate) {
   const rise = seen(.3, (li, i) => { li.style.setProperty("--i", i); li.classList.remove("wait"); }), count = seen(1, (n, i) => run(n.closest("li"), 450 + i * 160));
   lis.forEach((li, i) => { const n = li.querySelector(".num"); n.textContent = big(start(rows[i])); li.classList.add("wait"); rise.observe(li); count.observe(n); });
 }
+// صور شاشة اللعبة قبل وبعد: تطلع لما توصل الثنتين، وإلا تبقى صورة الإثبات القديمة
+let baKey = "", baStop = null;
+function renderBa(o) {
+  const box = $("ba"), on = o.status === "done" && !!o.before_url && !!o.after_url, key = on ? o.before_at + "|" + o.after_at : "";
+  if (key === baKey) return;
+  baStop?.(); baKey = key; box.innerHTML = ""; box.classList.add("hide");
+  if (!on) return;
+  const im = [o.before_url, o.after_url].map((u) => { const i = new Image(); i.alt = ""; i.draggable = false; i.src = u; return i; });
+  Promise.all(im.map((i) => new Promise((ok, no) => { i.onload = ok; i.onerror = no; }))).then(() => { if (baKey === key) buildBa(box, im); }, () => { if (baKey === key) baFail(o); });
+}
+function baFail(o) { if (o.proof_url && hasMoney(o)) $("result").innerHTML = proofImg(o), $("result").classList.remove("hide"); }
+const proofImg = (o) => `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">`;
+function buildBa(box, [a, b]) {
+  const X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="`, BIG = X + `M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>`, NO = X + `M6 6l12 12M18 6L6 18"/></svg>`;
+  box.innerHTML = `<div class="fr" role="slider" tabindex="0" aria-label="شاشة اللعبة قبل وبعد التمكيس" aria-valuemin="0" aria-valuemax="100"><i class="ln"></i><span class="t0">قبل</span><span class="t1">بعد</span><button type="button" aria-label="كبّر الصورة">${BIG}</button></div>`;
+  const fr = box.firstChild, btn = fr.querySelector("button"), home = document.createComment("ba"); let p = 100, raf = 0, down = null, moved = false;
+  b.className = "af"; fr.prepend(a, b); box.classList.remove("hide");
+  const set = (v) => { p = Math.min(100, Math.max(0, v)); fr.style.setProperty("--p", p + "%"); fr.setAttribute("aria-valuenow", Math.round(100 - p)); fr.querySelector(".t0").classList.toggle("off", p < 24); fr.querySelector(".t1").classList.toggle("off", p > 76); };
+  const glide = (to, ms) => { cancelAnimationFrame(raf); if (noMotion()) return set(to); const from = p, t0 = performance.now(); raf = requestAnimationFrame(function f(t) { const k = Math.min(1, Math.max(0, (t - t0) / ms)); set(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(f); }); };
+  // بالشاشة الكاملة والجوال واقف، الصورة مقلوبة بالعرض فالسحب يصير فوق وتحت
+  const at = (e) => { const r = fr.getBoundingClientRect(); return r.height > r.width ? (e.clientY - r.top) / r.height * 100 : (e.clientX - r.left) / r.width * 100; };
+  fr.onpointerdown = (e) => { if (e.target.closest("button")) return; down = [e.clientX, e.clientY]; moved = false; try { fr.setPointerCapture(e.pointerId); } catch {} };
+  fr.onpointermove = (e) => { if (!down) return; const x = Math.abs(e.clientX - down[0]), y = Math.abs(e.clientY - down[1]); if (!moved && x + y < 5) return; if (!moved && y > x && !box.classList.contains("full")) return void (down = null); moved = true; cancelAnimationFrame(raf); set(at(e)); };
+  fr.onpointerup = (e) => { if (down && !moved) glide(at(e), 350); down = null; }; fr.onpointercancel = () => { down = null; };
+  fr.onkeydown = (e) => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d && e.target === fr) { e.preventDefault(); cancelAnimationFrame(raf); set(p + d); } };
+  const full = (on) => { if (on === box.classList.contains("full")) return; if (on) { box.before(home); document.body.append(box); } else { home.replaceWith(box); box.style.animation = "none"; } box.classList.toggle("full", on); document.documentElement.style.overflow = on ? "hidden" : ""; btn.innerHTML = on ? NO : BIG; btn.setAttribute("aria-label", on ? "إغلاق" : "كبّر الصورة"); btn.focus({ preventScroll: true }); };
+  const pop = () => full(false), esc1 = (e) => { if (e.key === "Escape" && box.classList.contains("full")) history.back(); };
+  btn.onclick = () => { if (box.classList.contains("full")) history.back(); else { history.pushState({ ba: 1 }, ""); full(true); } };
+  addEventListener("popstate", pop); addEventListener("keydown", esc1);
+  baStop = () => { cancelAnimationFrame(raf); io?.disconnect(); full(false); removeEventListener("popstate", pop); removeEventListener("keydown", esc1); baStop = null; };
+  // أول ما يوصل لها الزبون ينفتح الـ "بعد" قدامه
+  set(noMotion() ? 50 : 100); let io = null;
+  if (!noMotion()) { io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (p === 100 && !down) glide(50, 1500); }, 900); } }, { threshold: .6 }); io.observe(fr); }
+}
 function countUp(el, from, to, animate, unit = "", delay = 0) {
   const put = (v) => (el.textContent = big(v) + unit);
   if (!animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return put(to);
@@ -1090,6 +1136,7 @@ function render(o) {
   // أول ما يشوف النتيجة (خلص قدامه، أو رجع للصفحة بعد ما خلص) تشتغل الحركة مرة وحدة
   const reveal = o.status === "done" && lastStatus !== "done";
   renderGot(o, reveal);
+  renderBa(o);
   if (reveal) winStart(); else if (o.status !== "done") winStop();
   $("stop").classList.toggle("hide", !running);
   if (o.status === "queued" || !running) sessionStorage.removeItem("mx_fx");
@@ -1103,7 +1150,7 @@ function render(o) {
   let html = "", retry = "";
   if (o.status === "done") {
     if (hasMoney(o) && o.balance) countUp($("bal-n"), 0, Number(o.balance), reveal, " CR", 600);
-    if (o.proof_url && hasMoney(o)) html = `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">`;
+    if (o.proof_url && hasMoney(o) && !(o.before_url && o.after_url)) html = proofImg(o);
   } else if (o.status === "failed" && o.fail_reason === "need_progress") {
     retry = "خلّصت، أرسل الطلب من جديد";
     html = `<div class="banner warn flag"><span class="h">كمّل مهام البداية وتعال</span>${o.message ? esc(o.message) : "حسابك لسا ما خلّص مقدمة اللعبة، ولازم تخلصها قبل التمكيس."}` +

@@ -742,12 +742,38 @@ const DO = {
       const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
     } catch (e) { if (e.name !== "AbortError") toast("ما قدرنا نحفظها، جرب مرة ثانية", true); }
   },
-  settings: () => sheet(`${top2("الإعدادات")}<button class="ghost big ib" data-a="copy" data-v="${esc(new URL("../", location.href.split("#")[0]).href)}" data-m="انسخ رابط الزبون">${icon("link")}نسخ رابط صفحة الزبون</button>
-    <button class="ghost big ib" data-a="push">${icon("bell")}تفعيل الإشعارات على هالجهاز</button><button class="ghost big ib" data-a="test">${icon("done")}أرسل إشعار تجربة</button><button class="bad soft big ib" data-a="logout">${icon("out")}تسجيل خروج</button>`),
+  settings: () => { sheet(`${top2("الإعدادات")}<div id="set-shots"></div><button class="ghost big ib" data-a="copy" data-v="${esc(new URL("../", location.href.split("#")[0]).href)}" data-m="انسخ رابط الزبون">${icon("link")}نسخ رابط صفحة الزبون</button>
+    <button class="ghost big ib" data-a="push">${icon("bell")}تفعيل الإشعارات على هالجهاز</button><button class="ghost big ib" data-a="test">${icon("done")}أرسل إشعار تجربة</button><button class="bad soft big ib" data-a="logout">${icon("out")}تسجيل خروج</button>`, "settings"); loadShotSet(); },
+  shotset: (d) => setShots(d.k),
+  shotre: () => loadShotSet(),
   push: (d, b) => enablePush(b),
   test: async () => { const r = await call("admin.test_push"); toast(r.ok ? "انرسل إشعار تجربة" : r.error, !r.ok); },
   logout: async () => { if (await ask("تسجيل خروج من اللوحة؟", "بتحتاج المفتاح عشان تدخل مرة ثانية.", "خروج", "bad")) logout(); },
 };
+// صور قبل وبعد: مين يشوفها، أو تنطفي كلها
+const SHOT_SET = [["all", "لي وللزبون", "كل طلب ينصوّر قبل وبعد. تلقاها بتفاصيل الطلب، والزبون يشوفها بصفحته لما يخلص."], ["admin", "لي بس", "كل طلب ينصوّر قبل وبعد وتلقاها بتفاصيل الطلب، والزبون ما يشوفها."], ["off", "مطفية", "ما ينصوّر شي، وصفحة الزبون ترجع مثل أول. الصور القديمة تبقى عندك لين تنمسح."]];
+let shotSet = null, shotBusy = false;
+function drawShotSet(bad, wait) {
+  const box = $("set-shots"); if (!box) return;
+  const cur = SHOT_SET.find(([k]) => k === shotSet);
+  box.innerHTML = bad ? `<h3 class="day">صور قبل وبعد</h3><p class="about">ما قدرنا نقرا الخيار.</p><button class="ghost big" data-a="shotre">جرب مرة ثانية</button>`
+    : cur ? `<h3 class="day">صور قبل وبعد</h3><div class="seg" role="group" aria-label="صور قبل وبعد" style="margin-top:0">${SHOT_SET.map(([k, l]) => `<button class="${k === shotSet ? "on" : ""}" aria-pressed="${k === shotSet}" data-a="shotset" data-k="${k}">${l}</button>`).join("")}</div><p class="about" aria-live="polite">${cur[2]}</p>` : wait ? `<h3 class="day">صور قبل وبعد</h3><div class="sk"></div>` : "";
+}
+async function loadShotSet() {
+  drawShotSet(false, true);
+  const r = await call("admin.settings");
+  if (shotBusy) return;
+  if (r.ok) shotSet = r.settings?.shots ?? null;
+  drawShotSet(!r.ok && !/unknown action/.test(r.error || ""));  // سيرفر قديم: ما يطلع الخيار
+}
+async function setShots(k) {
+  if (shotBusy || k === shotSet) return;
+  const old = shotSet; shotBusy = true; shotSet = k; drawShotSet();
+  const r = await call("admin.settings_set", { shots: k });
+  shotBusy = false;
+  if (r.ok) shotSet = r.settings?.shots ?? k; else shotSet = old;
+  drawShotSet(); toast(r.ok ? "انحفظ" : r.error || "ما انحفظ، جرب مرة ثانية", !r.ok);
+}
 let topHtml = "", topStatus = "";
 // الطلب يحتاج بيانات دخول محفوظة عشان يرجع للطابور، والسيرفر يمسح الباسورد أول ما يفشل الطلب
 const canRequeue = (o) => !!o.ms_email && !(o.status === "failed" && o.login_method === "password");

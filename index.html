@@ -31,6 +31,7 @@
     --i-alert:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4a3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.700-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E");
     --i-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4a3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2.5'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 15v2'/%3E%3C/svg%3E");
     --i-flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 22V4s1-1 4-1 5 2 8 2 3-1 3-1v11s-1 1-3 1-5-2-8-2-4 1-4 1'/%3E%3C/svg%3E");
+    --i-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
     --i-stop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4a3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15 9l-6 6M9 9l6 6'/%3E%3C/svg%3E");
     --i-pad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.600C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.500-.5 2-1l1.400-1.400A2 2 0 0 1 9.8 16h4.4a2 2 0 0 1 1.400.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.500-.6-6.600-.7-7.400A4 4 0 0 0 17.3 5z'/%3E%3C/svg%3E");
     --i-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ff0b4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.3l2.8 2.700L16 9.5'/%3E%3C/svg%3E")}
@@ -222,7 +223,7 @@
   .banner,.confirm{font-size:15px;line-height:1.8;color:var(--t2)} .banner b{color:#fff;font-weight:600}
   .banner .h,.confirm .h{--k:var(--i-sms);display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:20px;font-weight:700;line-height:1.45;color:#fff}
   .banner .h::before,.confirm .h::before,.game .top::before,.mile .m::before{content:"";flex:none;width:46px;height:46px;border-radius:15px;background:var(--k) center/23px no-repeat rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-  .banner.bad .h{--k:var(--i-alert)} .banner.lock .h{--k:var(--i-lock)} .banner.flag .h{--k:var(--i-flag)} .banner.halt .h,.confirm .h{--k:var(--i-stop)}
+  .banner.bad .h{--k:var(--i-alert)} .banner.lock .h{--k:var(--i-lock)} .banner.flag .h{--k:var(--i-flag)} .banner.late .h{--k:var(--i-clock)} .banner.halt .h,.confirm .h{--k:var(--i-stop)}
   .banner ol{margin-top:4px;counter-reset:s} .banner ol li{position:relative;padding:8px 38px 0 0;counter-increment:s}
   .banner ol li::before{content:counter(s);position:absolute;right:0;top:9px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge-2);font-size:13px;font-weight:700;line-height:1;color:#fff}
   #prompt{border-color:rgba(237,33,36,.5);background:radial-gradient(120% 60% at 50% 0%,#2a0b0c,#0b0b0b 75%);animation:call 1.8s ease-in-out infinite}
@@ -405,6 +406,26 @@
   .won #got li{align-content:center} .won #got li.hit{animation:hit .8s var(--ease)} .won #got li.hit .num{animation:pop .5s var(--ease)}
   @keyframes hit{0%{box-shadow:0 0 0 0 rgba(255,255,255,.4)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}} @keyframes pop{40%{transform:scale(1.1)}}
   body:has(#s-track:not(.hide) > .won) .hero{padding-top:24px}
+  /* الزبون يختار العدد */
+  .pk{position:relative;margin-top:12px;padding:20px 18px 18px;border-radius:28px;border:1px solid var(--edge);background:radial-gradient(90% 70% at 50% 0,rgba(255,255,255,.08),transparent),var(--tile);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);text-align:center;animation:rise .7s calc(var(--i)*.09s) var(--ease) both}
+  .pk.i-credits{border-color:rgba(247,210,122,.3);background:radial-gradient(90% 70% at 50% 0,rgba(255,196,80,.18),transparent),var(--tile)}
+  .pk .t{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;font-size:16px;font-weight:600;color:var(--t2)} .pk .t svg{width:38px;height:38px}
+  .pk input.n{height:auto;margin:6px 0 0;padding:0;border:0;border-radius:14px;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;caret-color:#fff;font-size:clamp(34px,11.4vw,48px);font-weight:700;line-height:1.35;text-align:center;direction:ltr;font-variant-numeric:tabular-nums;box-shadow:none}
+  .pk.i-credits input.n{background-image:linear-gradient(100deg,#c9932b,#fff2c4 45%,#c9932b)} .pk .wd{min-height:24px;font-size:14px;color:var(--t3)} .pk .wd.bad{color:#ff9d94}
+  .pk input[type=range]{-webkit-appearance:none;appearance:none;display:block;height:44px;margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;direction:rtl;cursor:pointer;touch-action:pan-y}
+  .pk input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(to left,var(--fire-hi),var(--fire) var(--v),rgba(255,255,255,.12) var(--v))} .pk input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:linear-gradient(to left,var(--fire-hi),var(--fire) var(--v),rgba(255,255,255,.12) var(--v))}
+  .pk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(237,33,36,.28),0 4px 14px rgba(0,0,0,.6)} .pk input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(237,33,36,.28)}
+  .pk .mm{display:flex;justify-content:space-between;gap:10px;margin-top:2px} .pk .mm button{width:auto;min-height:40px;margin:0;padding:4px 14px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--t2);font-size:13.5px;font-weight:500} .pk .mm button.on{border-color:transparent;background:#fff;color:#000}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:26px;border:1px solid var(--edge);background:rgba(255,255,255,.03)}
+  .md{display:block;width:100%;min-height:0;margin:0;padding:12px 8px;border-radius:20px;border:1px solid transparent;background:none;color:var(--t2);text-align:center;box-shadow:none;transition:background-color .25s,color .25s}
+  .md b{display:block;font-size:18px;font-weight:700;line-height:1.5} .md small{display:block;font-size:13px;font-weight:400;line-height:1.6;color:var(--t3)}
+  .md[aria-checked=true]{background:#fff;color:#000} .md[aria-checked=true] small{color:#4a4a4a}
+  #md-l{list-style:none;margin:12px 0 0;padding:4px 18px;border-radius:28px;border:1px solid var(--edge);background:radial-gradient(90% 70% at 50% 0,rgba(255,255,255,.07),transparent),var(--tile);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)} #md-l.hide{display:none}
+  #md-l li{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--edge)} #md-l li:first-child{border-top:0} #md-l svg{flex:none;width:42px;height:42px;display:block}
+  #md-l span{flex:1;font-size:16px;color:var(--t2)} #md-l b{font-size:19px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums} #md-l .i-credits b{color:#f7d27a}
+  /* وقت الانتظار: هادي، وما يخوّف */
+  .left{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px;padding:12px 18px;border-radius:22px;border:1px solid var(--edge);background:rgba(255,255,255,.04);font-size:14px;line-height:1.7;color:var(--t2);text-wrap:balance} .left.hide{display:none} .left b{flex:none;min-width:52px;font-size:20px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;direction:ltr;text-align:center} #n-code{margin:14px 0 0;text-align:center}
+  .plus{margin-top:14px;text-align:center;font-size:15px;color:var(--t2)} .repick{width:auto;min-height:40px;margin:8px auto 0;padding:4px 20px;display:block;border:1px solid var(--edge-2);background:none;color:var(--t2);font-size:14px;font-weight:500} .repick.hide{display:none}
   /* شاشة اللعبة قبل وبعد: تسحب الخط بينهم */
   .ba{position:relative;margin-top:10px;animation:rise .8s .8s var(--ease) both}
   .ba .fr{--p:100%;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:24px;border:1px solid var(--edge);background:#141414;direction:ltr;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline-offset:3px}
@@ -455,12 +476,26 @@
     </label>
     <button id="b-code" class="go"><span>متابعة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l-7 7 7 7M20 5l-7 7 7 7"/></svg><svg class="pi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1.500"/><rect x="8.500" y="3" width="7" height="4" rx="1.500"/><path d="M12 11v6M9.500 14.500L12 17l2.500-2.500"/></svg></button>
     <div class="err" id="e-code" role="alert"></div>
+    <p class="left hide" id="n-code" role="status"></p>
     <ul class="facts"><li>بياناتك مشفّرة</li><li>تتابع طلبك خطوة بخطوة</li></ul>
+  </section>
+
+  <!-- 1b. الزبون يختار العدد (يطلع بس لما السيرفر يرسل choose) -->
+  <section id="s-pick" class="hide">
+    <div class="hd"><h2><span class="w">كم</span> <span class="w hot" style="--i:1">تبي؟</span></h2><p class="sub">هذا اللي بيصير عندك باللعبة، وإذا عندك أكثر ما ينقص</p></div>
+    <div class="left hide" id="pk-left" role="status"></div>
+    <form id="pk-f" novalidate><div class="modes" role="radiogroup" aria-label="طريقة الاختيار">
+        <button type="button" class="md" role="radio" data-mode="default"><b>الديفولت</b><small>الباقة جاهزة</small></button>
+        <button type="button" class="md" role="radio" data-mode="custom"><b>كستم</b><small>أنت تحدد العدد</small></button>
+      </div><ul id="md-l"></ul><div id="picks" class="hide"></div><p class="plus hide" id="pk-x"></p>
+      <div class="err" id="e-pick" role="alert"></div>
+      <button id="b-pick"><span>اعتمد ومتابعة</span></button></form>
   </section>
 
   <!-- 2. credentials -->
   <section id="s-cred" class="hide">
     <div class="pack" id="pack"><div id="pk-i" aria-hidden="true"></div><div><small>باقتك</small><b id="pk-n"></b></div><em role="img" aria-label="الكود صحيح"></em></div>
+    <button type="button" class="repick hide" id="b-repick">غيّر العدد</button>
     <div class="hd"><div><h2><span class="w">بيانات</span> <span class="w hot" style="--i:1">حسابك</span></h2>
     <p class="sub">حساب مايكروسوفت اللي مربوط بفورزا في السوني حقك</p></div></div>
     <label for="email">إيميل حساب مايكروسوفت</label>
@@ -516,6 +551,7 @@
       </ol>
     </div>
 
+    <div class="left hide" id="left" role="timer"></div>
     <div id="prompt" class="card hide"></div>
 
     <details class="stop hide" id="stop">
@@ -628,7 +664,7 @@ function netBad() {
   $("net").classList.remove("hide");
   if (replying && $("e-p")) $("e-p").textContent = RESEND;
 }
-const SCREENS = ["s-load", "s-code", "s-cred", "s-track"];
+const SCREENS = ["s-load", "s-code", "s-pick", "s-cred", "s-track"];
 function show(id) {
   const changed = $(id).classList.contains("hide");
   const home = id === "s-code";
@@ -636,6 +672,7 @@ function show(id) {
   for (const s of SCREENS) $(s).classList.toggle("hide", s !== id);
   $("b-other").classList.toggle("hide", home || id === "s-load");
   // «تمكيس» و«- فورزا 6 سوني» مكررة بكل الباقات، فنخلي اسم الباقة نفسه
+  document.querySelector(".hero .pill").classList.toggle("hide", id === "s-pick");  // الأرقام تحت، ما نكررها فوق
   $("tag").textContent = home || !product ? "سوني" : "باقتك";
   $("pname").textContent = home || !product ? "فورزا هورايزن 6" : product.replace(/\s*[-–|]\s*فورزا.*$/, "").replace(/^تمكيس\s+(?=\S+\s+\S)/, "");
   $("mini").textContent = home || !code ? "صفحة التفعيل" : code;
@@ -828,6 +865,7 @@ $("code").addEventListener("input", (e) => {
 setCode("");
 
 async function openCode(resume) {
+  $("n-code").classList.add("hide");
   code = "FH6-" + $("code").value;
   $("e-code").textContent = "";
   if (!/^FH6-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) { show("s-code"); no($("b-code")); return ($("e-code").textContent = bare() ? "الكود ناقص، تأكد إنك كتبته كامل" : "اكتب الكود أول"); }
@@ -844,11 +882,88 @@ async function openCode(resume) {
   localStorage.setItem("mx_code", code);
   if (!resume) { await yes($("b-code"), "الكود صحيح"); if (my !== seq) return; }
   product = r.product || ""; service = r.service || "";
-  if (!r.order) return show("s-cred");
+  const back = draft?.code === code; setChoice(r);
+  if (!r.order || (back && choice)) return show(choice ? "s-pick" : "s-cred");
   render(r.order);
 }
 $("b-code").onclick = () => $("b-code").classList.contains("paste") ? pasteCode() : openCode(false);
 $("code").addEventListener("keydown", (e) => e.key === "Enter" && !$("b-code").disabled && openCode(false));
+
+// ---------- الزبون يختار العدد ----------
+// choice = الحدود من السيرفر (null = الباقة ثابتة والصفحة مثل العادة). picks = اللي اعتمده
+let choice = null, picks = null, packSpec = {}, pickMode = "default", draft = null, pickTouch = 0;
+// الديفولت = أرقام الباقة نفسها (وما تطلع برا حدود المتجر)
+const packDef = (k) => Math.min(choice[k].max, Math.max(choice[k].min, Number(packSpec[k]) || choice[k].def || choice[k].max));
+function setMode(m) {
+  pickMode = m;
+  document.querySelectorAll(".md").forEach((b) => { const on = b.dataset.mode === m; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  $("picks").classList.toggle("hide", m !== "custom"); $("md-l").classList.toggle("hide", m === "custom"); $("pk-x").classList.toggle("hide", m !== "custom" || !$("pk-x").textContent);
+  $("b-pick").querySelector("span").textContent = m === "custom" ? "اعتمد العدد ومتابعة" : "كمّل بالديفولت"; $("e-pick").textContent = "";
+}
+document.querySelector(".modes").addEventListener("click", (e) => { const b = e.target.closest(".md"); if (b) setMode(b.dataset.mode); });
+document.querySelector(".modes").addEventListener("keydown", (e) => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); setMode(pickMode === "custom" ? "default" : "custom"); document.querySelector(".md[aria-checked=true]").focus(); });
+// يترك صفحة الاختيار 3 دقايق بدون ما يلمسها؟ نرجعه للبداية، والكود واللي اختاره يبقون
+const WAIT = 180, mmss = (t) => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+for (const ev of ["pointerdown", "keydown", "input", "scroll"]) addEventListener(ev, () => { pickTouch = Date.now(); if (choice) pickTick(); }, { passive: true });
+function pickTick() {
+  if (!choice || $("s-pick").classList.contains("hide")) return;
+  const t = Math.ceil(WAIT - (Date.now() - pickTouch) / 1000), box = $("pk-left");
+  box.classList.toggle("hide", t > 60 || t <= 0);
+  if (t <= 0) {
+    draft = { code, mode: pickMode, v: Object.fromEntries(Object.keys(choice).map((k) => [k, nums($("p-" + k).value)])) };
+    seq++; show("s-code"); $("n-code").textContent = "رجعناك للبداية لأنك طوّلت شوي. كودك واختيارك مثل ما هم، اضغط متابعة وكمّل متى ما بغيت"; $("n-code").classList.remove("hide");
+  } else if (t <= 60) box.innerHTML = `<b>${mmss(t)}</b><span>لسا معنا؟ المس الشاشة وكمّل على راحتك</span>`;
+}
+setInterval(pickTick, 1000);
+const PICK = [["credits", "فلوس"], ["spins", "ويل سبن"], ["skill_points", "سكيل بوينت"]];
+const amount = (n) => n >= 1e9 ? big(n / 1e9) + " مليار" : n >= 1e6 ? big(n / 1e6) + " مليون" : n >= 1e3 ? big(n / 1e3) + " ألف" : "";
+const nums = (v) => Number(String(v).replace(/[٠-٩۰-۹]/g, (c) => c.charCodeAt(0) & 15).replace(/\D/g, ""));
+function setChoice(r) {
+  const c = r.choose && typeof r.choose === "object" ? r.choose : {}, ok = PICK.filter(([k]) => c[k] && c[k].min < c[k].max);
+  choice = ok.length ? Object.fromEntries(ok.map(([k]) => [k, c[k]])) : null; picks = null; packSpec = r.spec || {};
+  $("b-repick").classList.toggle("hide", !choice);
+  if (!choice) return void ($("picks").innerHTML = "");
+  $("picks").innerHTML = ok.map(([k, name], i) => `<div class="pk i-${k}" style="--i:${i}" data-k="${k}"><label class="t" for="p-${k}">${ICON[k]}${name}</label><input class="n" id="p-${k}" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-describedby="w-${k}"><div class="wd" id="w-${k}"></div>
+    <input type="range" id="r-${k}" min="0" max="1000" step="1" aria-label="${name}"><div class="mm"><button type="button" data-to="min">${amount(c[k].min) || big(c[k].min)}</button><button type="button" data-to="max">الأعلى ${amount(c[k].max) || big(c[k].max)}</button></div></div>`).join("");
+  const fixed = [...PICK.filter(([k]) => packSpec[k] && !choice[k]).map(([k, n]) => `${big(packSpec[k])} ${n}`), ...(packSpec.cars ? ["كل السيارات"] : [])];
+  $("pk-x").classList.toggle("hide", !fixed.length); $("pk-x").textContent = fixed.length ? "ومعها " + fixed.join(" + ") : "";
+  // اختار قبل (رجع بعد إلغاء أو طوّل بالصفحة)؟ نرجع له اختياره، وغير كذا الديفولت
+  const old = draft?.code === code ? draft : null; draft = null; let same = true;
+  for (const k in choice) { const d = packDef(k), v = old?.v[k] ?? choice[k].def ?? d, ok = v >= choice[k].min && v <= choice[k].max; setPick(k, ok ? v : d); if (ok && v !== d) same = false; }
+  $("md-l").innerHTML = [...PICK.filter(([k]) => packSpec[k] || choice[k]).map(([k, n]) => [k, n, big(choice[k] ? packDef(k) : packSpec[k])]), ...(packSpec.cars ? [["cars", "السيارات", "كلها"]] : [])].map(([k, n, v]) => `<li class="i-${k}">${ICON[k]}<span>${n}</span><b>${v}</b></li>`).join("");
+  pickTouch = Date.now(); $("pk-left").classList.add("hide"); setMode(old ? old.mode : same ? "default" : "custom");
+}
+// رقم مرتب: 473,218,554 تصير 470,000,000. والأدنى والأعلى يبقون مثل ما هم
+function nice(v, { min, max }) { const st = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(v, 1))) - 1)); return Math.min(max, Math.max(min, Math.round(v / st) * st)); }
+function setPick(k, v, from) {
+  const c = choice[k], n = $("p-" + k), w = $("w-" + k), rg = $("r-" + k), bad = v < c.min || v > c.max, pos = Math.min(1000, Math.max(0, (v - c.min) / (c.max - c.min) * 1000));
+  if (from !== "text") n.value = big(v);
+  if (from !== "range") rg.value = pos;
+  rg.style.setProperty("--v", (from === "range" ? rg.value : pos) / 10 + "%"); rg.setAttribute("aria-valuetext", big(v));
+  w.classList.toggle("bad", bad); w.textContent = v > c.max ? `أعلى شي ${big(c.max)}` : v < c.min ? `أقل شي ${big(c.min)}` : k === "spins" ? [amount(v), "ومثلها سوبر ويل سبن"].filter(Boolean).join("، ") : amount(v);
+  document.querySelectorAll(`.pk[data-k=${k}] .mm button`).forEach((b) => b.classList.toggle("on", v === c[b.dataset.to]));
+  $("e-pick").textContent = "";
+}
+$("picks").addEventListener("input", (e) => {
+  const k = e.target.id.slice(2), c = choice[k];
+  if (e.target.type === "range") { const t = Number(e.target.value); return setPick(k, t <= 0 ? c.min : t >= 1000 ? c.max : nice(c.min + (c.max - c.min) * t / 1000, c), "range"); }
+  const i = e.target, after = i.value.slice(i.selectionStart).replace(/[^\d٠-٩۰-۹]/g, "").length, v = Math.min(nums(i.value), 99999999999);
+  i.value = v ? big(v) : ""; let p = i.value.length; for (let n = after; n > 0 && p > 0; p--) if (/\d/.test(i.value[p - 1])) n--; i.setSelectionRange(p, p);
+  setPick(k, v, "text");
+});
+$("picks").addEventListener("click", (e) => { const b = e.target.closest("[data-to]"); if (b) { const k = b.closest(".pk").dataset.k; setPick(k, choice[k][b.dataset.to]); } });
+$("pk-f").onsubmit = (e) => {
+  e.preventDefault(); const out = {};
+  for (const [k, name] of PICK) {
+    const c = choice?.[k]; if (!c) continue; const v = pickMode === "default" ? packDef(k) : nums($("p-" + k).value);
+    if (!(v >= c.min && v <= c.max)) { no($("b-pick")); $("e-pick").textContent = `${name}: اختر رقم من ${big(c.min)} إلى ${big(c.max)}`; return $("p-" + k).focus(); }
+    out[k] = v;
+  }
+  picks = out; document.activeElement?.blur();
+  const s = { ...packSpec, ...out }; product = "تمكيس " + [...PICK.filter(([k]) => s[k]).map(([k, n]) => `${big(s[k])} ${n}`), ...(s.cars ? ["كل السيارات"] : [])].join(" + ") + " - فورزا 6 سوني";
+  show("s-cred");
+};
+$("b-repick").onclick = () => { pickTouch = Date.now(); show("s-pick"); };
 
 // ---------- بيانات الحساب ----------
 let method = "password";
@@ -911,7 +1026,7 @@ $("b-cred").onclick = async () => {
   try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch {}
   busy($("b-cred"), true, "جاري الإرسال...");
   const my = ++seq;
-  const cred = LIVE_MODE ? { email, method } : { email, password: method === "password" ? $("pass").value : "", method };
+  const cred = { email, method, ...(LIVE_MODE ? {} : { password: method === "password" ? $("pass").value : "" }), ...(picks ? { picks } : {}) };
   let r = await call("customer.submit", cred, false);
   if (r.net) {  // نعيده بس إذا تأكدنا إنه ما وصل
     const l = await call("customer.lookup");
@@ -924,6 +1039,11 @@ $("b-cred").onclick = async () => {
   }
   busy($("b-cred"), false);
   if (my !== seq) return;
+  if (r.error === "bad pick") {  // الحدود تغيرت وهو يعبي: نجيب الجديدة ويختار مرة ثانية
+    const l = await call("customer.lookup"); if (my !== seq) return;
+    if (l.ok) { product = l.product || ""; service = l.service || ""; setChoice(l); }
+    if (choice) { setMode("custom"); show("s-pick"); return ($("e-pick").textContent = "تغيّر الحد المسموح، اختر العدد من جديد"); }
+  }
   if (!order) return no($("b-cred")), ($("e-cred").textContent = r.error || NET_ERR);
   await yes($("b-cred"), "وصلنا طلبك");
   if (my !== seq) return;
@@ -932,9 +1052,9 @@ $("b-cred").onclick = async () => {
 };
 
 $("b-other").onclick = () => {
-  seq++; replying = sentAt = 0; clearTimeout(timer); fxStop(); winStop(); gPause(); keepAwake(false); renderPrompt(null); stopFlash();
+  seq++; replying = sentAt = 0; clearTimeout(timer); fxStop(); winStop(); gPause(); keepAwake(false); renderPrompt(null); leftEnd = 0; leftTick(); stopFlash();
   localStorage.removeItem("mx_code");
-  code = product = service = lastStatus = ""; $("pass").value = ""; $("e-cred").textContent = "";
+  code = product = service = lastStatus = ""; draft = null; $("n-code").classList.add("hide"); setChoice({}); $("pass").value = ""; $("e-cred").textContent = "";
   setCode(""); show("s-code");
 };
 
@@ -1124,6 +1244,7 @@ function countUp(el, from, to, animate, unit = "", delay = 0) {
   setTimeout(() => put(to), 1600 + delay);
 }
 function render(o) {
+  if (o.picks && o.product) product = o.product;
   show("s-track");
   $("net").classList.add("hide");
   const running = !ENDED.includes(o.status);
@@ -1142,6 +1263,7 @@ function render(o) {
   if (o.status === "queued" || !running) sessionStorage.removeItem("mx_fx");
   if (o.status === "mixing") fxStart(); else fxStop();
   if (!sentAt) renderPrompt(o.status === "need_2fa" ? (o.prompt || { type: "code" }) : null);
+  setLeft(o);
   renderMile(o.status, !!lastStatus && lastStatus !== o.status);
   gameFor(o.status);
 
@@ -1160,6 +1282,9 @@ function render(o) {
     html = `<div class="banner bad lock"><span class="h">ما قدرنا ندخل حسابك</span>${o.message ? esc(o.message) : "غالباً الإيميل أو الباسورد فيه غلطة بسيطة. تأكد منها وأدخلها من جديد."}</div>`;
   } else if (o.status === "failed") {
     html = `<div class="banner bad"><span class="h">صار تعطّل في طلبك</span>لا تشيل هم، بنشيّك عليه ونتواصل معك. وتقدر تكلمنا${contact}.</div>`;
+  } else if (again && o.cancelled_by === "timeout") {
+    retry = "أرسل الطلب من جديد";
+    html = `<div class="banner late"><span class="h">خلص وقت الانتظار</span>ما وصلنا ردك خلال 3 دقايق، فأعطينا دورك للي بعدك. عادي جداً، كودك شغّال مثل ما هو، وتقدر ترسل طلبك متى ما بغيت.</div>`;
   } else if (again) {
     retry = "أرسل الطلب من جديد";
     html = `<div class="banner warn halt"><span class="h">تم إلغاء طلبك</span>تقدر ترسل الطلب من جديد بنفس الكود متى ما بغيت.${typeof o.cancels_left === "number" ? ` باقي لك ${times(o.cancels_left)} إلغاء.` : ""}</div>`;
@@ -1170,7 +1295,14 @@ function render(o) {
   }
   $("result").innerHTML = html + (retry ? `<button id="b-retry">${retry}</button>` : "");
   $("result").classList.toggle("hide", !html);
-  if (retry) $("b-retry").onclick = () => { $("e-cred").textContent = ""; show("s-cred"); };
+  if (retry) $("b-retry").onclick = async () => {
+    $("e-cred").textContent = "";
+    if (again) {  // بعد الإلغاء يقدر يغيّر العدد
+      busy($("b-retry"), true); const my = ++seq, l = await call("customer.lookup"); if (my !== seq) return; busy($("b-retry"), false);
+      if (l.ok) { setChoice(l); if (choice) return show("s-pick"); }
+    } else setChoice({});
+    show("s-cred");
+  };
 
   // يطلع بس لما السيرفر يرسل cancels_left (يعني الإلغاء مدعوم)
   $("cancel-wrap").classList.toggle("hide", !running || o.can_cancel === false || typeof o.cancels_left !== "number" || o.cancels_left === 0);
@@ -1180,6 +1312,7 @@ function render(o) {
     : `وتقدر ترسله من جديد بنفس الكود. الكود ينتهي بعد ثالث إلغاء، وباقي لك ${times(o.cancels_left)}.`);
 
   if (justEnded && o.status !== "cancelled") announceEnd(o);
+  if (justEnded && again && o.cancelled_by === "timeout") { flash("خلص وقت الانتظار"); notify("خلص وقت الانتظار", "كودك شغّال، أرسل طلبك من جديد متى ما بغيت"); }
   lastStatus = o.status;
   clearTimeout(timer);
   if (running) timer = setTimeout(poll, nextWait(o));
@@ -1521,6 +1654,20 @@ function confetti() {
 
 // ---------- المطلوب من الزبون ----------
 let promptKey = "", livePid = "", wasLive = false;
+// كم باقي له يرد (prompt_left بالثواني من السيرفر). السيرفر ما يرسله = ما يطلع عداد
+let leftEnd = 0, leftKey = "";
+function setLeft(o) {
+  const on = o.status === "need_2fa" && typeof o.prompt_left === "number" && !sentAt && promptKey !== "sent", end = on ? Date.now() + o.prompt_left * 1000 : 0;
+  if (!on) { leftEnd = 0; leftKey = ""; return leftTick(); }
+  if (leftKey !== promptKey || Math.abs(end - leftEnd) > 4000) leftEnd = end;  // فرق النت ما ينقّز العداد
+  leftKey = promptKey; leftTick();
+}
+function leftTick() {
+  const box = $("left"), t = Math.ceil((leftEnd - Date.now()) / 1000);
+  box.classList.toggle("hide", !leftEnd); if (!leftEnd) return;
+  box.innerHTML = t > 0 ? `<b>${mmss(t)}</b><span>خذ راحتك. ولو خلص الوقت، تعيد الطلب بنفس الكود عادي</span>` : "<span>لحظة...</span>";
+}
+setInterval(() => { if (leftEnd) leftTick(); }, 1000);
 let sentAt = 0;  // وقت آخر رد وصل في وضع التجربة، وننتظر الصفحة اللي بعده
 const nextWait = (o) => sentAt && !document.hidden && Date.now() - sentAt < 90000 ? 1000 : o.status === "need_2fa" ? 3000 : 5000;
 function renderPrompt(p) {
@@ -1642,7 +1789,7 @@ async function reply(rep, pid) {
   if (my !== seq) return busyBox(false);
   if (!r.ok) { busyBox(false); if ($("e-p")) $("e-p").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
   stopFlash();
-  promptKey = "sent";
+  promptKey = "sent"; leftEnd = 0; leftTick();
   if (pid) { livePid = pid; sentAt = Date.now(); $("e-p").textContent = ""; }  // الصفحة تبقى مكانها ومكان الأزرار «جاري...» لين توصل اللي بعدها
   else { $("prompt").innerHTML = `<div class="banner">تمام، جاري التحقق...</div>`; $("prompt").classList.add("sent"); }
   poll();

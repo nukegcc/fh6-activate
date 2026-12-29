@@ -161,14 +161,46 @@
   #bal{margin-top:12px}
   /* وش صار عنده بعد التمكيس */
   #got{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-  #got li{background:var(--raise);border-radius:12px;padding:12px 8px;min-width:0}
-  #got .wide{grid-column:1/-1;padding:16px 8px}
-  #got .k{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--soft)}
-  #got svg{flex:none}
-  #got .num{font-size:26px;margin-top:4px} #got .wide .num{font-size:38px}
-  #got small{display:block;font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+  #got li{background:var(--raise);border-radius:12px;padding:10px 8px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  #got li > div{min-width:0}
+  #got .wide{grid-column:1/-1;flex-direction:row;gap:16px}
+  #got img{flex:none;width:44px;height:44px}
+  #got .k{font-size:13px;line-height:1.5;color:var(--soft)}
+  #got .num{font-size:20px;line-height:1.3} #got .wide .num{font-size:24px}
+  #got small{display:block;font-size:12px;line-height:1.5;color:var(--mute);font-variant-numeric:tabular-nums}
   #got small bdi{display:inline-block} #got .up{color:var(--ok)}
   .unit{font-size:14px;color:var(--soft);margin-top:4px}
+
+  /* شاشة النهاية */
+  #win{display:block;position:relative;width:calc(100% + 40px);margin:-24px -20px 16px;padding:0;min-height:0;border-radius:0;background:#1d1819!important;transform:none}
+  #win canvas{display:block;width:100%;aspect-ratio:36/23}
+  #win span{position:absolute;inset:auto 0 12px;font-size:13px;font-weight:500;color:var(--text);opacity:0;transition:opacity .4s}
+  #win.rest span{opacity:.8}
+  .won .prog,.won #road2{display:none}
+  .won h2{font-size:30px;animation:stamp .6s .15s var(--ease) both}
+  .won .sub{animation:rise .4s .45s var(--ease) both}
+  .won #got{perspective:700px}
+  .won #got li{position:relative;overflow:hidden;animation:deal .55s calc(.6s + var(--i)*.22s) var(--ease) both}
+  .won #got li::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff3 50%,transparent 65%);transform:translateX(-110%);animation:shine .8s calc(2s + var(--i)*.22s) ease-out both}
+  .won #got .num{animation:land .4s calc(2s + var(--i)*.22s) var(--ease)}
+  .won #got img{animation:1.4s calc(.7s + var(--i)*.22s) var(--ease) both}
+  .won #got .i-credits img{animation-name:flip1}.won #got :is(.i-spins,.i-super_spins) img{animation-name:swing}
+  .won #got .i-skill_points img{animation-name:star}.won #got .i-cars img{animation-name:park}
+  .won #bal{animation:rise .5s .6s var(--ease) both} .won #bal .num{color:var(--warn)}
+  .won ~ #result{padding:16px} .won ~ #result .next{font-size:14px} .won ~ #result .next .h{font-size:16px}
+  .won ~ #result .h,.won ~ #result li{animation:rise .4s 1.9s var(--ease) both} .won ~ #result li{animation-delay:2.1s} .won ~ #result li + li{animation-delay:2.3s}
+  .won ~ #result .proof{animation:rise .5s 2.5s var(--ease) both}
+  @keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-4deg)}60%{opacity:1;transform:scale(.95)}}
+  @keyframes deal{from{opacity:0;transform:translateY(24px) rotateX(-70deg)}}
+  @keyframes shine{to{transform:translateX(110%)}}
+  @keyframes land{40%{transform:scale(1.12);color:var(--warn)}}
+  @keyframes flip1{from{transform:rotateY(0)}to{transform:rotateY(1080deg)}}
+  @keyframes swing{from{transform:scale(.3) rotate(-200deg)}45%{transform:scale(1.15) rotate(24deg)}70%{transform:rotate(-10deg)}}
+  @keyframes star{from{transform:scale(0) rotate(-180deg)}60%{transform:scale(1.25)}}
+  @keyframes park{from{transform:translateX(70px)}}
+  #gif{width:min(200px,60%);aspect-ratio:480/476;margin:16px auto 0;border-radius:16px;overflow:hidden;background:var(--raise);animation:rise .5s .5s var(--ease) both}
+  #gif iframe{display:block;width:100%;height:100%;border:0}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
   .pop{position:absolute;font-weight:700;color:var(--ok);font-size:15px;direction:ltr;pointer-events:none;animation:up 1.4s ease-out forwards}
   @keyframes up{from{opacity:0;transform:translateY(8px)}20%{opacity:1}to{opacity:0;transform:translateY(-44px)}}
 
@@ -270,7 +302,7 @@
   details p{margin:0 0 16px;color:var(--soft);font-size:15px;line-height:1.8}
   .loading{text-align:center;padding:40px 20px;color:var(--soft)}
 
-  @media (max-width:350px){.plate b,.plate input,.plate input:focus{font-size:16px;letter-spacing:.5px}.num,#got .wide .num{font-size:32px}#got .num{font-size:22px}.prog{font-size:12px}}
+  @media (max-width:350px){.plate b,.plate input,.plate input:focus{font-size:16px;letter-spacing:.5px}.num{font-size:32px}#got .num{font-size:18px}.prog{font-size:12px}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.lights .lamps i{background:var(--acc)}}
 </style>
 </head>
@@ -343,6 +375,7 @@
   <section id="s-track" class="hide">
     <div class="net hide" id="net" role="status">الاتصال انقطع. طلبك مستمر، ونحاول نرجع لك...</div>
     <div class="card stage" id="stage">
+      <button id="win" class="hide" aria-label="خل السيارة تدرفت مرة ثانية"><canvas id="win-c"></canvas><span id="win-t">المس السيارة وتدرفت لك</span></button>
       <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div aria-live="polite">
         <h2 id="st-title"></h2>
@@ -356,6 +389,7 @@
         <div class="unit" id="fx-unit">كردت</div>
       </div>
       <div id="bal" class="hide"><div class="num" id="bal-n"></div><div class="unit">رصيدك الحين</div></div>
+      <div id="gif" class="hide"></div>
       <ul id="got" class="hide"></ul>
       <svg class="scene" id="road2" viewBox="0 -26 360 162" aria-hidden="true"></svg>
       <ol class="prog" id="prog">
@@ -689,7 +723,7 @@ $("b-cred").onclick = async () => {
 };
 
 $("b-other").onclick = () => {
-  seq++; replying = sentAt = 0; clearTimeout(timer); fxStop(); gPause(); keepAwake(false); renderPrompt(null); stopFlash();
+  seq++; replying = sentAt = 0; clearTimeout(timer); fxStop(); winStop(); gPause(); keepAwake(false); renderPrompt(null); stopFlash();
   localStorage.removeItem("mx_code");
   code = product = service = lastStatus = ""; $("pass").value = ""; $("e-cred").textContent = "";
   setCode(""); show("s-code");
@@ -763,7 +797,7 @@ function renderStage(o) {
   else if (s === "need_2fa") { title = "ننتظرك"; sub = "كمّل الخطوة اللي تحت عشان نكمل طلبك"; cls = "lights wait"; }
   else if (s === "launching") { title = "نجهّز طلبك"; sub = "خطوة وحدة ويبدأ التمكيس"; cls = "lights ready"; }
   else if (s === "mixing") { title = "جاري التمكيس"; r = ["drive", 176, 74, 0]; }
-  else if (s === "done") { title = "تم التمكيس"; sub = !bal && o.message ? o.message : ""; r = ["finish lit", 116, 55, 0]; }
+  else if (s === "done") { title = "مبروك، تم التمكيس"; cls = "won"; sub = !bal && o.message ? o.message : ""; r = ["finish lit", 116, 55, 0]; }
   $("stage").className = "card stage " + cls;
   put("st-title", title); put("st-sub", sub);
   put("st-eta", etaText(o));
@@ -777,19 +811,14 @@ function renderStage(o) {
   $("bal").classList.toggle("hide", s !== "done" || !bal || gotRows(o).some((x) => x.k === "credits"));
 }
 // أرقام الباقة قبل وبعد: order.result = { cars: [قبل, بعد], ... } و"قبل" ممكن تكون null. الطلبات القديمة ما فيها result
-const GOT = [
-  ["credits", "الفلوس", '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.500c-.5-1-1.600-1.500-3-1.500-3.800 0-3.800 4 0 4s3.800 4 0 4c-1.400 0-2.500-.5-3-1.500"/>'],
-  ["spins", "ويل سبن", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/>'],
-  ["super_spins", "سوبر ويل سبن", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.600 5.600l5 5M13.400 13.400l5 5M18.400 5.600l-5 5M10.600 13.400l-5 5"/>'],
-  ["skill_points", "سكيل بوينت", '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>'],
-  ["cars", "السيارات في كراجك", '<path d="M3 16v-3.500l2-1L7 7h10l2 4.500 2 1V16zM5 11.500h14"/><circle cx="7.500" cy="16.500" r="1.800"/><circle cx="16.500" cy="16.500" r="1.800"/>'],
-];
+const GOT = [["credits", "الفلوس"], ["spins", "ويل سبن"], ["super_spins", "سوبر ويل سبن"], ["skill_points", "سكيل بوينت"], ["cars", "السيارات في كراجك"]];
+const gotImg = (k) => `img/${k}.webp`;
 const big = (v) => v.toLocaleString("en");
 function gotRows(o) {
   const num = (v) => typeof v === "number" && isFinite(v);
-  return GOT.flatMap(([k, name, svg]) => {
+  return GOT.flatMap(([k, name]) => {
     const v = o.result?.[k];
-    return Array.isArray(v) && num(v[1]) && (v[1] || v[0]) ? [{ k, name, svg, from: num(v[0]) ? v[0] : null, to: v[1] }] : [];
+    return Array.isArray(v) && num(v[1]) && (v[1] || v[0]) ? [{ k, name, from: num(v[0]) ? v[0] : null, to: v[1] }] : [];
   });
 }
 const hasMoney = (o) => gotRows(o).length ? !!o.result.credits || service === "money" : packKind() === "money";
@@ -803,18 +832,18 @@ function renderGot(o, animate) {
   const rest = rows.filter((x) => x.k !== "credits");
   $("got").innerHTML = rows.map((x) => {
     const wide = x.k === "credits" || (rest.length % 2 && x === rest[rest.length - 1]), up = x.to - x.from;
-    return `<li${wide ? ' class="wide"' : ""}><div class="k"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x.svg}</svg>${x.name}</div>` +
-      `<div class="num">${big(x.to)}</div>${x.from === null ? "" : `<small>كانت <bdi>${big(x.from)}</bdi>${up > 0 ? ` <bdi class="up" dir="ltr">(+${big(up)})</bdi>` : ""}</small>`}</li>`;
+    return `<li class="i-${x.k}${wide ? " wide" : ""}" style="--i:${rows.indexOf(x)}"><img src="${gotImg(x.k)}" alt="" width="44" height="44"><div><div class="k">${x.name}</div>` +
+      `<div class="num">${big(x.to)}</div>${x.from === null ? "" : `<small>كانت <bdi>${big(x.from)}</bdi>${up > 0 ? ` <bdi class="up" dir="ltr">(+${big(up)})</bdi>` : ""}</small>`}</div></li>`;
   }).join("");
-  [...$("got").querySelectorAll(".num")].forEach((el, i) => countUp(el, rows[i].from || 0, rows[i].to, animate));
+  [...$("got").querySelectorAll(".num")].forEach((el, i) => countUp(el, rows[i].from || 0, rows[i].to, animate, "", 600 + i * 220));
 }
-function countUp(el, from, to, animate, unit = "") {
+function countUp(el, from, to, animate, unit = "", delay = 0) {
   const put = (v) => (el.textContent = big(v) + unit);
   if (!animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return put(to);
   put(from);
-  const t0 = performance.now();
+  const t0 = performance.now() + delay;
   requestAnimationFrame(function f(t) { const p = Math.min(1, Math.max(0, (t - t0) / 1400)); put(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); });
-  setTimeout(() => put(to), 1600);
+  setTimeout(() => put(to), 1600 + delay);
 }
 function render(o) {
   show("s-track");
@@ -826,10 +855,13 @@ function render(o) {
   if (sentAt && o.status !== "logging_in" && !(o.status === "need_2fa" && o.prompt?.pid === livePid)) sentAt = 0;
   track(o, !!lastStatus && lastStatus !== o.status);
   renderStage(o);
-  renderGot(o, justEnded);
+  // أول ما يشوف النتيجة (خلص قدامه، أو رجع للصفحة بعد ما خلص) تشتغل الحركة مرة وحدة
+  const reveal = o.status === "done" && lastStatus !== "done";
+  renderGot(o, reveal);
+  if (reveal) winStart(); else if (o.status !== "done") winStop();
   $("stop").classList.toggle("hide", !running);
   if (o.status === "queued" || !running) sessionStorage.removeItem("mx_fx");
-  if (o.status === "mixing") fxStart(); else fxStop();
+  if (o.status === "mixing") { fxStart(); GOT.forEach(([k]) => (new Image().src = gotImg(k))); } else fxStop();
   if (!sentAt) renderPrompt(o.status === "need_2fa" ? (o.prompt || { type: "code" }) : null);
   renderMile(o.status, !!lastStatus && lastStatus !== o.status);
   gameFor(o.status);
@@ -838,7 +870,7 @@ function render(o) {
   const again = o.status === "cancelled" && o.can_resubmit === true;
   let html = "", retry = "";
   if (o.status === "done") {
-    if (hasMoney(o) && o.balance) countUp($("bal-n"), 0, Number(o.balance), justEnded, " CR");
+    if (hasMoney(o) && o.balance) countUp($("bal-n"), 0, Number(o.balance), reveal, " CR", 600);
     html = `<div class="next"><span class="h">باقي عليك خطوتين</span><ol><li>${openHint()}. لو كانت مفتوحة سكّرها وافتحها من جديد.</li><li>غيّر باسورد حساب مايكروسوفت حقك.</li></ol></div>` +
       (o.proof_url && hasMoney(o) ? `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">` : "");
   } else if (o.status === "failed" && o.fail_reason === "need_progress") {
@@ -1173,6 +1205,136 @@ function fxPop(d) {
   setTimeout(() => s.remove(), 1500);
 }
 function fxStop() { if (!fx.on) return; fx.on = false; cancelAnimationFrame(fx.raf); $("fx").classList.add("hide"); }
+
+// ---------- شاشة النهاية: السيارة تقطع خط النهاية وتدرفت قدام الجمهور، وبعدها توقف. لمسة = جولة ثانية ----------
+const W = { on: false, raf: 0 }, WW = 360, WH = 230, CX = 180, CY = 134, WR = 46, TURN = Math.PI * 8, SPIN = 7;  // SPIN = ثواني الدرفت
+const noMotion = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+const step01 = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const FANS = Array.from({ length: 78 }, (_, i) => ({ x: (i % 39) * 9.4 + (i > 38 ? 5 : 0), y: i > 38 ? 20 : 9, c: ["#4a3d3f", "#5c4c4e", "#7a2a2c", "#6b5c4a", "#3b3436"][i * 7 % 5], p: i * 2.4 }));
+const PUFF = document.createElement("canvas"); PUFF.width = PUFF.height = 64;
+{ const c = PUFF.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(232,224,224,.8)"); g.addColorStop(.5, "rgba(226,218,218,.4)"); g.addColorStop(1, "rgba(226,218,218,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
+function winCar(t) {  // مكان السيارة واتجاهها بعد t ثانية
+  const v = 1.8 * TURN / SPIN * WR, t0 = (WW + 60 - CX) / v;
+  if (t < t0) return { x: WW + 60 - v * t, y: CY + WR, h: Math.PI + .6 * step01(t0 - .3, t0, t), hot: t > t0 - .3 };
+  const p = Math.min(1, (t - t0) / SPIN), a = Math.PI / 2 + TURN * (1 - Math.pow(1 - p, 1.8)), R = WR * (1 - step01(.6, 1, p));
+  return { x: CX + R * Math.cos(a), y: CY + R * Math.sin(a), h: a + Math.PI / 2 + .6 * (1 - step01(.65, 1, p)), hot: p < .9, end: p === 1 };
+}
+function winLap() {
+  Object.assign(W, { t: 0, prev: null, rest: 0, jets: [.7, 2.2, 3.8, 5.4, 7.4] });
+  $("win").classList.remove("rest");
+}
+function winStep(dt, still) {
+  W.t += dt; W.clock += dt;
+  const k = W.car = winCar(W.t), m = W.mark.getContext("2d");
+  const wheel = (s) => [k.x - Math.cos(k.h) * 17 - Math.sin(k.h) * s, k.y - Math.sin(k.h) * 17 + Math.cos(k.h) * s], w = [wheel(-11), wheel(11)];
+  if (k.hot && W.prev) {
+    m.strokeStyle = "rgba(6,4,5,.5)"; m.lineWidth = 5; m.lineCap = "round";
+    w.forEach((q, i) => { m.beginPath(); m.moveTo(...W.prev[i]); m.lineTo(...q); m.stroke(); });
+  }
+  W.prev = w;
+  if (still) return;
+  if (k.hot) for (const q of w) if (Math.random() < .75) W.smoke.push({ x: q[0], y: q[1], vx: (Math.random() - .5) * 26, vy: (Math.random() - .5) * 26 - 8, r: 5, a: .3 });
+  if (W.jets.length && W.t > W.jets[0]) { W.jets.shift(); W.fire = .45; }
+  if (k.end) { if (!W.rest) $("win").classList.add("rest"); const b = W.rest; W.rest += dt; if (Math.floor(W.rest / 3) > Math.floor(b / 3)) W.fire = .3; }
+  if (W.fire > 0) {
+    W.fire -= dt;
+    for (const x of [40, 133, 227, 320]) for (let i = 0; i < 3; i++) W.spark.push({ x, y: 36, vx: (Math.random() - .5) * 70, vy: 60 + Math.random() * 130, a: 1, c: Math.random() < .5 ? "#ffc94d" : Math.random() < .5 ? "#fff3d6" : "#ff6a3d" });
+  }
+  for (const q of W.smoke) { q.x += q.vx * dt; q.y += q.vy * dt; q.r += 26 * dt; q.a -= .3 * dt; }
+  for (const q of W.spark) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy *= 1 - 2 * dt; q.a -= 1.5 * dt; }
+  W.smoke = W.smoke.filter((q) => q.a > 0); W.spark = W.spark.filter((q) => q.a > 0);
+}
+function winDraw() {
+  const cv = $("win-c"), w = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2));
+  if (!w) return;
+  if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * WH / WW); }
+  const c = cv.getContext("2d"), k = W.car, z = w / WW;
+  c.setTransform(z, 0, 0, z, 0, 0);
+  c.fillStyle = "#1d1819"; c.fillRect(0, 0, WW, WH);
+  c.fillStyle = "#0f0b0c"; c.fillRect(0, 0, WW, 30);
+  // الجمهور ينط، وفلاشات الكاميرات
+  for (const f of FANS) {
+    const up = Math.abs(Math.sin(W.clock * (W.rest ? 3 : 6) + f.p)) * 3;
+    c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y - up + 2, 4, 0, 7); c.fill();
+    if (Math.sin(W.clock * 5 + f.p * 37) > .985) { c.fillStyle = "#fff"; c.beginPath(); c.arc(f.x, f.y - 2, 2.4, 0, 7); c.fill(); c.fillStyle = "#ffffff30"; c.beginPath(); c.arc(f.x, f.y - 2, 9, 0, 7); c.fill(); }
+  }
+  for (const y of [30, WH - 6]) for (let x = 0; x < WW; x += 15) { c.fillStyle = x % 30 ? "#e9e0e0" : "#d91c1f"; c.fillRect(x, y, 15, 6); }
+  for (let r = 0; r < 23; r++) for (let i = 0; i < 2; i++) { c.fillStyle = (r + i) % 2 ? "#151112" : "#f5efef"; c.fillRect(304 + i * 8, 36 + r * 8.1, 8, 8.1); }
+  c.drawImage(W.mark, 0, 0, WW, WH);
+  c.save(); c.translate(k.x, k.y); c.rotate(k.h + Math.PI);
+  const g = c.createLinearGradient(-27, 0, -120, 0); g.addColorStop(0, "rgba(255,243,214,.34)"); g.addColorStop(1, "rgba(255,243,214,0)");
+  c.fillStyle = g; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(-27, 8 * s); c.lineTo(-120, 30 * s); c.lineTo(-120, -4 * s); c.lineTo(-27, 4 * s); c.fill(); }
+  c.fillStyle = "#0006"; c.beginPath(); c.ellipse(1, 3, 31, 15, 0, 0, 7); c.fill();
+  const im = CARS[0].img; if (im.complete && im.naturalWidth) c.drawImage(im, -32, -16, 64, 32);
+  c.restore();
+  for (const q of W.smoke) { c.globalAlpha = q.a; c.drawImage(PUFF, q.x - q.r * 1.5, q.y - q.r * 1.5, q.r * 3, q.r * 3); }
+  c.globalAlpha = 1;
+  c.lineWidth = 1.6; c.lineCap = "round";
+  for (const q of W.spark) { c.globalAlpha = q.a; c.strokeStyle = q.c; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x - q.vx * .05, q.y - q.vy * .05); c.stroke(); }
+  c.globalAlpha = 1;
+}
+function winLoop(t) {
+  if (!W.on) return;
+  winStep(Math.min(.04, Math.max(0, (t - W.last) / 1000))); W.last = t;
+  if ($("win").getBoundingClientRect().bottom > 0) winDraw();
+  if (W.rest > 25) { W.raf = 0; return; }  // وقفت من زمان: نريّح البطارية، ولمسة ترجعها
+  W.raf = requestAnimationFrame(winLoop);
+}
+// رقصة الاحتفال من GIPHY (العرض الرسمي حقهم). فاضي = ما يطلع شي
+const GIF = "https://giphy.com/embed/ILx3tjWgaP0cjUf0Wx";
+function winStart() {
+  winStop();
+  $("win").classList.remove("hide");
+  if (GIF) { $("gif").innerHTML = `<iframe src="${GIF}" title="رقصة احتفال" allowfullscreen></iframe>`; $("gif").classList.remove("hide"); }
+  const mark = document.createElement("canvas"); mark.width = WW * 2; mark.height = WH * 2; mark.getContext("2d").scale(2, 2);
+  Object.assign(W, { on: true, clock: 0, mark, smoke: [], spark: [], fire: 0, last: performance.now() });
+  winLap();
+  if (noMotion()) {  // اللي طافي الحركة بجهازه: نرسم آخر لقطة بس
+    while (W.t < SPIN + 2) winStep(1 / 60, true);
+    const im = CARS[0].img; winDraw(); if (!im.complete) im.addEventListener("load", () => W.on && winDraw(), { once: true });
+    return;
+  }
+  W.raf = requestAnimationFrame(winLoop);
+  confetti();
+}
+function winStop() {
+  W.on = false; cancelAnimationFrame(W.raf); W.raf = 0;
+  $("win").classList.add("hide"); $("gif").classList.add("hide"); $("gif").innerHTML = ""; $("confetti")?.remove();
+}
+$("win").onclick = () => {
+  if (!W.on || noMotion() || !W.car.end) return;
+  const m = W.mark.getContext("2d"); m.clearRect(0, 0, WW, WH);
+  winLap(); confetti(); blip(523, .14, .06); setTimeout(() => blip(784, .2, .06), 120);
+  W.last = performance.now(); if (!W.raf) W.raf = requestAnimationFrame(winLoop);
+};
+addEventListener("resize", () => { if (W.on) winDraw(); });
+// قصاصات على الصفحة كلها: دفعتين من الجوانب ومطر خفيف من فوق
+function confetti() {
+  $("confetti")?.remove();
+  const cv = document.createElement("canvas"); cv.id = "confetti"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
+  const z = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, c = cv.getContext("2d"), col = ["#ed2124", "#f5efef", "#ffc94d", "#4cc98a", "#ff6a62"], bits = [];
+  cv.width = w * z; cv.height = h * z; c.scale(z, z);
+  const add = (x, y, vx, vy, at) => bits.push({ x, y, vx, vy, at, r: Math.random() * 6, s: (Math.random() - .5) * 12, f: Math.random() * 6, w: 5 + Math.random() * 5, h: 8 + Math.random() * 6, c: col[bits.length % 5] });
+  const spread = Math.min(1.5, w / 400);
+  for (const at of [.1, .9]) for (let i = 0; i < 36; i++) for (const d of [1, -1]) add(d > 0 ? -8 : w + 8, h * .62, d * (120 + Math.random() * 330) * spread, -h * (.45 + Math.random() * .75), at + Math.random() * .12);
+  for (let i = 0; i < 40; i++) add(Math.random() * w, -20, (Math.random() - .5) * 60, 60 + Math.random() * 80, 1 + Math.random() * 2.2);
+  let t = 0, last = performance.now();
+  requestAnimationFrame(function f(now) {
+    if (!cv.isConnected) return;
+    const dt = Math.min(.04, Math.max(0, (now - last) / 1000)); last = now; t += dt;
+    c.clearRect(0, 0, w, h);
+    let live = 0;
+    for (const b of bits) {
+      if (b.y > h + 30) continue;
+      live++;
+      if (t < b.at) continue;
+      b.vx *= 1 - 1.4 * dt; b.vy += (b.vy < 0 ? 620 : 300) * dt; if (b.vy > 210) b.vy = 210;
+      b.x += (b.vx + Math.sin(t * 3 + b.f) * 26) * dt; b.y += b.vy * dt; b.r += b.s * dt;
+      c.save(); c.translate(b.x, b.y); c.rotate(b.r); c.scale(1, Math.cos(t * 7 + b.f)); c.fillStyle = b.c; c.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); c.restore();
+    }
+    if (live && t < 9) requestAnimationFrame(f); else cv.remove();
+  });
+}
 
 // ---------- المطلوب من الزبون ----------
 let promptKey = "", livePid = "", wasLive = false;

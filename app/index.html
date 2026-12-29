@@ -462,7 +462,7 @@ async function castLoop(c) {
     if (!on()) return;
     if (r.error === "unknown action") { c.slow = true; continue; }
     if (!r.ok) c.note = r.net ? "النت ضعيف، نحاول نرجع" : r.error || "السيرفر ما رد، نعيد المحاولة";
-    else if (r.frame) await castShow(c, "data:image/jpeg;base64," + r.frame, r.at);
+    else if (r.frame) await castShow(c, `data:image/${r.frame.startsWith("UklGR") ? "webp" : "jpeg"};base64,` + r.frame, r.at);
     else c.note = r.error ? CAPTURE : "";
     drawCast();
     await nap(Math.max(0, (r.ok && !r.error ? 350 : 1800) - (Date.now() - t)));
@@ -721,7 +721,12 @@ const DO = {
     const src = $("c-img").src; if (!src) return;
     const name = `${cast.name}-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.jpg`;
     try {
-      const f = new File([await (await fetch(src)).blob()], name, { type: "image/jpeg" });
+      let b = await (await fetch(src)).blob();
+      if (b.type === "image/webp") {  // نحفظها JPEG عشان تنفتح بأي مكان
+        const im = $("c-img"), cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext("2d").drawImage(im, 0, 0);
+        b = await new Promise((r) => cv.toBlob(r, "image/jpeg", .95));
+      }
+      const f = new File([b], name, { type: "image/jpeg" });
       if (navigator.canShare?.({ files: [f] }) && matchMedia("(pointer:coarse)").matches) return await navigator.share({ files: [f] });
       const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
     } catch (e) { if (e.name !== "AbortError") toast("ما قدرنا نحفظها، جرب مرة ثانية", true); }

@@ -204,7 +204,6 @@
   /* النهاية */
   .won .prog{display:none}
   .won .sub{animation:rise .6s .4s var(--ease) both}
-  #gif{width:min(190px,56%);aspect-ratio:480/476;margin:22px auto 6px;border-radius:24px;box-shadow:-5px -3px 0 rgba(255,74,63,.55);background:#141414;animation:rise .6s .5s var(--ease) both}
   #gif iframe{display:block;width:100%;height:100%;border:0;border-radius:24px;filter:grayscale(1) contrast(1.12)}
   #got{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
   #got li{position:relative;overflow:hidden;padding:20px 10px 16px;border-radius:24px;border:1px solid var(--edge);background:var(--tile);min-width:0;animation:rise .8s calc(.6s + var(--i)*.16s) var(--ease) both}
@@ -220,12 +219,12 @@
   @keyframes rise{from{opacity:0;transform:translateY(26px)}}
 
   /* المطلوب من الزبون، والنتيجة، والإلغاء */
-  .banner,.next,.confirm{font-size:15px;line-height:1.8;color:var(--t2)} .banner b{color:#fff;font-weight:600}
-  .banner .h,.next .h,.confirm .h{--k:var(--i-sms);display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:20px;font-weight:700;line-height:1.45;color:#fff}
-  .banner .h::before,.next .h::before,.confirm .h::before,.game .top::before,.mile .m::before{content:"";flex:none;width:46px;height:46px;border-radius:15px;background:var(--k) center/23px no-repeat rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-  .banner.bad .h{--k:var(--i-alert)} .banner.lock .h{--k:var(--i-lock)} .banner.flag .h,.next .h{--k:var(--i-flag)} .banner.halt .h,.confirm .h{--k:var(--i-stop)}
-  .banner ol,.next ol{margin-top:4px;counter-reset:s} .banner ol li,.next li{position:relative;padding:8px 38px 0 0;counter-increment:s}
-  .banner ol li::before,.next li::before{content:counter(s);position:absolute;right:0;top:9px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge-2);font-size:13px;font-weight:700;line-height:1;color:#fff}
+  .banner,.confirm{font-size:15px;line-height:1.8;color:var(--t2)} .banner b{color:#fff;font-weight:600}
+  .banner .h,.confirm .h{--k:var(--i-sms);display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:20px;font-weight:700;line-height:1.45;color:#fff}
+  .banner .h::before,.confirm .h::before,.game .top::before,.mile .m::before{content:"";flex:none;width:46px;height:46px;border-radius:15px;background:var(--k) center/23px no-repeat rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  .banner.bad .h{--k:var(--i-alert)} .banner.lock .h{--k:var(--i-lock)} .banner.flag .h{--k:var(--i-flag)} .banner.halt .h,.confirm .h{--k:var(--i-stop)}
+  .banner ol{margin-top:4px;counter-reset:s} .banner ol li{position:relative;padding:8px 38px 0 0;counter-increment:s}
+  .banner ol li::before{content:counter(s);position:absolute;right:0;top:9px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge-2);font-size:13px;font-weight:700;line-height:1;color:#fff}
   #prompt{border-color:rgba(237,33,36,.5);background:radial-gradient(120% 60% at 50% 0%,#2a0b0c,#0b0b0b 75%);animation:call 1.8s ease-in-out infinite}
   #prompt.sent,#prompt.busy{border-color:var(--edge);background:var(--tile);animation:none} #prompt.sent{text-align:center}
   @keyframes call{50%{box-shadow:0 0 0 5px rgba(237,33,36,.18)}}
@@ -315,11 +314,18 @@
 
   /* الكود: كل حرف له مكانه، وينزل فيه */
   .plate{position:relative;padding:0 14px;height:72px}
-  .plate input,.plate input:focus{position:absolute;inset:0;width:100%;height:100%;padding:0 20px;font-size:16px;opacity:0;letter-spacing:12px;text-align:center}
+  /* الخانة نفسها ظاهرة والكتابة اللي فيها بس شفافة: الآيفون يخفي قائمة «لصق» عن أي خانة opacity صفر */
+  .plate input,.plate input:focus{position:absolute;inset:0;width:100%;height:100%;padding:0 20px;border:0;border-radius:inherit;background:none;box-shadow:none;font-size:16px;letter-spacing:12px;text-align:center;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
+  .plate input::placeholder{color:transparent;-webkit-text-fill-color:transparent} .plate input::selection{background:rgba(255,74,63,.22)}
+  .go .pi{display:none} .go.paste .pi{display:block} .go.paste svg:not(.pi){display:none}
+  .fly{position:fixed;z-index:8;left:-14px;top:-18px;width:28px;height:36px;display:grid;place-items:center;font:700 24px/1 var(--font);color:#fff;text-shadow:0 0 16px var(--fire),0 0 4px var(--fire);pointer-events:none}
+  .plate.pour{border-color:var(--fire-hi);box-shadow:0 0 0 4px rgba(237,33,36,.16),0 0 44px -6px rgba(237,33,36,.7)} .plate.landed{animation:landed .7s var(--ease)}
+  @keyframes landed{0%{box-shadow:0 0 0 0 rgba(143,240,180,.6)}100%{box-shadow:0 0 0 18px rgba(143,240,180,0)}}
   .slots{display:flex;align-items:center;gap:5px;margin-left:8px}
   .slots i{position:relative;display:grid;place-items:center;width:23px;height:38px;border-bottom:2px solid rgba(255,255,255,.24);font:600 22px/1 var(--font);color:#fff;transition:border-color .25s}
   .slots s{width:8px;height:2px;border-radius:2px;background:var(--t3)}
   .slots .on{border-color:rgba(255,255,255,.75);animation:drop .38s var(--ease)}
+  .slots .fl{animation:none}  /* وصل طاير، فما ينزل مرة ثانية */
   .slots .at{border-color:var(--fire-hi)}
   .slots .at::before{content:"";position:absolute;left:0;top:7px;width:2px;height:22px;border-radius:2px;background:var(--fire-hi);animation:caret 1.1s steps(1) infinite}
   .slots .at:not(.on)::before{left:calc(50% - 1px)} .slots .at.end::before{left:auto;right:-3px}
@@ -338,7 +344,6 @@
   @keyframes ember{0%{opacity:0;transform:translateY(0) scale(1.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*.55px),-190px) scale(.3)}}
 
   .won h2{position:relative;font-size:clamp(32px,10.6vw,50px)!important}
-  #gif{width:min(164px,48%)}
   #got .wait{opacity:0;animation:none!important} #got .wait *{animation:none!important}
   #got .i-credits{padding:26px 10px 22px} #got .i-credits svg{width:96px;height:96px}
   #got .i-credits::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--a),transparent 0 60%,#ffe9a8 84%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:orbit 5s linear infinite;pointer-events:none}
@@ -396,7 +401,15 @@
   @keyframes medal{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
   @keyframes ripple{from{transform:none;opacity:.9}to{transform:scale(1.75);opacity:0}}
   @keyframes tick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-  .won #got{margin-top:22px} #gif{margin:26px auto 4px}
+  .won #got{margin-top:22px}
+  .won #got li{align-content:center} .won #got li.hit{animation:hit .8s var(--ease)} .won #got li.hit .num{animation:pop .5s var(--ease)}
+  @keyframes hit{0%{box-shadow:0 0 0 0 rgba(255,255,255,.4)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}} @keyframes pop{40%{transform:scale(1.1)}}
+  body:has(#s-track:not(.hide) > .won) .hero{padding-top:24px}
+  /* آخر خطوة: كرت واحد فيه الرقصة والجملة */
+  .enjoy{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border-radius:24px;border:1px solid var(--edge);background:radial-gradient(80% 130% at 0 50%,rgba(237,33,36,.2),transparent) var(--tile);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);text-align:center;animation:rise .8s 1s var(--ease) both}
+  .enjoy p{flex:1;font-size:clamp(18px,5.4vw,22px);font-weight:700;line-height:1.5;color:#fff} .enjoy b{display:block;font:700 clamp(38px,12vw,50px)/1.35 var(--ruq);padding:0 .2em .3em;margin:0 -.2em -.3em;background:linear-gradient(100deg,#ff8a7a,var(--fire) 60%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .enjoy i{font-style:normal;margin-left:-.14em}
+  #gif{flex:none;width:clamp(104px,33vw,132px);aspect-ratio:1;overflow:hidden;border-radius:16px;background:#141414}
 
   /* كرت اللعبة */
     .game .top::before{--k:var(--car,var(--i-pad));width:62px;height:62px;border-radius:18px;background-size:54px;background-color:#1a1616;transform:none}
@@ -429,7 +442,7 @@
       <span class="slots" id="slots" aria-hidden="true"></span>
       <input id="code" placeholder="XXXX-XXXX" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" autocapitalize="characters" enterkeyhint="go" aria-label="كود التفعيل">
     </label>
-    <button id="b-code" class="go"><span>متابعة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l-7 7 7 7M20 5l-7 7 7 7"/></svg></button>
+    <button id="b-code" class="go"><span>متابعة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l-7 7 7 7M20 5l-7 7 7 7"/></svg><svg class="pi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1.500"/><rect x="8.500" y="3" width="7" height="4" rx="1.500"/><path d="M12 11v6M9.500 14.500L12 17l2.500-2.500"/></svg></button>
     <div class="err" id="e-code" role="alert"></div>
     <ul class="facts"><li>بياناتك مشفّرة</li><li>تتابع طلبك خطوة بخطوة</li></ul>
   </section>
@@ -485,7 +498,7 @@
       </div>
       <div id="bal" class="hide"><div class="num" id="bal-n"></div><div class="unit">رصيدك الحين</div></div>
       <ul id="got" class="hide"></ul>
-      <div id="gif" class="hide"></div>
+      <div id="enjoy" class="enjoy hide"><div id="gif"></div><p>افتح اللعبة <b><i>وا</i>ستمتع</b></p></div>
       <ol class="prog" id="prog">
         <li>الانتظار</li><li>الحساب</li><li>التجهيز</li><li>التمكيس</li><li>تم</li>
       </ol>
@@ -705,15 +718,17 @@ const SLOTS = (() => {
   $("slots").innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="--n:${i}"></i>${i === 3 ? "<s></s>" : ""}`).join("");
   return [...$("slots").querySelectorAll("i")];
 })();
-// الخانة الحقيقية شفافة فوق الحروف، فاللصق والكيبورد وقارئ الشاشة يشتغلون عادي
+// الخانة الحقيقية فوق الحروف، فاللصق والكيبورد وقارئ الشاشة يشتغلون عادي. shown = كم حرف وصل مكانه وقت حركة اللصق
+let shown = 8;
 function drawSlots() {
-  const el = $("code"), v = bare(), on = document.activeElement === el, p = el.selectionStart ?? 9, at = Math.min(p > 4 ? p - 1 : p, v.length);
+  const el = $("code"), v = bare().slice(0, shown), on = shown === 8 && document.activeElement === el, p = el.selectionStart ?? 9, at = Math.min(p > 4 ? p - 1 : p, v.length);
   SLOTS.forEach((s, i) => {
     const ch = v[i] || "";
-    if (s.textContent !== ch) { s.textContent = ch; s.classList.remove("on"); if (ch) { void s.offsetWidth; s.classList.add("on"); } }
+    if (s.textContent !== ch) { s.textContent = ch; s.classList.remove("on", "fl"); if (ch) { void s.offsetWidth; s.classList.add("on"); } }
     s.classList.toggle("at", on && i === Math.min(at, 7)); s.classList.toggle("end", at === 8 && i === 7);
   });
 }
+const CAN_PASTE = !!navigator.clipboard?.readText;
 const bare = () => $("code").value.replace(/[^A-Z0-9]/gi, "").toUpperCase();
 function setCode(raw, caret) {
   let v = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -722,8 +737,11 @@ function setCode(raw, caret) {
   v = v.slice(0, 8);
   $("code").value = v.length > 4 ? v.slice(0, 4) + "-" + v.slice(4) : v;
   if (caret != null) { const p = caret > 4 ? caret + 1 : caret; $("code").setSelectionRange(p, p); }
-  $("plate").classList.toggle("full", v.length === 8);
+  $("plate").classList.toggle("full", v.length === 8 && shown === 8);
   $("b-code").classList.toggle("ready", v.length === 8);
+  // والخانة فاضية الزر نفسه يلصق، وأول ما ينكتب شي يرجع «متابعة»
+  const p = CAN_PASTE && !v;
+  $("b-code").classList.toggle("paste", p); if (!$("b-code").disabled) $("b-code").querySelector("span").textContent = p ? "الصق الكود" : "متابعة";
   drawSlots();
 }
 for (const t of ["focus", "blur", "keyup", "select"]) $("code").addEventListener(t, drawSlots);
@@ -733,16 +751,64 @@ $("code").addEventListener("click", (e) => {
   const el = e.target;
   if (!e.clientX || el.selectionStart !== el.selectionEnd) return;
   let i = SLOTS.findIndex((s) => { const q = s.getBoundingClientRect(); return e.clientX < q.left + q.width / 2; });
-  i = Math.min(i < 0 ? 8 : i, bare().length);
-  el.setSelectionRange(i > 4 ? i + 1 : i, i > 4 ? i + 1 : i); drawSlots();
+  i = Math.min(i < 0 ? 8 : i, bare().length); if (i > 4) i++;
+  if (i !== el.selectionStart) el.setSelectionRange(i, i);  // تحريك المؤشر بدون داعي يسكّر قائمة «لصق»
+  drawSlots();
 });
-// لصق كود كامل يبدّل القديم كله
+// يطلّع الكود من أي نص منسوخ، حتى لو الزبون نسخ رسالة المتجر كلها
+function findCode(t) {
+  t = latin(t || "").toUpperCase();
+  const m = t.match(/FH6[^A-Z0-9]*([A-Z0-9]{4})[^A-Z0-9]*([A-Z0-9]{4})(?![A-Z0-9])/) || t.match(/^[^A-Z0-9]*([A-Z0-9]{4})[^A-Z0-9]*([A-Z0-9]{4})[^A-Z0-9]*$/);
+  return m ? m[1] + m[2] : "";
+}
+// اللصق: الحروف تطير من الزر وتنزل بخاناتها وحدة وحدة، وبعدها نكمّل لحالنا
+let pourId = 0;
+async function pour(v, go) {
+  const my = ++pourId, sq = seq, fly = !noMotion(); $("e-code").textContent = "";
+  shown = fly ? 0 : 8; setCode("FH6" + v, document.activeElement === $("code") ? 11 : null);
+  if (fly) {
+    const b = $("b-code").getBoundingClientRect(), x0 = b.left + b.width / 2, y0 = b.top + b.height / 2;
+    $("plate").classList.add("pour");
+    await Promise.all(SLOTS.map(async (s, i) => {
+      await sleep(i * 75); if (my !== pourId) return;
+      const q = s.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, f = document.createElement("i");
+      f.className = "fly"; f.textContent = v[i]; document.body.append(f);
+      const at = (X, Y, k, a) => `translate(${X}px,${Y}px) scale(${k}) rotate(${a}deg)`, side = i % 2 ? 1 : -1;
+      // المؤقت احتياط: لو الجوال وقّف الحركات (توفير طاقة أو الصفحة بالخلفية) اللصق يكمل عادي
+      await Promise.race([sleep(700), f.animate([{ transform: at(x0, y0, .3, 0), opacity: 0 }, { transform: at((x0 + x) / 2 + side * 26, y - 74, 1.9, side * 24), opacity: 1, offset: .55, easing: "cubic-bezier(.5,0,.9,.6)" }, { transform: at(x, y, 1, 0), opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.7,.4,1)" }).finished.catch(() => {})]);
+      f.remove(); if (my !== pourId) return;
+      shown = i + 1; drawSlots(); s.classList.add("fl"); s.animate([{ transform: "translateY(3px) scale(1.12,.86)" }, { transform: "translateY(-2px) scale(.97,1.05)", offset: .5 }, { transform: "none" }], { duration: 260, easing: "ease-out" }); burst(x, y + 16, 5); navigator.vibrate?.(8);
+    }));
+    if (my !== pourId) return;
+    shown = 8; $("plate").classList.remove("pour"); $("plate").classList.add("full", "landed"); setTimeout(() => $("plate").classList.remove("landed"), 750);
+    drawSlots(); await sleep(420);
+  }
+  // نكمّل لحالنا بس إذا المنسوخ فيه FH6، عشان ما نرسل كلمة ثانية كانت منسوخة بالغلط
+  if (go && my === pourId && sq === seq && bare() === v) openCode(false);
+}
+function burst(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("i"), a = -Math.PI * (.15 + .7 * i / (n - 1)), d = 20 + Math.random() * 22;
+    s.className = "spark"; s.style.cssText = `left:${x}px;top:${y}px;background:${i % 2 ? "#ff4a3f" : "#fff"}`; document.body.append(s);
+    s.animate([{ transform: `rotate(${a}rad) translateX(4px) scale(.7)` }, { transform: `rotate(${a}rad) translateX(${d}px) scale(.1,.5)`, opacity: 0 }], { duration: 380, easing: "cubic-bezier(.1,.7,.3,1)" }).onfinish = () => s.remove();
+  }
+}
+// الآيفون يطلع فقاعة صغيرة «لصق» لازم الزبون يضغطها، هذا من نظام أبل
+async function pasteCode() {
+  let t = null; $("e-code").textContent = "";
+  try { t = await navigator.clipboard.readText(); } catch {}
+  if (bare()) return;  // كتبه بنفسه وهو ينتظر
+  const v = findCode(t); if (v) return pour(v, /FH6/i.test(t));
+  no($("b-code")); $("code").focus();
+  $("e-code").textContent = t === null ? "ما انلصق. اضغط ضغطة طويلة على خانة الكود واختر «لصق»" : t.trim() ? "المنسوخ مو كود تفعيل. انسخ الكود اللي يبدأ بـ FH6 وجرب مرة ثانية" : "ما فيه شي منسوخ. انسخ الكود وارجع الصقه هنا";
+}
 $("code").addEventListener("paste", (e) => {
-  const t = latin(e.clipboardData?.getData("text") || ""), v = t.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^FH6/, "");
-  if (v.length !== 8) return;
-  e.preventDefault(); setCode(v, 8); $("e-code").textContent = "";
+  const t = e.clipboardData?.getData("text") || "", v = findCode(t); if (!v) return;
+  e.preventDefault(); pour(v, /FH6/i.test(t));
 });
 $("code").addEventListener("input", (e) => {
+  const long = e.target.value.length > 9 && findCode(e.target.value); if (long) return pour(long, /FH6/i.test(e.target.value));  // لصق من اقتراح الكيبورد
+  if (shown < 8) { pourId++; shown = 8; $("plate").classList.remove("pour"); }
   const el = e.target, at = el.selectionStart, v = latin(el.value);  // نفس الطول، فمكان المؤشر ما يتغير
   setCode(v, v.slice(0, at).replace(/[^A-Z0-9]/gi, "").length);
   $("e-code").textContent = "";
@@ -769,8 +835,8 @@ async function openCode(resume) {
   if (!r.order) return show("s-cred");
   render(r.order);
 }
-$("b-code").onclick = () => openCode(false);
-$("code").addEventListener("keydown", (e) => e.key === "Enter" && $("b-code").click());
+$("b-code").onclick = () => $("b-code").classList.contains("paste") ? pasteCode() : openCode(false);
+$("code").addEventListener("keydown", (e) => e.key === "Enter" && !$("b-code").disabled && openCode(false));
 
 // ---------- بيانات الحساب ----------
 let method = "password";
@@ -920,6 +986,8 @@ function etaText(o) {
   return left > 1 ? "باقي تقريباً " + mins(Math.ceil(left)) : left > -3 ? "قربنا نخلص" : "ياخذ أكثر من العادة، وطلبك ماشي";
 }
 function clock(t) { const d = new Date(t), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`; }
+// رسالة السيرفر الجاهزة تكرر نفس أرقام الكروت، فتطلع بس لما ما يكون فيه كروت
+const AUTO_NOTE = /^(تمت إضافة|تم تنفيذ)/;
 function renderStage(o) {
   const s = o.status, ended = s === "failed" || s === "cancelled", bal = hasMoney(o) && !!o.balance;
   $("stage").classList.toggle("hide", ended);
@@ -934,7 +1002,7 @@ function renderStage(o) {
   else if (s === "need_2fa") { title = "ننتظرك"; sub = "كمّل الخطوة اللي تحت عشان نكمل طلبك"; }
   else if (s === "launching") { title = "نجهّز طلبك"; sub = "خطوة وحدة ويبدأ التمكيس"; }
   else if (s === "mixing") { title = "جاري التمكيس"; }
-  else if (s === "done") { title = "مبروك، تم التمكيس"; cls = "won"; sub = !bal && o.message ? o.message : ""; }
+  else if (s === "done") { title = "مبروك، تم التمكيس"; cls = "won"; sub = bal || gotRows(o).length && AUTO_NOTE.test(o.message) ? "" : (o.message || "").replace(/\s*✔\s*(?=\S)/, "، ").replace(/\s*✔\s*$/, ""); }
   $("stage").className = `stage is-${s} ${cls}`;
   const ic = s === "done" ? "done" : packIcon();
   if ($("em").dataset.k !== ic) { $("em").dataset.k = ic; $("em").className = "em i-" + ic; $("em").innerHTML = ICON[ic] + EMBERS; }
@@ -992,14 +1060,14 @@ function renderGot(o, animate) {
   $("got").innerHTML = rows.map((x) => {
     const wide = x.k === "credits" || (rest.length % 2 && x === rest[rest.length - 1]), up = x.to - x.from;
     return `<li class="i-${x.k}${wide ? " wide" : ""}" style="--i:${rows.indexOf(x)}"><div class="k">${ICON[x.k]}${x.name}</div>` +
-      `<div class="reel"><div class="num">${big(x.to)}</div></div>${x.from === null ? "" : `<small>كانت <bdi class="was">${big(x.from)}</bdi>${up > 0 ? ` <bdi class="up" dir="ltr">+${big(up)}</bdi>` : ""}</small>`}</li>`;
+      `<div class="reel"><div class="num">${big(x.to)}</div></div>${x.from === null || up <= 0 ? "" : `<small>كانت <bdi class="was">${big(x.from)}</bdi> <bdi class="up" dir="ltr">+${big(up)}</bdi></small>`}</li>`;
   }).join("");
-  const lis = [...$("got").children], run = (li, d) => { const x = rows[lis.indexOf(li)]; countUp(li.querySelector(".num"), x.from || 0, x.to, animate, "", d); };
+  const lis = [...$("got").children], run = (li, d) => { const x = rows[lis.indexOf(li)]; countUp(li.querySelector(".num"), start(x), x.to, animate, "", d); if (animate && !noMotion()) setTimeout(() => li.classList.add("hit"), 1350 + d); }, start = (x) => x.from < x.to ? x.from || 0 : 0;
   if (!animate || noMotion() || !window.IntersectionObserver) return lis.forEach((li) => run(li, 0));
   // الأرقام تنتظر لين يوصل لها الزبون، عشان ما يفوته العد
   const seen = (threshold, fn) => { const io = new IntersectionObserver((es) => es.filter((e) => e.isIntersecting).forEach((e, i) => { io.unobserve(e.target); fn(e.target, i); }), { threshold }); return io; };
   const rise = seen(.3, (li, i) => { li.style.setProperty("--i", i); li.classList.remove("wait"); }), count = seen(1, (n, i) => run(n.closest("li"), 450 + i * 160));
-  lis.forEach((li, i) => { const n = li.querySelector(".num"); n.textContent = big(rows[i].from || 0); li.classList.add("wait"); rise.observe(li); count.observe(n); });
+  lis.forEach((li, i) => { const n = li.querySelector(".num"); n.textContent = big(start(rows[i])); li.classList.add("wait"); rise.observe(li); count.observe(n); });
 }
 function countUp(el, from, to, animate, unit = "", delay = 0) {
   const put = (v) => (el.textContent = big(v) + unit);
@@ -1035,8 +1103,7 @@ function render(o) {
   let html = "", retry = "";
   if (o.status === "done") {
     if (hasMoney(o) && o.balance) countUp($("bal-n"), 0, Number(o.balance), reveal, " CR", 600);
-    html = `<div class="next"><span class="h">باقي عليك خطوتين</span><ol><li>${openHint()}. لو كانت مفتوحة سكّرها وافتحها من جديد.</li><li>غيّر باسورد حساب مايكروسوفت حقك.</li></ol></div>` +
-      (o.proof_url && hasMoney(o) ? `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">` : "");
+    if (o.proof_url && hasMoney(o)) html = `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">`;
   } else if (o.status === "failed" && o.fail_reason === "need_progress") {
     retry = "خلّصت، أرسل الطلب من جديد";
     html = `<div class="banner warn flag"><span class="h">كمّل مهام البداية وتعال</span>${o.message ? esc(o.message) : "حسابك لسا ما خلّص مقدمة اللعبة، ولازم تخلصها قبل التمكيس."}` +
@@ -1332,7 +1399,6 @@ if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (!es
 // فيها فلوس؟ ويل سبن بس؟ أو شي ثاني (سيارات، سكيل...) ما له عداد
 const packKind = () => service === "money" ? "money" : service === "wheelspin" ? "wheel" : service === "other" ? "other" : /ويل|سبن|wheel|spin/i.test(product + " " + service) ? "wheel" : "money";
 const packIcon = () => /سكيل|skill/i.test(product) ? "skill_points" : /سيار|car/i.test(product) ? "cars" : /سوبر|super/i.test(product) ? "super_spins" : { money: "credits", wheel: "spins" }[packKind()] || "all";
-const openHint = () => packKind() === "money" ? "افتح اللعبة عشان يتحمّل رصيدك الجديد" : "افتح اللعبة وبتلقى باقتك وصلت";
 
 // ---------- عداد التنفيذ (شكلي، ما يمثل الرصيد الحقيقي) ----------
 const fx = { on: false, raf: 0, t0: 0, last: 0, max: 0, popT: 0 };
@@ -1373,10 +1439,11 @@ const noMotion = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 const GIF = "https://giphy.com/embed/ILx3tjWgaP0cjUf0Wx";
 function winStart() {
   winStop();
-  if (GIF) { $("gif").innerHTML = `<iframe src="${GIF}" title="رقصة احتفال" allowfullscreen></iframe>`; $("gif").classList.remove("hide"); }
+  $("enjoy").classList.remove("hide");
+  if (GIF) $("gif").innerHTML = `<iframe src="${GIF}" title="رقصة احتفال" allowfullscreen></iframe>`;
   if (!noMotion()) confetti();
 }
-function winStop() { $("gif").classList.add("hide"); $("gif").innerHTML = ""; $("confetti")?.remove(); }
+function winStop() { $("enjoy").classList.add("hide"); $("gif").innerHTML = ""; $("confetti")?.remove(); }
 // قصاصات على الصفحة كلها: دفعتين من الجوانب ومطر خفيف من فوق
 function confetti() {
   $("confetti")?.remove();
@@ -1574,7 +1641,7 @@ function announceEnd(o) {
   tones(ok ? [[0, 523, .2], [.16, 659, .2], [.32, 784, .2], [.48, 1047, .5]] : [[0, 440, .3], [.35, 330, .4]]);
   const t = ok ? "تم التمكيس" : "طلبك يحتاج انتباهك";
   flash("🔔 " + t);
-  notify(t, ok ? openHint() : "ارجع لصفحة التفعيل وشوف التفاصيل");
+  notify(t, ok ? "افتح اللعبة واستمتع" : "ارجع لصفحة التفعيل وشوف التفاصيل");
   scrollTo(0, 0);
 }
 // نخلي الشاشة شغّالة وهو ينتظر (عشان الصفحة ما تنام وتفوته)

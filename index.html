@@ -159,6 +159,15 @@
   #fx{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin-top:16px} #fx .fx-icon{margin:0} #fx .unit{width:100%;margin:0} #fx-coin:not(.hide) ~ .unit{display:none}
   .num{font-size:38px;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums;line-height:1.2}
   #bal{margin-top:12px}
+  /* وش صار عنده بعد التمكيس */
+  #got{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  #got li{background:var(--raise);border-radius:12px;padding:12px 8px;min-width:0}
+  #got .wide{grid-column:1/-1;padding:16px 8px}
+  #got .k{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--soft)}
+  #got svg{flex:none}
+  #got .num{font-size:26px;margin-top:4px} #got .wide .num{font-size:38px}
+  #got small{display:block;font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+  #got small bdi{display:inline-block} #got .up{color:var(--ok)}
   .unit{font-size:14px;color:var(--soft);margin-top:4px}
   .pop{position:absolute;font-weight:700;color:var(--ok);font-size:15px;direction:ltr;pointer-events:none;animation:up 1.4s ease-out forwards}
   @keyframes up{from{opacity:0;transform:translateY(8px)}20%{opacity:1}to{opacity:0;transform:translateY(-44px)}}
@@ -261,7 +270,7 @@
   details p{margin:0 0 16px;color:var(--soft);font-size:15px;line-height:1.8}
   .loading{text-align:center;padding:40px 20px;color:var(--soft)}
 
-  @media (max-width:350px){.plate b,.plate input,.plate input:focus{font-size:16px;letter-spacing:.5px}.num{font-size:32px}.prog{font-size:12px}}
+  @media (max-width:350px){.plate b,.plate input,.plate input:focus{font-size:16px;letter-spacing:.5px}.num,#got .wide .num{font-size:32px}#got .num{font-size:22px}.prog{font-size:12px}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.lights .lamps i{background:var(--acc)}}
 </style>
 </head>
@@ -347,6 +356,7 @@
         <div class="unit" id="fx-unit">كردت</div>
       </div>
       <div id="bal" class="hide"><div class="num" id="bal-n"></div><div class="unit">رصيدك الحين</div></div>
+      <ul id="got" class="hide"></ul>
       <svg class="scene" id="road2" viewBox="0 -26 360 162" aria-hidden="true"></svg>
       <ol class="prog" id="prog">
         <li>الانتظار</li><li>الحساب</li><li>التجهيز</li><li>التمكيس</li><li>تم</li>
@@ -738,7 +748,7 @@ function etaText(o) {
 }
 function clock(t) { const d = new Date(t), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`; }
 function renderStage(o) {
-  const s = o.status, ended = s === "failed" || s === "cancelled", bal = packKind() === "money" && !!o.balance;
+  const s = o.status, ended = s === "failed" || s === "cancelled", bal = hasMoney(o) && !!o.balance;
   $("stage").classList.toggle("hide", ended);
   if (ended) return;
   let title = "نتابع طلبك", sub = "", cls = "", r = ["grid lit", ...SLOT[0], 0];
@@ -763,14 +773,46 @@ function renderStage(o) {
     li.className = i < idx ? "done" : i === idx ? "now" : "";
     if (i === idx) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
   });
-  $("bal").classList.toggle("hide", s !== "done" || !bal);
+  $("bal").classList.toggle("hide", s !== "done" || !bal || gotRows(o).some((x) => x.k === "credits"));
 }
-function countUp(to, animate) {
-  const el = $("bal-n"), put = (v) => (el.textContent = v.toLocaleString("en") + " CR");
+// أرقام الباقة قبل وبعد: order.result = { cars: [قبل, بعد], ... } و"قبل" ممكن تكون null. الطلبات القديمة ما فيها result
+const GOT = [
+  ["credits", "الفلوس", '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.500c-.5-1-1.600-1.500-3-1.500-3.800 0-3.800 4 0 4s3.800 4 0 4c-1.400 0-2.500-.5-3-1.500"/>'],
+  ["spins", "ويل سبن", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/>'],
+  ["super_spins", "سوبر ويل سبن", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.600 5.600l5 5M13.400 13.400l5 5M18.400 5.600l-5 5M10.600 13.400l-5 5"/>'],
+  ["skill_points", "سكيل بوينت", '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>'],
+  ["cars", "السيارات في كراجك", '<path d="M3 16v-3.500l2-1L7 7h10l2 4.500 2 1V16zM5 11.500h14"/><circle cx="7.500" cy="16.500" r="1.800"/><circle cx="16.500" cy="16.500" r="1.800"/>'],
+];
+const big = (v) => v.toLocaleString("en");
+function gotRows(o) {
+  const num = (v) => typeof v === "number" && isFinite(v);
+  return GOT.flatMap(([k, name, svg]) => {
+    const v = o.result?.[k];
+    return Array.isArray(v) && num(v[1]) && (v[1] || v[0]) ? [{ k, name, svg, from: num(v[0]) ? v[0] : null, to: v[1] }] : [];
+  });
+}
+const hasMoney = (o) => gotRows(o).length ? !!o.result.credits || service === "money" : packKind() === "money";
+let gotKey = "";
+function renderGot(o, animate) {
+  const rows = o.status === "done" ? gotRows(o) : [], key = JSON.stringify(rows);
+  $("got").classList.toggle("hide", !rows.length);
+  if (key === gotKey) return;
+  gotKey = key;
+  // الفلوس بسطر كامل لأن رقمها طويل، والباقي اثنين اثنين، واللي يبقى لحاله ياخذ السطر
+  const rest = rows.filter((x) => x.k !== "credits");
+  $("got").innerHTML = rows.map((x) => {
+    const wide = x.k === "credits" || (rest.length % 2 && x === rest[rest.length - 1]), up = x.to - x.from;
+    return `<li${wide ? ' class="wide"' : ""}><div class="k"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x.svg}</svg>${x.name}</div>` +
+      `<div class="num">${big(x.to)}</div>${x.from === null ? "" : `<small>كانت <bdi>${big(x.from)}</bdi>${up > 0 ? ` <bdi class="up" dir="ltr">(+${big(up)})</bdi>` : ""}</small>`}</li>`;
+  }).join("");
+  [...$("got").querySelectorAll(".num")].forEach((el, i) => countUp(el, rows[i].from || 0, rows[i].to, animate));
+}
+function countUp(el, from, to, animate, unit = "") {
+  const put = (v) => (el.textContent = big(v) + unit);
   if (!animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return put(to);
-  put(0);
+  put(from);
   const t0 = performance.now();
-  requestAnimationFrame(function f(t) { const p = Math.min(1, Math.max(0, (t - t0) / 1400)); put(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); });
+  requestAnimationFrame(function f(t) { const p = Math.min(1, Math.max(0, (t - t0) / 1400)); put(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); });
   setTimeout(() => put(to), 1600);
 }
 function render(o) {
@@ -783,6 +825,7 @@ function render(o) {
   if (sentAt && o.status !== "logging_in" && !(o.status === "need_2fa" && o.prompt?.pid === livePid)) sentAt = 0;
   track(o, !!lastStatus && lastStatus !== o.status);
   renderStage(o);
+  renderGot(o, justEnded);
   $("stop").classList.toggle("hide", !running);
   if (o.status === "queued" || !running) sessionStorage.removeItem("mx_fx");
   if (o.status === "mixing") fxStart(); else fxStop();
@@ -794,9 +837,9 @@ function render(o) {
   const again = o.status === "cancelled" && o.can_resubmit === true;
   let html = "", retry = "";
   if (o.status === "done") {
-    if (packKind() === "money" && o.balance) countUp(Number(o.balance), justEnded);
+    if (hasMoney(o) && o.balance) countUp($("bal-n"), 0, Number(o.balance), justEnded, " CR");
     html = `<div class="next"><span class="h">باقي عليك خطوتين</span><ol><li>${openHint()}. لو كانت مفتوحة سكّرها وافتحها من جديد.</li><li>غيّر باسورد حساب مايكروسوفت حقك.</li></ol></div>` +
-      (o.proof_url ? `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">` : "");
+      (o.proof_url && hasMoney(o) ? `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">` : "");
   } else if (o.status === "failed" && o.fail_reason === "need_progress") {
     retry = "خلّصت، أرسل الطلب من جديد";
     html = `<div class="banner warn"><span class="h">كمّل مهام البداية وتعال</span>${o.message ? esc(o.message) : "حسابك لسا ما خلّص مقدمة اللعبة، ولازم تخلصها قبل التمكيس."}` +
@@ -819,7 +862,7 @@ function render(o) {
   if (retry) $("b-retry").onclick = () => { $("e-cred").textContent = ""; show("s-cred"); };
 
   // يطلع بس لما السيرفر يرسل cancels_left (يعني الإلغاء مدعوم)
-  $("cancel-wrap").classList.toggle("hide", !running || typeof o.cancels_left !== "number" || o.cancels_left === 0);
+  $("cancel-wrap").classList.toggle("hide", !running || o.can_cancel === false || typeof o.cancels_left !== "number" || o.cancels_left === 0);
   if (!running) $("cancel-confirm").classList.add("hide"), $("b-cancel").classList.remove("hide");
   put("c-left", typeof o.cancels_left !== "number" ? "وتقدر ترسله من جديد بنفس الكود بعدين."
     : o.cancels_left <= 1 ? "انتبه: هذا آخر إلغاء مسموح لهالكود، وبعده الكود ينتهي."

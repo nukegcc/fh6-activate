@@ -177,6 +177,9 @@
   .got{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px} .got div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--field)} .got .wide,.got .odd{grid-column:1/-1}
   .got .em{width:36px;height:36px} .got span{min-width:0;font-size:13px;line-height:1.5;color:var(--mute)} .got b{display:block;font-size:16px;color:#fff;font-variant-numeric:tabular-nums} .got .wide b{font-size:22px;line-height:1.35;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sheet img{width:100%;border-radius:20px;border:1px solid var(--line);display:block;margin-top:14px;cursor:pointer}
+  .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px} .ab button,.ab div{display:block;min-width:0;min-height:0;padding:6px 6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--field);color:var(--soft);font-size:14px;font-weight:500;text-align:center}
+  .ab img,.ab i{display:grid;place-items:center;width:100%;aspect-ratio:16/9;object-fit:cover;margin:0 0 8px;border:0;border-radius:15px;background:#000;font-style:normal;font-size:13px;color:var(--mute)} .ab small{font-size:12px;color:var(--mute);margin-inline-start:6px;font-variant-numeric:tabular-nums}
+  .viewer .seg{margin:0 16px 10px} .viewer .seg .on{background:#fff;color:#000}
   .log{font-size:14px;color:var(--soft)} .log div{position:relative;display:flex;gap:14px;padding:6px 20px 6px 0} .log div::before{content:"";position:absolute;right:3px;top:14px;width:7px;height:7px;border-radius:50%;background:#fff} .log div + div::after{content:"";position:absolute;right:6px;top:-14px;height:24px;width:1px;background:var(--line2)}
   .log time{color:var(--mute);flex:none;min-width:62px;font-variant-numeric:tabular-nums} .log span{min-width:0;overflow-wrap:anywhere}
   .viewer{position:fixed;inset:0;z-index:12;background:#000;display:flex;flex-direction:column}
@@ -292,6 +295,7 @@
 <div id="sheet" class="back hide"><div class="sheet" id="sbox" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="viewer" class="viewer hide" role="dialog" aria-modal="true" aria-label="صورة من الجهاز">
   <div class="bar"><span id="v-cap"></span><button class="ghost" data-a="vzoom" id="v-zoom">تكبير</button><button data-a="vclose">إغلاق</button></div>
+  <div class="seg hide" id="v-ab"><button data-a="ab" data-k="before">قبل</button><button data-a="ab" data-k="after">بعد</button></div>
   <div class="pan" id="v-pan"><img id="v-img" alt="صورة من الجهاز"></div>
 </div>
 <div id="cast" class="cast hide" role="dialog" aria-modal="true" aria-labelledby="c-name" tabindex="-1">
@@ -422,7 +426,7 @@ function ask(title, body, yes, cls = "") {
 }
 $("sheet").onclick = (e) => { if (e.target.id === "sheet") closeSheet(); };
 document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (cast) { if ($("cast").classList.contains("full")) DO.cfull(); else DO.cclose(); } else if (!$("viewer").classList.contains("hide")) DO.vclose(); else if (!$("sheet").classList.contains("hide")) closeSheet(); });
-function view(src, cap = "") { $("v-img").src = src; $("v-cap").textContent = cap; $("viewer").classList.remove("hide", "full"); $("v-zoom").textContent = "تكبير"; layer("viewer"); }
+function view(src, cap = "") { $("v-ab").classList.add("hide"); $("v-img").src = src; $("v-cap").textContent = cap; $("viewer").classList.remove("hide", "full"); $("v-zoom").textContent = "تكبير"; layer("viewer"); }
 
 // ---------- شاشة الجهاز مباشرة ----------
 // اللوحة تطلب «أحدث لقطة بعد كذا»، والسيرفر يمسك الطلب لين توصل. أول ما نسكر، الجهاز يوقف لحاله
@@ -667,6 +671,13 @@ const DO = {
   yes: () => closeSheet(true), no: () => closeSheet(false),
   filter: (d) => { filter = d.k; if (tab !== "orders") { $("q").value = ""; setTab("orders"); } renderOrders(); },
   img: (d) => view(d.src),
+  ab: (d) => {  // صور قبل وبعد: نبدّل بينهم بدون ما يضيع التكبير
+    const x = abShots[d.k]; if (!x) return;
+    const cap = `${AB[d.k]} التمكيس${x.at ? " · " + clock(x.at) : ""}`;
+    if ($("viewer").classList.contains("hide")) view(x.url, cap); else { $("v-img").src = x.url; $("v-cap").textContent = cap; }
+    $("v-ab").classList.toggle("hide", !(abShots.before && abShots.after));
+    for (const b of $("v-ab").children) { b.classList.toggle("on", b.dataset.k === d.k); b.setAttribute("aria-pressed", b.dataset.k === d.k); }
+  },
   vclose: () => { hideViewer(); unlayer("viewer"); },
   vzoom: () => { const f = $("viewer").classList.toggle("full"); $("v-zoom").textContent = f ? "تصغير" : "تكبير"; const p = $("v-pan"); if (f) p.scrollLeft = -(p.scrollWidth - p.clientWidth) / 2; },
   copy: (d) => copy(d.v, d.m || "انسخ"),
@@ -764,13 +775,20 @@ function liveDetail() {
   if (o.status !== topStatus) { topStatus = o.status; loadLog(o.id); }
 }
 const GOT = [["credits", "الفلوس"], ["spins", "ويل سبن"], ["super_spins", "سوبر ويل سبن"], ["skill_points", "سكيل بوينت"], ["cars", "السيارات"]];
+const AB = { before: "قبل", after: "بعد" }; let abShots = {};
+function abHtml(o) {
+  abShots = {}; for (const k in AB) if (o[k + "_url"]) abShots[k] = { url: o[k + "_url"], at: o[k + "_at"] };
+  if (!abShots.before && !abShots.after) return "";
+  const none = LIVE.includes(o.status) ? "لسه ما تصورت" : "ما تصورت";
+  return `<h3 class="day">شاشة اللعبة قبل وبعد</h3><div class="ab">${Object.keys(AB).map((k) => { const x = abShots[k], t = AB[k] + (x?.at ? `<small>${clock(x.at)}</small>` : ""); return x ? `<button data-a="ab" data-k="${k}"><img src="${esc(x.url)}" alt="شاشة اللعبة ${AB[k]} التمكيس" onerror="this.outerHTML='<i>الصورة ما فتحت</i>'">${t}</button>` : `<div><i>${none}</i>${t}</div>`; }).join("")}</div>`;
+}
 async function loadLog(id) {
   const r = await call("admin.order_detail", { id });
   if (sheetKey !== "d:" + id) return;
   if (!r.ok) return void ($("more").innerHTML = `<p class="err">${esc(r.error)}</p><button class="ghost big" data-a="relog" data-id="${esc(id)}">جرب مرة ثانية</button>`);
   const got = GOT.filter(([k]) => Array.isArray(r.order.result?.[k]) && r.order.result[k][1] != null).map(([k, l], i, all) => { const [a, b] = r.order.result[k], rest = all.filter(([x]) => x !== "credits").length; return `<div class="${k === "credits" ? "wide" : rest % 2 && i === all.length - 1 ? "odd" : ""}">${em(k)}<span>${l}<b class="mono">${fmt(b)}</b>${a != null ? `كان <span class="mono">${fmt(a)}</span>` : ""}</span></div>`; }).join("");
   const log = []; for (const l of r.log || []) { const t = [...new Set([ST[l.status] || ACTL[l.status] || l.status, tr(l.note)])].filter(Boolean).join(" · "); log.at(-1)?.t === t ? log.at(-1).n++ : log.push({ t, at: l.at, n: 1 }); }
-  $("more").innerHTML = (got ? `<h3 class="day">اللي وصل للزبون</h3><div class="got">${got}</div>` : "") + (r.order.proof_url ? `<img src="${esc(r.order.proof_url)}" alt="صورة إثبات الرصيد" data-a="img" data-src="${esc(r.order.proof_url)}">` : "") +
+  $("more").innerHTML = (got ? `<h3 class="day">اللي وصل للزبون</h3><div class="got">${got}</div>` : "") + abHtml(r.order) + (r.order.proof_url && !r.order.after_url ? `<img src="${esc(r.order.proof_url)}" alt="صورة إثبات الرصيد" data-a="img" data-src="${esc(r.order.proof_url)}">` : "") +
     `<h3 class="day">سجل الطلب</h3><div class="log">${log.map((l) => `<div><time>${clock(l.at)}</time><span>${esc(l.t)}${l.n > 1 ? ` (${l.n} مرات)` : ""}</span></div>`).join("") || "ما فيه سجل"}</div>`;
 }
 DO.relog = (d) => { $("more").innerHTML = `<div class="sk"></div>`; loadLog(d.id); };

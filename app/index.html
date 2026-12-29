@@ -182,6 +182,22 @@
   .viewer{position:fixed;inset:0;z-index:12;background:#000;display:flex;flex-direction:column}
   .viewer .bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px} .viewer .bar span{flex:1;font-size:14px;color:var(--soft)} .viewer .bar button{min-height:44px}
   .viewer .pan{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom} .viewer img{width:100%;margin:auto;display:block;touch-action:pan-x pan-y pinch-zoom} .viewer.full img{width:auto;max-width:none;height:100%;margin:0}
+  /* شاشة الجهاز مباشرة */
+  .cast{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;gap:14px;overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px);background:radial-gradient(90% 46% at 50% 0%,#2a0b0d,#000 75%) #000;animation:rise .35s var(--ease);outline:none}
+  .cast .bar{display:flex;align-items:center;gap:10px} .cast .bar h2{flex:1;font-size:20px;font-weight:700} .cast .bar button{min-height:44px}
+  .onair{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+  .onair::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor} .onair.on{background:var(--fire);border-color:transparent;color:#fff} .onair.on::before{animation:air 1.4s ease-in-out infinite}
+  @keyframes air{50%{opacity:.3}}
+  .scr{position:relative;flex:none;width:100%;max-width:1100px;margin:auto 0;align-self:center;aspect-ratio:16/9;overflow:hidden;border-radius:20px;border:1px solid var(--line2);background:#0b0b0b;touch-action:pan-x pan-y pinch-zoom}
+  .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:pan-x pan-y pinch-zoom;transition:opacity .3s} .scr img:not([src]){display:none} .scr.old img{opacity:.35}
+  .scr .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;font-size:15px;line-height:1.6;color:#fff;text-wrap:balance} .scr .msg button{min-height:44px}
+  .scr .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:var(--fire);animation:turn 1s linear infinite} @keyframes turn{to{transform:rotate(1turn)}}
+  .cast .cnow{font-size:14px;line-height:1.7;color:var(--soft);text-align:center} .cast .cnow b{display:block;font-size:16px;color:#fff;font-weight:600}
+  .cast .row{margin-top:0} .cast .row > button{flex:1} .cast .ask{margin:0}
+  .cast.full .scr{position:fixed;inset:0;z-index:1;max-width:none;margin:0;border:0;border-radius:0;aspect-ratio:auto;height:100%;background:#000}
+  @media (orientation:portrait){.cast.full .scr img{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+  .cast .tip{display:none} .cast.full .tip{display:block;position:fixed;z-index:2;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:99px;background:rgba(0,0,0,.65);font-size:13px;color:#fff;pointer-events:none;white-space:nowrap;animation:tip 3s forwards} @keyframes tip{75%{opacity:1}to{opacity:0}}
+  @media (min-width:1000px){.cast{padding-inline:max(24px,calc(50vw - 550px))} .scr{max-width:min(1100px,calc((100vh - 340px)*1.78))} .cast .row{max-width:560px;width:100%;align-self:center} #c-ask{align-self:center;width:100%;max-width:560px}}
   #toast{position:fixed;z-index:20;inset:auto 16px calc(env(safe-area-inset-bottom) + 96px);margin:0 auto;width:max-content;max-width:calc(100% - 32px);padding:12px 22px;border-radius:26px;background:#fff;color:#000;font-weight:600;text-align:center;opacity:0;transform:translateY(14px) scale(.96);pointer-events:none;transition:opacity .2s,transform .35s var(--ease)}
   #toast.on{opacity:1;transform:none} #toast.bad{background:var(--fire);color:#fff}
   .notice{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--soft)} .notice > div{flex:1;min-width:0} .notice button{flex:none;min-height:44px} .notice .ai{color:#ff7a6e}
@@ -278,6 +294,14 @@
   <div class="bar"><span id="v-cap"></span><button class="ghost" data-a="vzoom" id="v-zoom">تكبير</button><button data-a="vclose">إغلاق</button></div>
   <div class="pan" id="v-pan"><img id="v-img" alt="صورة من الجهاز"></div>
 </div>
+<div id="cast" class="cast hide" role="dialog" aria-modal="true" aria-labelledby="c-name" tabindex="-1">
+  <div class="bar"><h2 id="c-name"></h2><span class="onair" id="c-air" role="status"></span><button class="ghost" data-a="cclose">إغلاق</button></div>
+  <div class="scr" id="c-scr"><img id="c-img" alt="شاشة الجهاز"><div class="msg" id="c-msg" aria-live="polite"></div></div>
+  <p class="tip">اضغط الشاشة عشان ترجع</p>
+  <div class="cnow"><b id="c-state"></b><span id="c-age"></span></div>
+  <div id="c-ask"></div>
+  <div class="row"><button data-a="cfull" id="c-full">ملء الشاشة</button><button class="ghost" data-a="csave" id="c-save">احفظ اللقطة</button></div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>const API = "https://yiujxcmynjauwwpbikxl.supabase.co/functions/v1/mx-api";
@@ -371,7 +395,7 @@ async function copy(t, msg) { try { await navigator.clipboard.writeText(t); toas
 
 // ---------- النوافذ ----------
 // كل نافذة تنفتح تاخذ خطوة بالرجوع، فزر الرجوع حق الجوال يسكرها هي بس
-const layers = [], HIDE = { sheet: () => hideSheet(false), viewer: () => hideViewer() };
+const layers = [], HIDE = { sheet: () => hideSheet(false), viewer: () => hideViewer(), cast: () => hideCast() };
 function layer(name) { if (layers.includes(name)) return; layers.push(name); history.pushState({ d: layers.length }, ""); }
 function unlayer(name) { const i = layers.indexOf(name); if (i < 0) return; layers.splice(i, 1); if (history.state?.d) history.back(); }
 addEventListener("popstate", () => { while (layers.length > (history.state?.d || 0)) HIDE[layers.pop()](); });
@@ -397,8 +421,83 @@ function ask(title, body, yes, cls = "") {
   return new Promise((r) => (sheetDone = r));
 }
 $("sheet").onclick = (e) => { if (e.target.id === "sheet") closeSheet(); };
-document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!$("viewer").classList.contains("hide")) DO.vclose(); else if (!$("sheet").classList.contains("hide")) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (cast) { if ($("cast").classList.contains("full")) DO.cfull(); else DO.cclose(); } else if (!$("viewer").classList.contains("hide")) DO.vclose(); else if (!$("sheet").classList.contains("hide")) closeSheet(); });
 function view(src, cap = "") { $("v-img").src = src; $("v-cap").textContent = cap; $("viewer").classList.remove("hide", "full"); $("v-zoom").textContent = "تكبير"; layer("viewer"); }
+
+// ---------- شاشة الجهاز مباشرة ----------
+// اللوحة تطلب «أحدث لقطة بعد كذا»، والسيرفر يمسك الطلب لين توصل. أول ما نسكر، الجهاز يوقف لحاله
+const CAST_MAX = 5 * 60000;
+let cast = null;
+function openCast(name) {
+  if (cast) return;
+  const w = data?.workers.find((x) => x.name === name), [a, b] = String(w?.version || "0").split(".").map((x) => parseInt(x) || 0);
+  cast = { name, t0: Date.now(), opened: Date.now(), last: 0, after: null, run: 0, slow: a < 6 || (a === 6 && (b || 0) < 7), note: "" };  // البث يحتاج برنامج 6.7 على الجهاز
+  from = document.activeElement;
+  $("c-name").textContent = name; $("c-img").removeAttribute("src"); $("cast").classList.remove("hide", "full"); $("c-full").textContent = "ملء الشاشة";
+  document.body.classList.add("lock"); under(true); layer("cast"); $("cast").focus({ preventScroll: true });
+  cast.tick = setInterval(drawCast, 500); castLoop(cast);
+}
+function hideCast() {
+  if (!cast) return;
+  const c = cast; cast = null; c.run++; clearInterval(c.tick);
+  if (!c.slow && KEY) call("admin.live_stop", { name: c.name });
+  $("cast").classList.add("hide"); $("c-img").removeAttribute("src"); document.body.classList.remove("lock"); under(false);
+  if (from?.isConnected) from.focus({ preventScroll: true });
+}
+async function castShow(c, src, at) {
+  const im = new Image(); im.src = src;
+  try { await im.decode(); } catch { return false; }
+  if (cast !== c) return false;
+  $("c-img").src = src; if (im.width && im.height) $("c-scr").style.aspectRatio = `${im.width}/${im.height}`;
+  c.last = Date.now(); c.after = at; c.note = ""; drawCast(); return true;
+}
+async function castLoop(c) {
+  const my = ++c.run, on = () => cast === c && c.run === my && !document.hidden, nap = (ms) => new Promise((r) => setTimeout(r, ms));
+  c.stopped = false; drawCast();
+  while (on()) {
+    if (Date.now() - c.t0 > CAST_MAX) { c.stopped = true; c.slow || call("admin.live_stop", { name: c.name }); return drawCast(); }
+    const t = Date.now();
+    if (c.slow) { await castSlow(c, on, nap); continue; }
+    const r = await call("admin.live", { name: c.name, after: c.after });
+    if (!on()) return;
+    if (r.error === "unknown action") { c.slow = true; continue; }
+    if (!r.ok) c.note = r.net ? "النت ضعيف، نحاول نرجع" : r.error || "السيرفر ما رد، نعيد المحاولة";
+    else if (r.frame) await castShow(c, "data:image/jpeg;base64," + r.frame, r.at);
+    else c.note = r.error ? CAPTURE : "";
+    drawCast();
+    await nap(Math.max(0, (r.ok && !r.error ? 350 : 1800) - (Date.now() - t)));
+  }
+}
+const CAPTURE = "الجهاز ما قدر يصوّر شاشته. تأكد إن الشاشة مو مقفلة";
+// الطريقة القديمة، إذا السيرفر ما يدعم البث: نطلب صورة ورا صورة، ونعيد الأمر إذا ضاع
+async function castSlow(c, on, nap) {
+  if (c.at === undefined) { const b = await call("admin.worker_shot", { name: c.name }); if (!b.ok) { c.note = b.error; drawCast(); return nap(2000); } c.at = b.at ?? null; }
+  if (!on()) return;
+  const s = await call("admin.command", { name: c.name, command: "snap" });
+  if (!s.ok) { c.note = s.error; drawCast(); return nap(2000); }
+  for (let i = 0; i < 14 && on(); i++) {
+    await nap(1000); if (!on()) return;
+    const r = await call("admin.worker_shot", { name: c.name });
+    if (!r.ok || r.at === c.at) continue;
+    c.at = r.at; if (!r.url) { c.note = CAPTURE; return drawCast(); }
+    return void await castShow(c, r.url, null);
+  }
+}
+function drawCast() {
+  const c = cast; if (!c) return;
+  const w = data?.workers.find((x) => x.name === c.name), age = c.last ? Math.floor((Date.now() - c.last) / 1000) : null, wait = Math.floor((Date.now() - c.t0) / 1000);
+  const live = !c.slow && !c.stopped && age !== null && age < 8, got = age !== null, off = w && !live && !online(w);
+  put2("c-air", c.stopped ? "موقوف" : live ? "مباشر" : c.slow && got ? "صورة كل ثواني" : got ? "متقطع" : "يتصل"); $("c-air").classList.toggle("on", live);
+  put2("c-state", w && !(w.asking?.length && !off) ? off ? "الجهاز مو متصل" : tr(w.state) || "جاهز" : "");
+  put2("c-age", got && (!live || c.slow) ? `آخر صورة ${age < 2 ? "الحين" : age < 60 ? `قبل ${age} ث` : "قبل " + dur(Math.floor(age / 60))}` : "");
+  const stale = c.stopped || !!c.note || (got && !live && !(c.slow && age < 30));
+  $("c-scr").classList.toggle("old", got && stale); $("c-save").disabled = $("c-full").disabled = !got;
+  const again = `<button data-a="cagain">كمّل</button>`;
+  draw("c-msg", c.stopped ? `وقفنا البث بعد 5 دقايق عشان ما ياخذ من النت${again}` : c.note ? `<span class="spin"></span>${esc(c.note)}` : off ? `<span class="spin"></span>الجهاز مو متصل، أول ما يرجع تطلع شاشته` : got && !stale ? "" : `<span class="spin"></span>${got ? "ننتظر الجهاز يرسل صورة جديدة" : wait < 12 ? "نفتح شاشة الجهاز..." : "الجهاز تأخر بالرد، للحين نحاول"}`);
+  draw("c-ask", w ? askCard(w) : "");
+}
+const put2 = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+$("c-scr").onclick = (e) => { if (!e.target.closest("button") && $("c-img").src) DO.cfull(); };
 function hideViewer() { $("viewer").classList.add("hide"); $("v-img").removeAttribute("src"); }
 
 // ---------- الدخول ----------
@@ -413,14 +512,14 @@ $("login").onsubmit = async (e) => {
   localStorage.setItem("mx_admin", KEY); $("key").value = ""; start(r);
 };
 function screen(id) { for (const s of ["login", "boot"]) $(s).classList.toggle("hide", s !== id); for (const s of ["head", "app", "nav"]) $(s).classList.toggle("hide", id !== "app"); }
-function logout(msg = "") { started = false; seq++; clearTimeout(timer); localStorage.removeItem("mx_admin"); localStorage.removeItem("mx_batch"); batch = null; data = null; alerts = []; alertsAt = 0; KEY = ""; closeSheet(); screen("login"); $("e-login").textContent = msg; }
+function logout(msg = "") { started = false; seq++; clearTimeout(timer); localStorage.removeItem("mx_admin"); localStorage.removeItem("mx_batch"); batch = null; data = null; alerts = []; alertsAt = 0; KEY = ""; if (cast) DO.cclose(); closeSheet(); screen("login"); $("e-login").textContent = msg; }
 let bound = false;
 function start(r) {
   started = true; screen("app"); renderProducts(r);
   setTab(location.hash.slice(1) || "now"); refresh(); pushStatus();
   if (bound) return; bound = true;
   navigator.serviceWorker?.addEventListener("message", (e) => { if (!started) return; if (e.data?.type === "open") setTab(e.data.tab); refresh(); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && started) refresh(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden || !started) return; refresh(); if (cast && !cast.stopped) castLoop(cast); });
   addEventListener("online", () => started && refresh());
 }
 async function boot() {
@@ -462,6 +561,12 @@ function badge(n) {
   try { n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.(); } catch {}
 }
 
+function askCard(w) {
+  if (!w.asking?.length) return "";
+  const sent = pend.get("ask:" + w.name) === JSON.stringify(w.asking);
+  return `<div class="card ask"><h3>${esc(w.name)} ينتظر قرارك</h3>${w.state ? `<p>${esc(tr(w.state))}</p>` : ""}${online(w) ? "" : `<p class="warnp">الجهاز مو متصل الحين، وقرارك يوصله أول ما يرجع.</p>`}
+    <div class="row">${sent ? `<button class="ghost" disabled>انرسل قرارك، ننتظر الجهاز...</button>` : w.asking.map((a) => `<button class="${/فشل|✘|غلط|إلغاء/.test(a.label) ? "bad soft" : "okb"}" data-a="decide" data-n="${esc(w.name)}" data-v="${esc(a.value)}">${esc(a.label)}</button>`).join("")}</div></div>`;
+}
 function renderNow() {
   const { orders, workers } = data, today = new Date().toDateString();
   const day = (o, s) => o.status === s && o.finished_at && new Date(o.finished_at).toDateString() === today;
@@ -469,14 +574,11 @@ function renderNow() {
   const st = [["queued", "بالانتظار", n((o) => o.status === "queued")], ["live", "شغّال", n((o) => LIVE.includes(o.status))], ["done", "تم اليوم", n((o) => day(o, "done"))], ["failed", "فشل اليوم", n((o) => day(o, "failed"))]];
   draw("stat", st.map(([k, l, v]) => `<button data-a="filter" data-k="${k}" class="${v ? k === "failed" ? "hot" : "" : "zero"}"><b>${v}</b><span>${l}</span></button>`).join(""));
 
-  draw("asks", workers.filter((w) => w.asking?.length).map((w) => {
-    const sent = pend.get("ask:" + w.name) === JSON.stringify(w.asking);
-    return `<div class="card ask"><h3>${esc(w.name)} ينتظر قرارك</h3>${w.state ? `<p>${esc(tr(w.state))}</p>` : ""}${online(w) ? "" : `<p class="warnp">الجهاز مو متصل الحين، وقرارك يوصله أول ما يرجع.</p>`}
-      <div class="row">${sent ? `<button class="ghost" disabled>انرسل قرارك، ننتظر الجهاز...</button>` : w.asking.map((a) => `<button class="${/فشل|✘|غلط|إلغاء/.test(a.label) ? "bad soft" : "okb"}" data-a="decide" data-n="${esc(w.name)}" data-v="${esc(a.value)}">${esc(a.label)}</button>`).join("")}</div></div>`;
-  }).join(""));
+  draw("asks", workers.map(askCard).join(""));
+  drawCast();
 
   draw("workers", workers.map((w) => {
-    const on = online(w), cur = orders.find((o) => o.id === w.current_order), snap = pend.has("snap:" + w.name), re = pend.has("restart:" + w.name), n = esc(w.name), t = TOOLS.find((x) => x[0] === w.save_tool);
+    const on = online(w), cur = orders.find((o) => o.id === w.current_order), re = pend.has("restart:" + w.name), n = esc(w.name), t = TOOLS.find((x) => x[0] === w.save_tool);
     return `<div class="card"><div class="w-top"><span class="av ${on ? cur ? "on busy" : w.enabled ? "on" : "on pause" : ""}">${icon("cam")}</span>
         <div><b>${n}</b><p class="w-state">${on ? esc(tr(w.state) || "جاهز") : "شغّل start.bat على الجهاز"}</p></div><span class="conn ${on ? "y" : ""}">${on ? "متصل" : w.last_seen ? "طافي " + ago(w.last_seen) : "ما اتصل للحين"}</span></div>
       ${cur ? `<button class="cur" data-a="detail" data-id="${esc(cur.id)}">${orderEm(cur)}<span class="mono">${esc(cur.code)}</span><span class="small-t">افتح الطلب</span></button>` : ""}
@@ -484,7 +586,7 @@ function renderNow() {
       <div class="seg" role="group" aria-label="طريقة التمكيس">${TOOLS.map(([k, l]) => `<button class="${w.save_tool === k ? "on" : ""}" aria-pressed="${w.save_tool === k}" data-a="tool" data-n="${n}" data-k="${k}">${l}</button>`).join("")}</div>
       <p class="about">${t ? `<span class="mono">${t[2]}</span>: ${t[3]}` : "طريقة التمكيس الحين حسب إعداد الجهاز. اختر وحدة عشان تثبّتها."}</p>
       ${w.save_tool === "lunalite" && !v4(w, 7) ? `<p class="warnp">الجهاز على إصدار <span class="mono">${esc(w.version || "قديم")}</span>، وتول الذاكرة يحتاج <span class="mono">4.7</span>. لين يتحدث، الطلبات تتنفذ بتول الحفظ.</p>` : ""}
-      <div class="trio"><button class="ghost" data-a="snap" data-n="${n}" ${on && !snap ? "" : "disabled"}>${icon("cam")}${snap ? "ننتظر الجهاز" : "شوف الشاشة"}</button>
+      <div class="trio"><button class="ghost" data-a="snap" data-n="${n}" ${on ? "" : "disabled"}>${icon("cam")}شوف الشاشة</button>
         <button class="ghost" data-a="toggle" data-n="${n}">${w.enabled ? icon("pause") + "وقّف السحب" : icon("play") + "شغّل السحب"}</button>
         <button class="ghost" data-a="restart" data-n="${n}" ${on && canRestart(w) && !re ? "" : "disabled"}>${icon("restart")}${re ? "انرسل الأمر" : "إعادة تشغيل"}</button></div>
       ${on && !canRestart(w) ? `<p class="about">إعادة التشغيل من هنا تحتاج إصدار 4.4. سكّر البرنامج على الجهاز وشغّل start.bat مرة وحدة.</p>` : ""}
@@ -611,20 +713,18 @@ const DO = {
     if (!r.ok) { pend.delete(k); return renderNow(); }
     setTimeout(() => { pend.delete(k); if (started) refresh(); }, 20000);
   },
-  snap: async (d) => {
-    const k = "snap:" + d.n; if (pend.has(k)) return;
-    pend.set(k, 1); renderNow();
+  snap: (d) => openCast(d.n),
+  cclose: () => { hideCast(); unlayer("cast"); },
+  cagain: () => { if (cast) { cast.t0 = Date.now(); castLoop(cast); } },
+  cfull: () => { const f = $("cast").classList.toggle("full"); $("c-full").textContent = f ? "رجوع" : "ملء الشاشة"; },
+  csave: async () => {
+    const src = $("c-img").src; if (!src) return;
+    const name = `${cast.name}-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.jpg`;
     try {
-      const before = await call("admin.worker_shot", { name: d.n });
-      const c = before.ok ? await call("admin.command", { name: d.n, command: "snap" }) : before;
-      if (!c.ok) return toast(c.error, true);
-      for (let i = 0; i < 12; i++) {
-        await new Promise((r) => setTimeout(r, 2000));
-        const r = await call("admin.worker_shot", { name: d.n });
-        if (r.url && r.at !== before.at) return view(r.url, `${d.n} · ${clock(r.at)}`);
-      }
-      toast("الجهاز ما رد. تأكد إنه شغّال", true);
-    } finally { pend.delete(k); if (data) renderNow(); }
+      const f = new File([await (await fetch(src)).blob()], name, { type: "image/jpeg" });
+      if (navigator.canShare?.({ files: [f] }) && matchMedia("(pointer:coarse)").matches) return await navigator.share({ files: [f] });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+    } catch (e) { if (e.name !== "AbortError") toast("ما قدرنا نحفظها، جرب مرة ثانية", true); }
   },
   settings: () => sheet(`${top2("الإعدادات")}<button class="ghost big ib" data-a="copy" data-v="${esc(new URL("../", location.href.split("#")[0]).href)}" data-m="انسخ رابط الزبون">${icon("link")}نسخ رابط صفحة الزبون</button>
     <button class="ghost big ib" data-a="push">${icon("bell")}تفعيل الإشعارات على هالجهاز</button><button class="ghost big ib" data-a="test">${icon("done")}أرسل إشعار تجربة</button><button class="bad soft big ib" data-a="logout">${icon("out")}تسجيل خروج</button>`),

@@ -404,7 +404,7 @@
     <details><summary>أقدر ألعب وأنا أنتظر؟</summary><p>لا. لا تفتح اللعبة ولا تلعب على أي جهاز لين تشوف «تم التمكيس»، لأن هذا ممكن يضيّع التمكيس.</p></details>
     <details><summary>أقدر ألغي طلبي؟</summary><p>إيه، من زر «إلغاء الطلب» في صفحة المتابعة. وترسله من جديد بنفس الكود متى ما بغيت، بس الكود ينتهي بعد ثالث إلغاء.</p></details>
     <details><summary>سكّرت الصفحة بالغلط، وش أسوي؟</summary><p>طلبك ما يوقف. افتح نفس الرابط من نفس الجوال وبترجع لطلبك على طول، أو اكتب كودك من جديد. بس حاول تخليها مفتوحة عشان ما يفوتك كود التحقق.</p></details>
-    <details><summary>وش أسوي بعد ما يخلص؟</summary><p>افتح اللعبة عشان يتحمّل رصيدك الجديد. لو كانت اللعبة مفتوحة سكّرها وافتحها من جديد. وبعدها غيّر باسورد حسابك.</p></details>
+    <details><summary>وش أسوي بعد ما يخلص؟</summary><p>افتح اللعبة وبتلقى باقتك وصلت. لو كانت اللعبة مفتوحة سكّرها وافتحها من جديد. وبعدها غيّر باسورد حسابك.</p></details>
   </section>
 </main>
 
@@ -738,7 +738,7 @@ function etaText(o) {
 }
 function clock(t) { const d = new Date(t), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`; }
 function renderStage(o) {
-  const s = o.status, ended = s === "failed" || s === "cancelled";
+  const s = o.status, ended = s === "failed" || s === "cancelled", bal = packKind() === "money" && !!o.balance;
   $("stage").classList.toggle("hide", ended);
   if (ended) return;
   let title = "نتابع طلبك", sub = "", cls = "", r = ["grid lit", ...SLOT[0], 0];
@@ -752,7 +752,7 @@ function renderStage(o) {
   else if (s === "need_2fa") { title = "ننتظرك"; sub = "كمّل الخطوة اللي تحت عشان نكمل طلبك"; cls = "lights wait"; }
   else if (s === "launching") { title = "نجهّز طلبك"; sub = "خطوة وحدة ويبدأ التمكيس"; cls = "lights ready"; }
   else if (s === "mixing") { title = "جاري التمكيس"; r = ["drive", 176, 74, 0]; }
-  else if (s === "done") { title = "تم التمكيس"; sub = !o.balance && o.message ? o.message : ""; r = ["finish lit", 116, 55, 0]; }
+  else if (s === "done") { title = "تم التمكيس"; sub = !bal && o.message ? o.message : ""; r = ["finish lit", 116, 55, 0]; }
   $("stage").className = "card stage " + cls;
   put("st-title", title); put("st-sub", sub);
   put("st-eta", etaText(o));
@@ -763,7 +763,7 @@ function renderStage(o) {
     li.className = i < idx ? "done" : i === idx ? "now" : "";
     if (i === idx) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
   });
-  $("bal").classList.toggle("hide", s !== "done" || !o.balance);
+  $("bal").classList.toggle("hide", s !== "done" || !bal);
 }
 function countUp(to, animate) {
   const el = $("bal-n"), put = (v) => (el.textContent = v.toLocaleString("en") + " CR");
@@ -794,9 +794,9 @@ function render(o) {
   const again = o.status === "cancelled" && o.can_resubmit === true;
   let html = "", retry = "";
   if (o.status === "done") {
-    if (o.balance) countUp(Number(o.balance), justEnded);
-    html = `<div class="next"><span class="h">باقي عليك خطوتين</span><ol><li>افتح اللعبة عشان يتحمّل رصيدك الجديد. لو كانت مفتوحة سكّرها وافتحها من جديد.</li><li>غيّر باسورد حساب مايكروسوفت حقك.</li></ol></div>` +
-      (o.proof_url ? `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات الرصيد" onerror="this.remove()">` : "");
+    if (packKind() === "money" && o.balance) countUp(Number(o.balance), justEnded);
+    html = `<div class="next"><span class="h">باقي عليك خطوتين</span><ol><li>${openHint()}. لو كانت مفتوحة سكّرها وافتحها من جديد.</li><li>غيّر باسورد حساب مايكروسوفت حقك.</li></ol></div>` +
+      (o.proof_url ? `<img class="proof" src="${esc(o.proof_url)}" alt="صورة إثبات التنفيذ" onerror="this.remove()">` : "");
   } else if (o.status === "failed" && o.fail_reason === "need_progress") {
     retry = "خلّصت، أرسل الطلب من جديد";
     html = `<div class="banner warn"><span class="h">كمّل مهام البداية وتعال</span>${o.message ? esc(o.message) : "حسابك لسا ما خلّص مقدمة اللعبة، ولازم تخلصها قبل التمكيس."}` +
@@ -1092,11 +1092,15 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) gPaus
 addEventListener("resize", () => { if (G.st !== "idle") { gSize(); gDraw(); } });
 if ("IntersectionObserver" in window) new IntersectionObserver((es) => { if (!es[es.length - 1].isIntersecting && Date.now() - G.began > 1200) gPause(); }, { threshold: .25 }).observe($("g-box"));
 
+// فيها فلوس؟ ويل سبن بس؟ أو شي ثاني (سيارات، سكيل...) ما له عداد
+const packKind = () => service === "money" ? "money" : service === "wheelspin" ? "wheel" : service === "other" ? "other" : /ويل|سبن|wheel|spin/i.test(product + " " + service) ? "wheel" : "money";
+const openHint = () => packKind() === "money" ? "افتح اللعبة عشان يتحمّل رصيدك الجديد" : "افتح اللعبة وبتلقى باقتك وصلت";
+
 // ---------- عداد التنفيذ (شكلي، ما يمثل الرصيد الحقيقي) ----------
 const fx = { on: false, raf: 0, t0: 0, last: 0, max: 0, popT: 0 };
 function fxStart() {
-  if (fx.on) return;
-  const wheel = /ويل|سبن|wheel|spin/i.test(product + " " + service);
+  if (fx.on || packKind() === "other") return;
+  const wheel = packKind() === "wheel";
   $("fx-coin").classList.toggle("hide", wheel);
   $("fx-wheel").classList.toggle("hide", !wheel);
   $("fx-unit").textContent = wheel ? "ويل سبن" : "كردت";
@@ -1295,7 +1299,7 @@ function announceEnd(o) {
   tones(ok ? [[0, 523, .2], [.16, 659, .2], [.32, 784, .2], [.48, 1047, .5]] : [[0, 440, .3], [.35, 330, .4]]);
   const t = ok ? "تم التمكيس" : "طلبك يحتاج انتباهك";
   flash("🔔 " + t);
-  notify(t, ok ? "افتح اللعبة عشان يتحمّل رصيدك الجديد" : "ارجع لصفحة التفعيل وشوف التفاصيل");
+  notify(t, ok ? openHint() : "ارجع لصفحة التفعيل وشوف التفاصيل");
   scrollTo(0, 0);
 }
 // نخلي الشاشة شغّالة وهو ينتظر (عشان الصفحة ما تنام وتفوته)

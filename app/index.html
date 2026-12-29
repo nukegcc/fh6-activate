@@ -89,7 +89,7 @@
   /* الطلبات */
   .list{padding:0 16px}
   .order{display:block;width:100%;text-align:start;background:none;color:inherit;font-weight:400;border-radius:0;padding:14px 0}
-  .order + .order,.alert + .alert,.stock + .stock{border-top:1px solid var(--line)}
+  .order + .order,.alert + .alert{border-top:1px solid var(--line)}
   .order:active{transform:none;opacity:.7}
   .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
   .l1 .mono{font-size:16px;font-weight:700;letter-spacing:.3px}
@@ -120,12 +120,16 @@
   .small{min-height:40px;padding:4px 12px;font-size:14px;margin-top:8px}
 
   /* الأكواد */
-  .stock{display:flex;align-items:center;gap:12px;padding:12px 0}
-  .stock > div{flex:1;min-width:0}
-  .stock b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-  .stock.low b{color:var(--bad)}
-
-  .pack .kv{margin:8px 0 0} .pack .kv div:last-child{border-bottom:0} .pack .kv div{min-height:40px;padding:4px 0}
+  .pack .l1 b{font-size:17px;font-weight:700;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+  .has{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;color:var(--soft)}
+  .left{margin-top:12px;font-size:14px;color:var(--mute)} .left b{font-size:22px;color:var(--text);font-variant-numeric:tabular-nums;margin-inline-end:4px}
+  .left.low b,.left em{color:var(--bad);font-style:normal}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px} .acts button{margin:0;min-height:44px}
+  .pack.off .l1 b,.pack.off .has,.pack.off .left{opacity:.55}
+  .tpl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .tpl button{background:var(--field);border:1px solid var(--line2);color:var(--soft);font-weight:500}
+  .tpl .on{background:var(--raise);border-color:var(--text);color:var(--text);font-weight:700}
+  .prev{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--field)} .prev small{display:block;font-size:14px;color:var(--mute)} .prev b{font-weight:500;overflow-wrap:anywhere}
   .num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
   .hint{font-size:14px;color:var(--mute);margin-top:4px;min-height:22px}
   .sw{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;margin:12px 0 0;color:var(--text);font-size:15px;cursor:pointer}
@@ -228,12 +232,11 @@
   <section class="tab" id="t-alerts"><div class="card list" id="alerts"><div class="empty">جاري التحميل...</div></div></section>
 
   <section class="tab" id="t-codes">
-    <h2 class="sec" style="margin-top:8px">مخزون الأكواد</h2>
-    <div class="card list" id="stock"></div>
+    <h2 class="sec" style="margin-top:8px">الباقات<button data-a="newpack" id="b-new" class="hide">باقة جديدة +</button></h2>
     <div id="packs"></div>
-    <h2 class="sec">توليد أكواد</h2>
+    <h2 class="sec" id="gen-h" style="scroll-margin-top:72px">توليد أكواد</h2>
     <div class="card">
-      <label for="product" style="margin-top:0">المنتج</label><select id="product"></select>
+      <label for="product" style="margin-top:0">الباقة</label><select id="product"></select>
       <label for="count">العدد</label>
       <input id="count" type="number" value="20" min="1" max="1000" inputmode="numeric">
       <div class="row"><button type="button" class="ghost small" style="margin:0" data-a="count" data-v="10">10</button><button type="button" class="ghost small" style="margin:0" data-a="count" data-v="20">20</button><button type="button" class="ghost small" style="margin:0" data-a="count" data-v="50">50</button><button type="button" class="ghost small" style="margin:0" data-a="count" data-v="100">100</button></div>
@@ -275,7 +278,7 @@ const TOOLS = [
 // أرقام كل منتج لين تنحفظ من اللوحة أول مرة. نفس LITE_PACKAGES في برنامج الجهاز
 const SPEC0 = { "fh6-sony-money-500m": { credits: 500000000 }, "fh6-sony-money-900m": { credits: 950000000, spins: 950000, skill_points: 950000, cars: true } };
 const SPEC_F = [["credits", "الكردت"], ["spins", "الويل سبن"], ["skill_points", "السكيل بوينت"]], SPEC_MAX = 2147483647;
-let products = [], pSeq = 0, tab = "now", data = null, alerts = [], alertsAt = 0, timer = null, seq = 0, started = false, filter = "all";
+let products = [], stats = {}, pSeq = 0, tab = "now", data = null, alerts = [], alertsAt = 0, timer = null, seq = 0, started = false, filter = "all";
 const pend = new Map();  // أشياء انرسلت وننتظر ردها، عشان الأزرار ما ترجع لحالتها مع كل تحديث
 
 // iOS: احتياط إضافي ضد زوم الضغط المتكرر
@@ -563,51 +566,156 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-a]
 // ---------- الأكواد ----------
 async function loadProducts() { const my = ++pSeq, r = await call("admin.products"); if (r.ok && my === pSeq && started) renderProducts(r); }
 function renderProducts(r) {
-  products = r.products || [];
-  const cur = $("product").value;
-  draw("product", products.map((p) => `<option value="${esc(p.key)}">${esc(pname(p.key))}</option>`).join(""));
-  if (cur) $("product").value = cur;
-  draw("stock", products.map((p) => {
-    const s = { unused: 0, used: 0, ...(r.stats?.[p.key]) };
-    return `<div class="stock ${s.unused < 5 ? "low" : ""}"><div>${esc(pname(p.key))}<div class="mute">${s.used} مستخدم${s.unused < 5 ? " · قرّب يخلص" : ""}</div></div><b>${s.unused}</b><span class="mute">متاح</span></div>`;
-  }).join("") || empty("ما فيه منتجات"));
+  products = r.products || []; stats = r.stats || {};
   renderPacks();
 }
 
-// ---------- أرقام الباقات ----------
-const specOf = (p) => p.spec?.credits ? p.spec : SPEC0[p.key] || {};
+// ---------- الباقات ----------
+const isOff = (p) => p.active === false;
+const filled = (s) => !!s && Object.keys(s).length > 0;
+const specOf = (p) => filled(p.spec) ? p.spec : SPEC0[p.key] || {};
+// نفس الاسم اللي يحطه السيرفر لو ما كتبنا اسم
+const UNIT = { credits: "فلوس", spins: "ويل سبن", skill_points: "سكيل بوينت" };
+const parts = (s) => [...SPEC_F.filter(([f]) => s[f]).map(([f]) => `${fmt(s[f])} ${UNIT[f]}`), ...(s.cars ? ["كل السيارات"] : [])];
+const autoTitle = (s) => `تمكيس ${parts(s).join(" + ")} - فورزا 6 سوني`;
+const TPL = [["money", "فلوس فقط", ["credits"]], ["spins", "ويل سبن فقط", ["spins"]], ["skill", "سكيل بوينت فقط", ["skill_points"]], ["cars", "سيارات فقط", ["cars"]],
+  ["all", "كامل", ["credits", "spins", "skill_points", "cars"]], ["custom", "مخصص", ["credits", "spins", "skill_points", "cars"]]];
 const digits = (v) => String(v).replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, (c) => c.charCodeAt(0) - 1776).replace(/\D/g, "").replace(/^0+/, "");
 const commas = (d) => d.replace(/\B(?=(\d{3})+$)/g, ",");
 // الرقم بالكلام، عشان الصفر الزايد ينتبه له
 const words = (n) => n >= 1e9 ? fmt(n / 1e9) + " مليار" : n >= 1e6 ? fmt(n / 1e6) + " مليون" : n >= 1e3 ? fmt(n / 1e3) + " ألف" : n ? fmt(n) : "";
 function renderPacks() {
-  // السيرفر القديم ما يرجّع spec، فما نطلع شي ما ينحفظ
-  const list = products.filter((p) => p.spec !== undefined);
-  const old = (data?.workers || []).filter((w) => w.last_seen && Date.now() - new Date(w.last_seen) < 30000 && !v4(w, 6));
-  draw("packs", !list.length ? "" : `<h2 class="sec">أرقام الباقات</h2>` + old.map((w) => `<div class="card notice">${esc(w.name)} على إصدار <span class="mono">${esc(w.version || "قديم")}</span>، وما ياخذ الأرقام من هنا إلا من <span class="mono">4.6</span>. ${canRestart(w) ? "أعد تشغيل البرنامج من تبويب «الحين»." : "سكّر البرنامج على الجهاز وشغّل start.bat."}</div>`).join("") + list.map((p) => {
-    const s = specOf(p), k = "spec:" + p.key;
-    return `<div class="card pack"><div class="l1"><b>${esc(pname(p.key))}</b><button class="ghost small" style="margin:0" data-a="spec" data-k="${esc(p.key)}" ${pend.has(k) ? "disabled" : ""}>${pend.has(k) ? "جاري الحفظ..." : "عدّل الأرقام"}</button></div>
-      <div class="kv">${SPEC_F.map(([f, l]) => `<div><span>${l}</span><span ${s[f] ? `class="mono"` : `class="mute"`}>${s[f] ? fmt(s[f]) : "مو ضمن الباقة"}</span></div>`).join("")}<div><span>كل السيارات</span><span ${s.cars ? "" : `class="mute"`}>${s.cars ? "نعم" : "مو ضمن الباقة"}</span></div></div></div>`;
-  }).join(""));
+  // السيرفر القديم ما يرجّع spec، فما نطلع أزرار ما تنحفظ
+  const can = products.length > 0 && products.every((p) => p.spec !== undefined), on = products.filter((p) => !isOff(p)), noMoney = on.some((p) => filled(p.spec) && !p.spec.credits);
+  const live = (data?.workers || []).filter((w) => w.last_seen && Date.now() - new Date(w.last_seen) < 30000), need = (w) => !v4(w, 6) ? "4.6" : noMoney && !v6(w, 2) ? "6.2" : "";
+  $("b-new").classList.toggle("hide", !can);
+  const cur = $("product").value;
+  draw("product", on.map((p) => `<option value="${esc(p.key)}">${esc(pname(p.key))}</option>`).join(""));
+  if (on.some((p) => p.key === cur)) $("product").value = cur;
+  $("b-gen").disabled = !on.length || pend.has("gen");
+  draw("packs", live.filter(need).map((w) => `<div class="card notice">${esc(w.name)} على إصدار <span class="mono">${esc(w.version || "قديم")}</span>، ${need(w) === "6.2" ? `والباقات اللي بدون فلوس تحتاج <span class="mono">6.2</span>.` : `وما ياخذ الأرقام من هنا إلا من <span class="mono">4.6</span>.`} ${canRestart(w) ? "أعد تشغيل البرنامج من تبويب «الحين»." : "سكّر البرنامج على الجهاز وشغّل start.bat."}</div>`).join("") + [...on, ...products.filter(isOff)].map((p) => {
+    const s = specOf(p), off = isOff(p), n = { unused: 0, used: 0, ...stats[p.key] }, low = !off && n.unused < 5, k = esc(p.key), act = pend.has("act:" + p.key), sp = pend.has("spec:" + p.key);
+    return `<div class="card pack ${off ? "off" : ""}"><div class="l1"><b>${esc(pname(p.key))}</b>${off ? `<span class="mute">موقوفة</span>` : ""}</div>
+      <div class="has">${parts(s).map((x) => `<span>${x}</span>`).join("") || "ما لها أرقام محفوظة"}</div>
+      <div class="left ${low ? "low" : ""}"><b>${n.unused}</b>كود متاح · ${n.used} مستخدم${low ? ` · <em>${n.unused ? "قرّب يخلص" : "ما فيه أكواد"}</em>` : ""}</div>
+      ${!can ? "" : `<div class="acts">${off ? "" : `<button class="ghost" data-a="gen" data-k="${k}">ولّد أكواد</button>`}<button class="ghost" data-a="spec" data-k="${k}" ${sp ? "disabled" : ""}>${sp ? "جاري الحفظ..." : "عدّل الأرقام"}</button><button class="ghost" data-a="rename" data-k="${k}">غيّر الاسم</button><button class="${off ? "okb" : "ghost"}" data-a="active" data-k="${k}" ${act ? "disabled" : ""}>${act ? "لحظة..." : off ? "شغّلها" : "وقّفها"}</button></div>`}</div>`;
+  }).join("") || `<div class="card">${empty("ما فيه باقات للحين")}</div>`);
 }
+function v6(w, min) { const [a, b] = String(w.version || "0").split(".").map((x) => parseInt(x) || 0); return a > 6 || (a === 6 && (b || 0) >= min); }
+const byKey = (k) => products.find((p) => p.key === k);
+const top2 = (t) => `<div class="l1"><h2>${esc(t)}</h2><button type="button" class="iconb" data-a="no" aria-label="إغلاق">${icon("x")}</button></div>`;
+// must = الخانات اللي لازم تنكتب (القوالب الجاهزة)، والباقي اختياري
+const specFields = (list, s, must = []) => SPEC_F.filter(([f]) => list.includes(f)).map(([f, l]) => `<label for="s-${f}">${l}</label><input class="num" id="s-${f}" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-describedby="h-${f}" ${must.includes(f) ? "data-must" : ""} value="${s[f] ? commas(String(s[f])) : ""}"><div class="hint" id="h-${f}"></div>`).join("");
+const carsSw = (on) => `<label class="sw">كل سيارات اللعبة<input type="checkbox" role="switch" id="s-cars" ${on ? "checked" : ""}></label>`;
+function hint(f) {
+  const el = $("s-" + f), n = Number(digits(el.value));
+  $("h-" + f).textContent = !n ? "must" in el.dataset ? "اكتب الكمية" : "فاضي يعني مو ضمن الباقة" : n > SPEC_MAX ? `أكبر رقم مسموح ${fmt(SPEC_MAX)}` : words(n) + (f === "spins" ? "، ومثلها سوبر ويل سبن" : "");
+  $("h-" + f).style.color = n > SPEC_MAX ? "var(--bad)" : "";
+}
+// يقرأ الأرقام من النافذة المفتوحة. strict يوقف عند أول غلط ويوضحه
+function readSpec(strict, cars) {
+  const spec = {}, stop = (t, el) => { $("e-spec").textContent = t; el?.focus(); return null; };
+  for (const [f, l] of SPEC_F) {
+    const el = $("s-" + f); if (!el) continue;
+    const n = Number(digits(el.value));
+    if (strict && n > SPEC_MAX) return stop(`${l}: أكبر رقم مسموح ${fmt(SPEC_MAX)}`, el);
+    if (strict && !n && "must" in el.dataset) return stop(`اكتب كمية ${l}`, el);
+    if (n) spec[f] = n;
+  }
+  if (cars ?? $("s-cars")?.checked) spec.cars = true;
+  return strict && !filled(spec) ? stop(SPEC_ERR["empty spec"], $("s-credits")) : spec;
+}
+
 DO.spec = (d) => {
-  const p = products.find((x) => x.key === d.k); if (!p) return;
-  const s = specOf(p);
-  sheet(`<div class="l1"><h2>${esc(pname(p.key))}</h2><button class="iconb" data-a="no" aria-label="إغلاق">${icon("x")}</button></div>
-    <p>الأرقام الجديدة تبدأ من الطلب الجاي. الطلب الشغّال يكمل بأرقامه.</p>
-    <form id="spec-f" data-k="${esc(p.key)}" novalidate>
-      ${SPEC_F.map(([f, l]) => `<label for="s-${f}">${l}</label><input class="num" id="s-${f}" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-describedby="h-${f}" value="${s[f] ? commas(String(s[f])) : ""}"><div class="hint" id="h-${f}"></div>`).join("")}
-      <label class="sw">كل سيارات اللعبة<input type="checkbox" role="switch" id="s-cars" ${s.cars ? "checked" : ""}></label>
+  const p = byKey(d.k); if (!p) return;
+  const s = specOf(p), auto = p.title === autoTitle(s);
+  sheet(`${top2(pname(p.key))}<p>الأرقام الجديدة تبدأ من الطلب الجاي، حتى للأكواد اللي انباعت وما انستخدمت. الطلب الشغّال يكمل بأرقامه.</p>
+    <form id="spec-f" data-k="${esc(p.key)}" novalidate>${specFields(["credits", "spins", "skill_points"], s)}${carsSw(s.cars)}
+      <p class="mute" style="margin-top:12px">${auto ? "اسم الباقة يتغير مع الأرقام." : "اسم الباقة ما يتغير لحاله. إذا فيه رقم، عدّله من «غيّر الاسم»."}</p>
       <div class="err" id="e-spec" role="alert"></div>
-      <button class="big" id="b-spec" style="margin-top:16px">احفظ الأرقام</button>
-    </form>`, "p:" + p.key);
+      <button class="big" id="b-spec" style="margin-top:16px">احفظ الأرقام</button></form>`, "p:" + p.key);
   SPEC_F.forEach(([f]) => hint(f));
 };
-function hint(f) {
-  const d = digits($("s-" + f).value), n = Number(d);
-  $("h-" + f).textContent = !d ? f === "credits" ? "لازم تكتب رقم" : "فاضي يعني مو ضمن الباقة" : n > SPEC_MAX ? `أكبر رقم مسموح ${fmt(SPEC_MAX)}` : words(n) + (f === "spins" ? "، ومثلها سوبر ويل سبن" : "");
-  $("h-" + f).style.color = (f === "credits" && !d) || n > SPEC_MAX ? "var(--bad)" : "";
+DO.gen = (d) => { $("product").value = d.k; $("gen-h").scrollIntoView({ block: "start", behavior: "smooth" }); };
+
+// ---------- باقة جديدة ----------
+let tpl = "money", kept = {};
+DO.newpack = () => {
+  tpl = "money"; kept = {};
+  sheet(`${top2("باقة جديدة")}<div class="tpl">${TPL.map(([k, l]) => `<button type="button" data-a="tpl" data-v="${k}">${l}</button>`).join("")}</div>
+    <form id="new-f" novalidate><div id="new-in"></div>
+      <label for="new-t">اسم الباقة (اختياري)</label><input id="new-t" maxlength="120" autocomplete="off" enterkeyhint="done" placeholder="اتركه فاضي ونسميها لك">
+      <div class="prev"><small>الزبون بيشوف</small><b id="new-p"></b></div>
+      <div class="err" id="e-spec" role="alert"></div>
+      <button class="big" id="b-new2" style="margin-top:16px">أضف الباقة</button></form>`, "new");
+  pickTpl();
+};
+DO.tpl = (d) => { if ($("b-new2").disabled) return; kept = { ...kept, ...readSpec(false, false) }; tpl = d.v; $("e-spec").textContent = ""; pickTpl(); };
+function pickTpl() {
+  const list = TPL.find(([k]) => k === tpl)[2];
+  document.querySelectorAll(".tpl button").forEach((b) => { b.classList.toggle("on", b.dataset.v === tpl); b.setAttribute("aria-pressed", b.dataset.v === tpl); });
+  $("new-in").innerHTML = specFields(list, kept, tpl === "custom" ? [] : list) + (tpl === "custom" ? carsSw(false) : list.includes("cars") ? `<p style="margin-top:16px">${tpl === "cars" ? "كل سيارات اللعبة، بدون رقم." : "ومعها كل سيارات اللعبة."}</p>` : "");
+  SPEC_F.forEach(([f]) => $("s-" + f) && hint(f));
+  preview();
 }
+const newCars = () => tpl === "cars" || tpl === "all" || undefined;
+function preview() {
+  if (!$("new-p")) return;
+  const s = readSpec(false, newCars()), t = $("new-t").value.trim();
+  $("new-p").textContent = t || (filled(s) ? autoTitle(s) : "اكتب الكمية ويطلع الاسم هنا");
+}
+document.addEventListener("input", (e) => { if (e.target.id === "new-t") preview(); });
+document.addEventListener("change", (e) => { if (e.target.id === "s-cars") { $("e-spec").textContent = ""; preview(); } });
+const sameSpec = (a, b) => ["credits", "spins", "skill_points", "cars"].every((f) => (a?.[f] || 0) === (b?.[f] || 0));
+async function createPack() {
+  const btn = $("b-new2"); if (btn.disabled) return;
+  const spec = readSpec(true, newCars()); if (!spec) return;
+  const title = $("new-t").value.trim(), had = new Set(products.map((p) => p.key));
+  btn.disabled = true; btn.textContent = "جاري الإضافة..."; $("e-spec").textContent = "";
+  let r = await call("admin.product_create", { ...(title ? { title } : {}), spec });
+  if (r.net) {  // ممكن انضافت والرد ضاع، فنشيّك قبل ما يعيدها وتصير ثنتين
+    const l = await call("admin.products"), p = l.ok && l.products.find((x) => !had.has(x.key) && sameSpec(x.spec, spec) && x.title === (title || autoTitle(spec)));
+    r = p ? { ok: true, product: p } : l.ok ? r : { error: "ما فيه اتصال، وما ندري انضافت أو لا. شيّك على القائمة قبل ما تعيد" };
+  }
+  if (r.ok && r.product) {
+    pSeq++;
+    if (!byKey(r.product.key)) products.push(r.product);
+    if (btn.isConnected) closeSheet();
+    renderPacks(); $("product").value = r.product.key; toast(`انضافت ${pname(r.product.key)}`);
+    return loadProducts();
+  }
+  if (btn.isConnected) { btn.disabled = false; btn.textContent = "أضف الباقة"; $("e-spec").textContent = packErr(r); } else if (!r.auth) toast(packErr(r), true);
+}
+
+// ---------- الاسم والإيقاف ----------
+DO.rename = (d) => {
+  const p = byKey(d.k); if (!p) return;
+  sheet(`${top2("غيّر الاسم")}<p>هذا الاسم يشوفه الزبون في صفحة التفعيل.</p>
+    <form id="name-f" data-k="${esc(p.key)}" novalidate><label for="nm">اسم الباقة</label><input id="nm" maxlength="120" autocomplete="off" enterkeyhint="done" value="${esc(p.title)}">
+      ${filled(specOf(p)) ? `<button type="button" class="ghost small" data-a="autoname" data-k="${esc(p.key)}">حط الاسم التلقائي</button>` : ""}
+      <div class="err" id="e-nm" role="alert"></div><button class="big" id="b-nm" style="margin-top:16px">احفظ الاسم</button></form>`, "n:" + p.key);
+};
+DO.autoname = (d) => { $("nm").value = autoTitle(specOf(byKey(d.k))); $("e-nm").textContent = ""; };
+async function saveName(key) {
+  const title = $("nm").value.trim(), btn = $("b-nm"), p = byKey(key); if (btn.disabled || !p) return;
+  if (!title) { $("e-nm").textContent = SPEC_ERR["title required"]; return $("nm").focus(); }
+  if (title === p.title) return closeSheet();
+  btn.disabled = true; btn.textContent = "جاري الحفظ..."; $("e-nm").textContent = "";
+  const r = await call("admin.product_update", { key, title });
+  if (r.ok) { pSeq++; const q = byKey(key); if (q) q.title = r.product.title; if (btn.isConnected) closeSheet(); toast("انحفظ الاسم"); return renderPacks(); }
+  if (btn.isConnected) { btn.disabled = false; btn.textContent = "احفظ الاسم"; $("e-nm").textContent = packErr(r); } else if (!r.auth) toast(packErr(r), true);
+}
+DO.active = async (d) => {
+  const p = byKey(d.k), k = "act:" + d.k; if (!p || pend.has(k)) return;
+  const active = isOff(p);
+  if (!active && !await ask(`نوقف ${pname(d.k)}؟`, "الأكواد اللي انباعت تبقى شغّالة، بس ما تقدر تولّد منها أكواد جديدة لين تشغّلها.", "وقّفها", "bad")) return;
+  pend.set(k, 1); renderPacks();
+  const r = await call("admin.product_update", { key: d.k, active });
+  pend.delete(k);
+  if (r.ok) { pSeq++; const q = byKey(d.k); if (q) q.active = r.product.active; }
+  if (r.ok || !r.auth) toast(r.ok ? active ? "اشتغلت الباقة" : "وقفت الباقة" : packErr(r), !r.ok);
+  renderPacks();
+};
 document.addEventListener("input", (e) => {
   const i = e.target; if (!i.classList.contains("num")) return;
   // الفواصل تنضاف وقت الكتابة، والمؤشر يبقى عند نفس الرقم
@@ -615,41 +723,45 @@ document.addEventListener("input", (e) => {
   i.value = commas(digits(i.value));
   let pos = i.value.length; for (let n = after; n > 0 && pos > 0; pos--) if (/\d/.test(i.value[pos - 1])) n--;
   i.setSelectionRange(pos, pos);
-  hint(i.id.slice(2)); $("e-spec").textContent = "";
+  hint(i.id.slice(2)); $("e-spec").textContent = ""; preview();
 });
-const SPEC_ERR = { "credits required": "لازم تكتب رقم الكردت", "bad credits": "رقم الكردت مو مقبول", "bad spins": "رقم الويل سبن مو مقبول", "bad skill_points": "رقم السكيل بوينت مو مقبول", "no such product": "المنتج هذا ما عاد موجود" };
+const OLD_SRV = "السيرفر ما تحدث للحين، جرب بعد شوي";
+const SPEC_ERR = { "empty spec": "اختر شي واحد على الأقل", "title required": "اكتب اسم الباقة", "unknown action": OLD_SRV, "unknown admin action": OLD_SRV, "credits required": "السيرفر ما تحدث للحين، ولازم فيها كردت", "bad credits": "رقم الكردت مو مقبول", "bad spins": "رقم الويل سبن مو مقبول", "bad skill_points": "رقم السكيل بوينت مو مقبول", "no such product": "الباقة هذي ما عادت موجودة" };
+const packErr = (r) => SPEC_ERR[r.error] || r.error || "ما انحفظت، جرب مرة ثانية";
 document.addEventListener("submit", async (e) => {
+  if (e.target.id === "new-f") { e.preventDefault(); return createPack(); }
+  if (e.target.id === "name-f") { e.preventDefault(); return saveName(e.target.dataset.k); }
   if (e.target.id !== "spec-f") return;
   e.preventDefault();
-  const key = e.target.dataset.k, k = "spec:" + key, spec = {}; if (pend.has(k)) return;
-  for (const [f, l] of SPEC_F) {
-    const n = Number(digits($("s-" + f).value));
-    if (n > SPEC_MAX || (f === "credits" && !n)) { $("e-spec").textContent = n ? `${l}: أكبر رقم مسموح ${fmt(SPEC_MAX)}` : SPEC_ERR["credits required"]; return $("s-" + f).focus(); }
-    if (n) spec[f] = n;
-  }
-  spec.cars = $("s-cars").checked;
+  const key = e.target.dataset.k, k = "spec:" + key; if (pend.has(k)) return;
+  const spec = readSpec(true); if (!spec) return;
+  const p0 = byKey(key), auto = !!p0 && p0.title === autoTitle(specOf(p0));
   const btn = $("b-spec"); btn.disabled = true; btn.textContent = "جاري الحفظ..."; $("e-spec").textContent = "";
   pend.set(k, 1); renderPacks();
   const r = await call("admin.product_spec", { key, spec });
   pend.delete(k);
   if (r.ok) {
     pSeq++;  // رد قديم للمنتجات ما يرجّع الأرقام السابقة
-    const p = products.find((x) => x.key === key); if (p) p.spec = r.product.spec;
+    const p = byKey(key); if (p) p.spec = r.product.spec;
     if (btn.isConnected && sheetKey === "p:" + key) closeSheet();
-    toast(`انحفظت أرقام ${pname(key)}`);
+    // الاسم التلقائي فيه الأرقام، فلازم يتغير معها
+    const title = autoTitle(r.product.spec), u = auto && p && title !== p.title ? await call("admin.product_update", { key, title }) : null;
+    if (u?.ok) { pSeq++; const q = byKey(key); if (q) q.title = u.product.title; }
+    toast(u && !u.ok ? "انحفظت الأرقام، بس الاسم ما تغير. عدّله من «غيّر الاسم»" : `انحفظت أرقام ${pname(key)}`, !!u && !u.ok);
   } else {
-    const t = SPEC_ERR[r.error] || r.error || "ما انحفظت، جرب مرة ثانية";
+    const t = packErr(r);
     if (btn.isConnected && sheetKey === "p:" + key) { btn.disabled = false; btn.textContent = "احفظ الأرقام"; $("e-spec").textContent = t; } else if (!r.auth) toast(t, true);
   }
   renderPacks();
 });
 $("b-gen").onclick = async () => {
   const n = parseInt($("count").value), key = $("product").value;
+  if (!key) return toast("شغّل باقة أول", true);
   if (!(n >= 1 && n <= 1000)) return toast("العدد لازم يكون من 1 إلى 1000", true);
   if (!await ask(`نولّد ${n} كود؟`, pname(key), "ولّد")) return;
-  $("b-gen").disabled = true; $("b-gen").textContent = "جاري التوليد...";
+  pend.set("gen", 1); $("b-gen").disabled = true; $("b-gen").textContent = "جاري التوليد...";
   const r = await call("admin.generate", { product: key, count: n });
-  $("b-gen").disabled = false; $("b-gen").textContent = "ولّد الأكواد";
+  pend.delete("gen"); $("b-gen").disabled = false; $("b-gen").textContent = "ولّد الأكواد";
   if (!r.ok) return toast(r.error, true);
   $("codes").value = r.codes.join("\n"); $("codes-l").textContent = `${r.codes.length} كود · ${pname(key)}`;
   $("gen-out").classList.remove("hide"); $("gen-out").scrollIntoView({ block: "center", behavior: "smooth" });

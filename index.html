@@ -101,7 +101,7 @@
   input:focus{outline:0;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.08)}
   input::placeholder{color:rgba(255,255,255,.36)}
   input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 60px #141414 inset}
-  input[data-in=email],input[data-in=digits],input.pw,input.otp{direction:ltr;text-align:left}
+  input[data-in=email],input[data-in=digits],input[data-in=last4],input[data-in=tel],input.pw,input.otp{direction:ltr;text-align:left}
   input.otp{height:66px;font-size:26px;font-weight:600;letter-spacing:7px;text-align:center}
   .pw-box{position:relative} .pw-box input{padding-right:60px}
   .pw-box .eye{position:absolute;right:8px;top:7px;width:44px;height:44px;min-height:44px;margin:0;padding:0;background:none;color:var(--t3);display:grid;place-items:center}
@@ -183,6 +183,11 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .stage:not(.is-need_2fa) h2{font-size:clamp(34px,10.5vw,46px);line-height:1.3}
   .stage h2{line-height:1.3}
+  .stage.loud h2{font-size:clamp(50px,16vw,68px);line-height:1.3} .stage.loud.won h2{font-size:clamp(36px,11.2vw,50px)}
+  .stage.loud .sub{margin-top:10px;font-size:19px;font-weight:600;color:#fff}
+  .loud .sub b{display:block;width:max-content;max-width:100%;margin:12px auto 0;padding:7px 22px;border-radius:999px;background:linear-gradient(180deg,var(--fire-hi),var(--fire));font-size:18px;font-weight:700;animation:bdg-in .6s .35s cubic-bezier(.2,1.5,.4,1) both,beat 2.6s 1.2s ease-out infinite}
+  .loud .sub small{display:block;margin-top:12px;font-size:15px;font-weight:400;color:var(--t2)}
+  @keyframes bdg-in{from{opacity:0;transform:scale(.7)}} @keyframes beat{0%{box-shadow:0 0 0 0 rgba(237,33,36,.5)}60%,100%{box-shadow:0 0 0 16px rgba(237,33,36,0)}}
   .stage .sub{margin-top:8px;text-wrap:balance} .stage .sub:empty,#st-eta:empty{display:none}
   #st-eta{display:inline-block;margin-top:14px;padding:6px 18px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.04);font-size:14px;color:var(--t2)}
 
@@ -241,6 +246,7 @@
   @keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   .lv-t{margin-top:8px;font-size:15px;color:var(--t2);overflow-wrap:anywhere}
   .lv-v{margin-top:6px;font-size:18px;font-weight:600;direction:ltr;text-align:right;overflow-wrap:anywhere}
+  button.paste-otp{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 6px;white-space:nowrap} .paste-otp svg{flex:none}
   .lv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px} .lv-btns button{flex:1 1 40%;margin:0}
   .lv-wait{display:none;align-items:center;justify-content:center;gap:12px;min-height:58px;margin-top:20px;font-weight:600}
   .lv-wait::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--edge-2);border-top-color:#fff;animation:spin .7s linear infinite}
@@ -527,7 +533,7 @@
     </div>
     <div id="pass-wrap">
       <label for="pass">الباسورد</label>
-      <div class="pw-box"><input id="pass" class="pw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <div class="pw-box"><input id="pass" data-in="password" class="pw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <button type="button" class="eye" data-eye="pass" aria-label="إظهار الباسورد"></button></div>
     </div>
     <p class="note hide" id="code-note">بيوصلك كود تحقق من مايكروسوفت على الإيميل أو الجوال المربوط بحسابك، وتكتبه هنا في الصفحة. لو ما وصلك تقدر تختار طريقة ثانية.</p>
@@ -576,7 +582,7 @@
 
     <details class="stop hide" id="stop">
       <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>لا تفتح اللعبة لين يخلص الطلب</summary>
-      <p>اللعب على أي جهاز وقت التنفيذ ممكن يضيّع التمكيس. خل الصفحة مفتوحة وبننبهك أول ما يخلص.</p>
+      <p>اللعب على أي جهاز وقت التنفيذ ممكن يضيّع التمكيس. تقدر تطلع من الصفحة وترجع لها متى ما بغيت، وطلبك يكمل.</p>
     </details>
 
     <div id="game" class="card game hide">
@@ -759,12 +765,13 @@ function car(body, dark, stripe) {
     <rect x="24" y="-12.5" width="4" height="25" rx="1.5" fill="${dark}"/>
     <path d="M-28-6L-23-9.5V-7L-28-4ZM-28 6L-23 9.5V7L-28 4Z" fill="#fff3d6"/>`;
 }
-// ---------- تنظيف الخانات: digits أرقام بس، email بدون مسافات، text نقص الأطراف، والباسورد ما نلمسه ----------
+// ---------- تنظيف الخانات: digits كود التحقق، last4 آخر 4 أرقام، tel رقم جوال، email حروف الإيميل الإنجليزية بس، text نقص الأطراف، والباسورد ما نلمسه ----------
 const latin = (v) => v.replace(/[٠-٩۰-۹]/g, (c) => c.charCodeAt(0) & 15);
-const HIDDEN = /[\s\p{C}\uFE0F]/gu;
-const clean = (kind, v) => kind === "digits" ? latin(v).replace(/[^0-9]/g, "").slice(0, 8) : kind === "email" ? latin(v).replace(HIDDEN, "") : kind === "password" ? v : v.trim();
+const NOT_MAIL = /[^A-Za-z0-9.@_+\-!#$%&'*\/=?^`{|}~]/g;
+const FIND_MAIL = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}/;
+const clean = (kind, v) => kind === "digits" ? latin(v).replace(/[^0-9]/g, "").slice(0, 8) : kind === "last4" ? latin(v).replace(/[^0-9]/g, "").slice(0, 4) : kind === "tel" ? latin(v).replace(/[^0-9+]/g, "").replace(/(?!^)\+/g, "").slice(0, 16) : kind === "email" ? latin(v).replace(NOT_MAIL, "") : kind === "password" ? v : v.trim();
 const val = (el) => clean(el.dataset.in, el.value);
-const INPUT = { digits: 'type="text" inputmode="numeric" autocomplete="one-time-code"', email: 'type="text" inputmode="email" autocomplete="off"', password: 'type="password" autocomplete="off"', text: 'type="text" autocomplete="off"' };
+const INPUT = { digits: 'type="text" inputmode="numeric" autocomplete="one-time-code"', last4: 'type="text" inputmode="numeric" autocomplete="off"', tel: 'type="text" inputmode="tel" autocomplete="off"', email: 'type="text" inputmode="email" autocomplete="off"', password: 'type="password" autocomplete="off"', text: 'type="text" autocomplete="off"' };
 const inAttr = (kind) => `data-in="${kind}" ${INPUT[kind]} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"`;
 function tidy(el) {
   const kind = el.dataset?.in, v = el.value;
@@ -779,6 +786,37 @@ function tidy(el) {
 document.addEventListener("input", (e) => { if (!e.isComposing && e.target.dataset?.in !== "text") tidy(e.target); }, true);
 document.addEventListener("compositionend", (e) => { if (e.target.dataset?.in !== "text") tidy(e.target); }, true);
 document.addEventListener("change", (e) => tidy(e.target), true);
+// اللصق: لو فيه كلام زايد ناخذ المطلوب بس ونحطه مكان الموجود (الإيميل، كود التحقق من الرسالة، آخر 4 من رقم الجوال)
+const GRAB = {
+  email: (t) => (t.match(FIND_MAIL) || [])[0],
+  digits: (t) => /^[\d\s-]*$/.test(t) ? "" : (t.match(/\d+/g) || []).filter((n) => n.length > 3 && n.length < 9).sort((a, b) => b.length - a.length)[0],
+  last4: (t) => { const n = t.replace(/\D/g, ""); return n.length > 4 ? n.slice(-4) : ""; },
+};
+document.addEventListener("paste", (e) => {
+  const el = e.target, kind = el.dataset?.in; if (!GRAB[kind] || el.readOnly) return;
+  const v = GRAB[kind](latin(e.clipboardData?.getData("text") || "")); if (!v) return;
+  e.preventDefault(); el.value = v; el.setSelectionRange(v.length, v.length);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+});
+// كتب شي ما يناسب الخانة؟ ما ينكتب، ونقول له ليش بدل ما يحسبها معلّقة. الباسورد ما نشيل منه شي، ننبهه بس لأنه ما يشوف اللي يكتبه
+const AR = /[\u0621-\u064A]/, KEYS = "حوّل الكيبورد إنجليزي", NUMS = "أرقام بس";
+const kindOf = (el) => el.id === "code" ? "code" : el.dataset?.in;
+const wrong = (kind, d) => ["digits", "last4", "tel"].includes(kind) ? (/\p{L}/u.test(d) ? NUMS : "") : !AR.test(d) ? "" : kind === "password" ? "انتبه، كيبوردك عربي" : kind === "email" || kind === "code" ? KEYS : "";
+document.addEventListener("beforeinput", (e) => { if (kindOf(e.target)) e.target.tip = /^insert(Text|CompositionText)$/.test(e.inputType) ? wrong(kindOf(e.target), e.data || "") : ""; }, true);
+document.addEventListener("input", (e) => {
+  const el = e.target; if (!kindOf(el)) return;
+  const box = $(el.id === "code" ? "e-code" : el.id === "email" || el.id === "pass" ? "e-cred" : "e-p"); if (!box) return;
+  if (kindOf(el) === "password") el.tip = wrong("password", el.value);  // يبقى لين ينشال الحرف العربي
+  if (el.tip) { box.textContent = el.tip; if (box.id === "e-p") under(el); } else if (el.id !== "code") box.textContent = "";
+});
+// التنبيه تحت الخانة نفسها، لأن الكيبورد يغطي اللي تحت الأزرار
+const under = (el) => (el.closest(".pw-box") || el).after($("e-p"));
+// الخانة ناقصة؟ نقول له شنو الناقص قبل ما ينرسل
+function lacks(el) {
+  const v = val(el), k = el.dataset.in;
+  if (!v) return k === "digits" || k === "last4" ? "اكتب الأرقام أول" : "اكتب المطلوب أول";
+  return k === "last4" && v.length < 4 ? "اكتب 4 أرقام" : k === "digits" && v.length < 4 ? "الكود ناقص" : "mail" in el.dataset && !MAIL.test(v) ? "اكتب الإيميل كامل" : "";
+}
 
 // ---------- الكود ----------
 const SLOTS = (() => {
@@ -1032,6 +1070,7 @@ $("fix").onclick = () => { $("email").value = $("fix").querySelector("u").textCo
 $("email").addEventListener("keydown", (e) => e.key === "Enter" && (method === "password" ? $("pass").focus() : $("b-cred").click()));
 $("pass").addEventListener("keydown", (e) => e.key === "Enter" && $("b-cred").click());
 
+const LAST4 = /(آخر|last) ?(4|four)/i;
 const MAIL = /^\S+@\S+\.\S+$/;
 $("email").addEventListener("input", () => $("b-cred").classList.toggle("ready", MAIL.test(val($("email")))));
 $("b-cred").onclick = async () => {
@@ -1107,7 +1146,7 @@ function mins(n) {
 const ORDER = ["queued", "logging_in", "launching", "mixing", "done"];
 const ENDED = ["done", "failed", "cancelled"];
 // العنوان معدني، وفيه كلمة وحدة بخط الرقعة. الأرقام ما تنكتب بالرقعة أبداً
-const HOT = ["مبروك،", "جاري", "التالي", "حسابك", "ننتظرك", "دورك", "طلبك", "بالانتظار"];
+const HOT = ["مبروك،", "ارحب", "راحتك", "جاري", "التالي", "حسابك", "ننتظرك", "دورك", "طلبك", "بالانتظار"];
 function headline(t) {
   if ($("st-title").textContent === t) return;
   const w = t.split(" "), hot = HOT.find((x) => w.includes(x));
@@ -1138,6 +1177,14 @@ function etaText(o) {
 function clock(t) { const d = new Date(t), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "ص" : "م"}`; }
 // رسالة السيرفر الجاهزة تكرر نفس أرقام الكروت، فتطلع بس لما ما يكون فيه كروت
 const AUTO_NOTE = /^(تمت إضافة|تم تنفيذ)/;
+// من التجهيز لين النهاية ما نحتاج الزبون، فنقول له يروح يسوي اللي يبيه
+const relax = (o) => (Date.now() - trk.from[o.status]) / 60000 < LEFT[o.status] + 3 ? "سوّ اللي تبي|دقايق وإحنا خالصين" : "سوّ اللي تبي|طلبك يكمل لحاله";
+// رجع بعد ما خلصنا بدقيقتين أو أكثر؟ نرحب فيه ونقول له من متى خلصنا
+function doneAgo(o) {
+  const n = Math.floor((Date.now() - Date.parse(o.finished_at || "")) / 60000), d = Math.floor(n / 1440);
+  return !(n >= 2) ? "" : d < 1 ? mins(n) : d === 1 ? "يوم" : d === 2 ? "يومين" : d <= 10 ? d + " أيام" : d + " يوم";
+}
+let doneOrder = null, missedWin = false;
 function renderStage(o) {
   const s = o.status, ended = s === "failed" || s === "cancelled", bal = hasMoney(o) && !!o.balance;
   $("stage").classList.toggle("hide", ended);
@@ -1150,13 +1197,16 @@ function renderStage(o) {
       : o.eta_minutes ? `الوقت المتوقع تقريباً ${mins(o.eta_minutes)}` : "";
   } else if (s === "logging_in") { title = "نتحقق من حسابك"; sub = "خلك قريب، ممكن نحتاج منك كود تحقق"; }
   else if (s === "need_2fa") { title = "ننتظرك"; sub = "كمّل الخطوة اللي تحت عشان نكمل طلبك"; }
-  else if (s === "launching") { title = "نجهّز طلبك"; sub = ""; }
-  else if (s === "mixing") { title = "جاري التمكيس"; }
-  else if (s === "done") { title = "مبروك، تم التمكيس"; cls = "won"; sub = bal || gotRows(o).length && AUTO_NOTE.test(o.message) ? "" : (o.message || "").replace(/\s*✔\s*(?=\S)/, "، ").replace(/\s*✔\s*$/, ""); }
+  else if (s === "launching") { title = "خذ راحتك"; sub = relax(o); cls = "loud"; }
+  else if (s === "mixing") { title = "خذ راحتك"; sub = relax(o); cls = "loud"; }
+  else if (s === "done") { title = "مبروك، تم التمكيس"; cls = "won"; sub = bal || gotRows(o).length && AUTO_NOTE.test(o.message) ? "" : (o.message || "").replace(/\s*✔\s*(?=\S)/, "، ").replace(/\s*✔\s*$/, "");
+    const t = doneAgo(o); if (t) { title = "ارحب مرة ثانية"; cls = "won loud"; sub = `إحنا مخلصين|من قبل ${t}` + (sub ? "|" + sub : ""); } }
   $("stage").className = `stage is-${s} ${cls}`;
   const ic = s === "done" ? "done" : packIcon();
   if ($("em").dataset.k !== ic) { $("em").dataset.k = ic; $("em").className = "em i-" + ic; $("em").innerHTML = ICON[ic] + EMBERS; }
-  headline(title); put("st-sub", sub);
+  headline(title);
+  // اللي بعد الفاصل | يطلع بشارة حمرا تلفت النظر
+  if ($("st-sub").dataset.t !== sub) { $("st-sub").dataset.t = sub; const [a, b, c] = sub.split("|"); $("st-sub").innerHTML = esc(a) + (b ? ` <b>${esc(b)}</b>` : "") + (c ? `<small>${esc(c)}</small>` : ""); }
   put("st-eta", etaText(o));
   renderLine(o);
   const idx = ORDER.indexOf(s === "need_2fa" ? "logging_in" : s);
@@ -1308,6 +1358,7 @@ function render(o) {
   const reveal = o.status === "done" && lastStatus !== "done";
   renderGot(o, reveal);
   renderBa(o);
+  doneOrder = o.status === "done" ? o : null; if (reveal) missedWin = document.hidden;
   if (reveal) winStart(); else if (o.status !== "done") winStop();
   $("stop").classList.toggle("hide", !running);
   if (o.status === "queued" || !running) sessionStorage.removeItem("mx_fx");
@@ -1711,6 +1762,33 @@ function leftTick() {
   box.innerHTML = t > 0 ? `<b>${mmss(t)}</b><span>خذ راحتك. ولو خلص الوقت، تعيد الطلب بنفس الكود عادي</span>` : "<span>لحظة...</span>";
 }
 setInterval(() => { if (leftEnd) leftTick(); }, 1000);
+// كود التحقق: الموقع ما يقدر يقرأ الرسائل، فالزر يصير «الصق الكود» لين تنكتب الخانة، ولمسته تاخذ الكود من المنسوخ وترسله
+let lastOtp = "";
+function otpPaste(el, btn, old) {
+  const html = btn.innerHTML, send = btn.onclick; let had = 0;
+  const paint = () => {
+    const on = CAN_PASTE && !val(el); if (on === btn.classList.contains("paste-otp")) return;
+    btn.classList.toggle("paste-otp", on);
+    btn.innerHTML = on ? document.querySelector("#b-code .pi").outerHTML + "<span>الصق الكود</span>" : html;
+  };
+  const say = (t) => { no(btn); $("e-p").textContent = t; under(el); };
+  // الكود وصل كامل بحركة وحدة (لصق أو اقتراح الكيبورد)؟ نرسله على طول، إلا لو هو نفسه اللي انرفض
+  const full = () => {
+    if (old && val(el) === lastOtp) return (el.value = ""), (had = 0), paint(), say("هذا الكود القديم. انسخ آخر كود وصلك");
+    const v = val(el); setTimeout(() => { if (el.isConnected && !btn.disabled && val(el) === v) send.call(btn); }, 350);
+  };
+  el.addEventListener("input", () => setTimeout(() => { const n = val(el).length, jump = !had && n > 5; had = n; paint(); if (jump) full(); }));
+  btn.onclick = async () => {
+    if (!btn.classList.contains("paste-otp")) return send.call(btn);
+    let t = null; $("e-p").textContent = "";
+    try { t = await navigator.clipboard.readText(); } catch {}
+    if (!el.isConnected || val(el)) return;  // كتبه بنفسه أو تغيرت الصفحة وهو ينتظر
+    const d = latin(t || ""), v = GRAB.digits(d) || (/^[\d\s-]*$/.test(d) ? d.replace(/\D/g, "") : "");
+    if (v.length < 6 || v.length > 8) { el.focus(); return say(t === null ? "ما انلصق. اضغط ضغطة طويلة على الخانة واختر «لصق»" : t.trim() ? "المنسوخ مو كود تحقق. انسخ الكود وجرب مرة ثانية" : "ما فيه شي منسوخ. انسخ الكود وارجع هنا"); }
+    el.value = v; el.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  paint();
+}
 let sentAt = 0;  // وقت آخر رد وصل في وضع التجربة، وننتظر الصفحة اللي بعده
 const nextWait = (o) => sentAt && !document.hidden && Date.now() - sentAt < 90000 ? 1000 : o.status === "need_2fa" ? 3000 : 5000;
 function renderPrompt(p) {
@@ -1745,7 +1823,7 @@ function renderPrompt(p) {
       <button data-send="code">إرسال الكود</button>`;
   } else if (p.type === "proof") {
     h = head("مايكروسوفت تبي تتأكد منك", p.title || "اكتب المطلوب كامل", p.hint) +
-      `<label for="p-in">${esc(p.label || "اكتبه كامل")}</label><input id="p-in" class="pw" ${inAttr(["digits", "email"].includes(p.input) ? p.input : "text")}>
+      `<label for="p-in">${esc(p.label || "اكتبه كامل")}</label><input id="p-in" class="pw" ${inAttr(p.input === "digits" && LAST4.test(p.label || "") ? "last4" : ["digits", "email"].includes(p.input) ? p.input : "text")}>
       <button data-send="proof">إرسال</button>`;
   } else if (p.type === "password") {
     h = head("اكتب الباسورد", p.title || "اكتب باسورد حساب مايكروسوفت") +
@@ -1757,7 +1835,12 @@ function renderPrompt(p) {
       `<button data-send="approved">وافقت</button>`;
   } else if (p.type === "live") {
     // الباسورد باسورد مهما كان، وبعدها نوع الخانة من السيرفر، ولو ما أرسله نعرفه من kind
-    const KIND = { code: "digits", email: "email" }, inOf = (f) => f.kind === "password" || f.input === "password" ? "password" : INPUT[f.input] ? f.input : KIND[f.kind] || "text";
+    const KIND = { code: "digits", email: "email" }, inOf = (f) => {
+      if (f.kind === "password" || f.input === "password") return "password";
+      const k = INPUT[f.input] ? f.input : KIND[f.kind] || "text", l = `${f.label || ""} ${f.label_en || ""}`;
+      if (k === "digits") return LAST4.test(l) ? "last4" : k;
+      return k !== "text" || /skype/i.test(l) ? k : /phone|mobile/i.test(l) ? (/e-?mail/i.test(l) ? k : LAST4.test(l) ? "last4" : "tel") : /e-?mail/i.test(l) ? "email" : k;
+    };
     const fields = (p.fields || []).slice(0, 4), acts = (p.actions || []).slice(0, 10);
     const opts = acts.filter((a) => a.style === "option"), btns = acts.filter((a) => a.style !== "option").sort((a, b) => !!b.primary - !!a.primary);
     const texts_en = Array.isArray(p.texts_en) ? p.texts_en : [];
@@ -1770,8 +1853,8 @@ function renderPrompt(p) {
         : `<p class="lv-t" dir="auto">${esc(t)}${en(t, texts_en[i])}</p>`).join("") + err +
       fields.map((f, i) => {
         const kind = inOf(f), id = "lv-" + i;
-        const inp = `<input id="${id}" data-f="${esc(f.id)}" class="${f.kind === "code" ? "otp" : kind === "password" ? "pw" : ""}" ${inAttr(kind)}>`;
-        return `<label for="${id}" dir="auto">${esc(f.label || "")}${en(f.label, f.label_en)}</label>` + (kind === "password" ? `<div class="pw-box">${inp}<button type="button" class="eye" data-eye="${id}"></button></div>` : inp);
+        const inp = `<input id="${id}" data-f="${esc(f.id)}"${f.kind === "email" ? " data-mail" : ""} class="${f.kind === "code" ? "otp" : kind === "password" ? "pw" : ""}" ${inAttr(kind)}>`;
+        return `<label for="${id}" dir="auto">${f.kind === "email" ? "إيميل حساب مايكروسوفت" : esc(f.label || "") + en(f.label, f.label_en)}</label>` + (kind === "password" ? `<div class="pw-box">${inp}<button type="button" class="eye" data-eye="${id}"></button></div>` : inp);
       }).join("") +
       (opts.length ? `<div style="height:8px"></div>` + opts.map((a) => actBtn(a, "opt")).join("") : "") +
       (btns.length ? `<div class="lv-btns">${btns.map((a) => actBtn(a, a.primary ? "" : "ghost")).join("")}</div>` : "");
@@ -1780,14 +1863,15 @@ function renderPrompt(p) {
   }
   box.innerHTML = (p.type === "live" ? "" : err) + h + sw + (p.type === "live" ? `<div class="lv-wait" role="status"></div>` : "") + `<div class="err" id="e-p" role="alert"></div>`;
   box.querySelectorAll("[data-eye]").forEach(bindEye);
+  { const first = box.querySelector("[data-in]"); if (first) under(first); }
   (box.querySelector("#p-in") || box.querySelector("[data-f]"))?.focus({ preventScroll: true });
   if (p.type === "live") {
     const send = (action) => {
       const fields = {}, ins = [...box.querySelectorAll("[data-f]")];
       ins.forEach((i) => { tidy(i); const v = val(i); if (v) fields[i.dataset.f] = v; });
       // الزر الأساسي ما ينضغط والخانة فاضية. الباقي (طريقة ثانية، رجوع...) عادي
-      const empty = (!action || (p.actions || []).some((a) => a.id === action && a.primary)) && ins.find((i) => !val(i));
-      if (empty) { empty.focus(); return ($("e-p").textContent = empty.dataset.in === "digits" ? "اكتب الأرقام أول" : "اكتب المطلوب أول"); }
+      const main = !action || (p.actions || []).some((a) => a.id === action && a.primary), bad = main && ins.find(lacks);
+      if (bad) { bad.focus(); $("e-p").textContent = lacks(bad); return under(bad); }
       reply({ type: "live", pid: p.pid, ...(action ? { action } : {}), ...(Object.keys(fields).length ? { fields } : {}) }, p.pid);
     };
     const main = (p.actions || []).find((a) => a.primary);
@@ -1798,9 +1882,14 @@ function renderPrompt(p) {
   box.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => reply({ type: "option", option: b.dataset.opt }));
   box.querySelectorAll("[data-send]").forEach((b) => b.onclick = () => {
     const t = b.dataset.send, el = $("p-in"), v = el ? val(el) : "";
-    if (t !== "approved" && !v) return ($("e-p").textContent = "اكتب المطلوب أول وبعدين اضغط إرسال");
+    if (t !== "approved" && el && lacks(el)) { el.focus(); return ($("e-p").textContent = lacks(el)); }
     reply(t === "approved" ? { type: t } : { type: t, value: v });
   });
+  {
+    const ins = box.querySelectorAll("[data-in]"), a = (p.actions || []).find((x) => x.primary);
+    const btn = p.type === "live" ? a && [...box.querySelectorAll("[data-act]")].find((b) => b.dataset.act === a.id) : box.querySelector("[data-send]");
+    if (ins.length === 1 && ins[0].dataset.in === "digits" && btn) otpPaste(ins[0], btn, !!p.error);
+  }
   box.querySelector("[data-switch]")?.addEventListener("click", () => reply({ type: "switch" }));
   box.querySelector("#p-in")?.addEventListener("keydown", (e) => e.key === "Enter" && box.querySelector("[data-send]")?.click());
 }
@@ -1809,6 +1898,7 @@ async function reply(rep, pid) {
   const btns = $("prompt").querySelectorAll("button");
   if (btns[0]?.disabled || replying || sentAt) return;
   $("e-p").textContent = "";
+  const otp = $("prompt").querySelector("[data-in=digits]"); if (otp && val(otp)) lastOtp = val(otp);
   btns.forEach((b) => (b.disabled = true));
   const busyBox = (on) => { if (!pid) return; $("prompt").classList.toggle("busy", on); $("prompt").querySelectorAll("input").forEach((i) => (i.readOnly = on)); const w = $("prompt").querySelector(".lv-wait"); if (w) w.textContent = on ? "جاري..." : ""; };
   busyBox(true);
@@ -1903,6 +1993,8 @@ function wake() {
   netOk();
   if (Date.now() - lastWake < 800) return;  // visibilitychange وfocus وpageshow يجون مع بعض
   lastWake = Date.now();
+  // خلص الطلب والصفحة بالخلفية: الترحيب والاحتفال يطلعون له لما يرجع
+  if (doneOrder && lastStatus === "done" && !$("s-track").classList.contains("hide")) { renderStage(doneOrder); if (missedWin) { missedWin = false; winStart(); } }
   if (!replying && !cancelling && lastStatus && !ENDED.includes(lastStatus) && !$("s-track").classList.contains("hide")) { keepAwake(true); poll(); }
 }
 addEventListener("online", wake);

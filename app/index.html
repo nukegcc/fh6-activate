@@ -121,6 +121,7 @@
   .order > div{flex:1;min-width:0} .order + .order,.alert + .alert{border-top:1px solid var(--line)}
   .order:active{transform:none;opacity:.7}
   .l1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:center} .l1 .mono,.nb{white-space:nowrap} .l1 h2{flex:1;min-width:0} .l1 .mono{font-size:16px;font-weight:600;letter-spacing:.2px}
+  .pk-c{padding:0 10px;border-radius:99px;border:1px solid var(--line);color:var(--text);font-size:12.5px}
   .l2{display:flex;gap:2px 10px;flex-wrap:wrap;margin-top:3px;font-size:13.5px;color:var(--mute)}
   .l3{font-size:14px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
   .gain{font-weight:600;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -620,11 +621,14 @@ function renderNow() {
 // أمر إعادة التشغيل مدعوم من إصدار 4.4
 const canRestart = (w) => v4(w, 4);
 function v4(w, min) { const [a, b] = String(w.version || "0").split(".").map((x) => parseInt(x) || 0); return a > 4 || (a === 4 && (b || 0) >= min); }
+// الزبون اختار عدد؟ الاسم يصير بأرقامه هو (وباقي الباقة مثل ما هي). العلامة تطلع بس لو غيّر عن رقم الباقة
+const oname = (o) => o.picks ? parts({ ...specOf(byKey(o.product_key) || {}), ...o.picks }).join(" + ") || pname(o.product_key) : pname(o.product_key);
+const picked = (o) => { const s = specOf(byKey(o.product_key) || {}); return !!o.picks && Object.keys(o.picks).some((k) => Number(o.picks[k]) !== Number(s[k])); };
 function orderRow(o) {
   const live = LIVE.includes(o.status), gain = o.status === "done" && o.cr_after != null && o.cr_before != null ? o.cr_after - o.cr_before : null;
   const when = o.status === "need_2fa" ? "ينتظر من " + dur(since(o.updated_at)) : live && o.claimed_at ? "شغّال من " + dur(since(o.claimed_at)) : ago(o.created_at);
   return `<button class="order" data-a="detail" data-id="${esc(o.id)}">${orderEm(o)}<div><div class="l1"><span class="mono">${esc(o.code)}</span><span class="st s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span></div>
-    <div class="l2"><span>${esc(pname(o.product_key))}</span><span>${when}</span>${o.worker ? `<span>${esc(o.worker)}</span>` : ""}${gain > 0 ? `<span class="gain mono">+${fmt(gain)}</span>` : ""}${o.auto_retries ? `<span>إعادة ${o.auto_retries}</span>` : ""}</div>
+    <div class="l2"><span>${esc(oname(o))}</span>${picked(o) ? `<span class="pk-c">اختيار الزبون</span>` : ""}<span>${when}</span>${o.worker ? `<span>${esc(o.worker)}</span>` : ""}${gain > 0 ? `<span class="gain mono">+${fmt(gain)}</span>` : ""}${o.auto_retries ? `<span>إعادة ${o.auto_retries}</span>` : ""}</div>
     ${o.message && (live || o.status === "failed" || o.message === "customer timeout") ? `<div class="l3">${esc(tr(o.message))}</div>` : ""}</div></button>`;
 }
 const FILTERS = [["all", "الكل", () => true], ["queued", "بالانتظار", (o) => o.status === "queued"], ["live", "شغّال", (o) => LIVE.includes(o.status)], ["done", "تم", (o) => o.status === "done"], ["failed", "فشل", (o) => o.status === "failed"], ["cancelled", "ملغي", (o) => o.status === "cancelled"]];

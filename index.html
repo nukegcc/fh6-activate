@@ -32,6 +32,10 @@
     --i-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4a3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2.5'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 15v2'/%3E%3C/svg%3E");
     --i-flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 22V4s1-1 4-1 5 2 8 2 3-1 3-1v11s-1 1-3 1-5-2-8-2-4 1-4 1'/%3E%3C/svg%3E");
     --i-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+    --i-user:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6'/%3E%3C/svg%3E");
+    --i-tune:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M19 7h1M4 17h1M11 17h9'/%3E%3Ccircle cx='16' cy='7' r='3'/%3E%3Ccircle cx='8' cy='17' r='3'/%3E%3C/svg%3E");
+    --i-bolt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2.500 5 13.500h6l-1 8 8-11h-6z'/%3E%3C/svg%3E");
+    --i-gift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.500 5 12'/%3E%3C/svg%3E");
     --i-stop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4a3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15 9l-6 6M9 9l6 6'/%3E%3C/svg%3E");
     --i-pad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.600C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.500-.5 2-1l1.400-1.400A2 2 0 0 1 9.8 16h4.4a2 2 0 0 1 1.400.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.500-.6-6.600-.7-7.400A4 4 0 0 0 17.3 5z'/%3E%3C/svg%3E");
     --i-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ff0b4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.3l2.8 2.700L16 9.5'/%3E%3C/svg%3E")}
@@ -184,11 +188,14 @@
 
   .prog{display:flex;margin-top:32px;counter-reset:n;font-size:13px;color:var(--t3)}
   .prog li{position:relative;flex:1;counter-increment:n}
-  .prog li::before{content:counter(n);display:grid;place-items:center;width:38px;height:38px;margin:0 auto 8px;border-radius:50%;border:1px solid var(--edge-2);background:#000;font-weight:700;font-size:15px;line-height:1;transition:border-color .5s,background-color .5s,color .5s}
-  .prog li + li::after{content:"";position:absolute;top:19px;right:calc(-50% + 24px);width:calc(100% - 48px);height:1px;background:rgba(255,255,255,.16)}
-  .prog li.done{color:var(--t2)} .prog li.done::before{content:"";background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.5 5 12'/%3E%3C/svg%3E") center/18px no-repeat;border-color:#fff}
-  .prog li.now{color:#fff;font-weight:600} .prog li.now::before{border-color:var(--fire);background:var(--fire);color:#fff;animation:pulse 2s ease-out infinite}
-  .prog li.done + li::after{background:linear-gradient(270deg,#fff,var(--fire))} .prog li.done + li.done::after{background:#fff}
+  .prog li{--p:var(--i-clock)} .prog li:nth-child(2){--p:var(--i-user)} .prog li:nth-child(3){--p:var(--i-tune)} .prog li:nth-child(4){--p:var(--i-bolt)} .prog li:nth-child(5){--p:var(--i-gift)}
+  .prog li::before{content:"";display:block;box-sizing:border-box;width:42px;height:42px;margin:0 auto 8px;border-radius:50%;border:1px solid var(--edge-2);background:var(--p) center/19px no-repeat #000;transition:border-color .5s,background-color .5s}
+  .prog li:not(.done,.now)::before{border-color:rgba(255,255,255,.12);filter:brightness(.55)}
+  .prog li + li::after{content:"";position:absolute;top:20px;right:calc(-50% + 27px);width:calc(100% - 54px);height:2px;border-radius:2px;background:rgba(255,255,255,.14)}
+  .prog li.done{color:var(--t2)} .prog li.done::before{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 16.5 5 12'/%3E%3C/svg%3E") center/18px no-repeat;border-color:#fff}
+  .prog li.now{color:#fff;font-weight:600} .prog li.now::before{border:3px solid transparent;background:var(--p) center/19px no-repeat,linear-gradient(var(--fire),var(--fire)) padding-box,conic-gradient(from var(--a),rgba(237,33,36,.35) 0 50%,#fff 96%,rgba(237,33,36,.35)) border-box;animation:orbit 1.6s linear infinite,pulse 2s ease-out infinite}
+  .prog li.done + li::after{background:#fff} .prog li.now + li::after{background:linear-gradient(270deg,var(--fire),transparent 45%) 0 0/200% 100%,rgba(255,255,255,.14);animation:flow 1.5s linear infinite}
+  @keyframes flow{from{background-position:0 0,0 0}to{background-position:200% 0,0 0}}
   @keyframes pulse{from{box-shadow:0 0 0 0 rgba(237,33,36,.55)}to{box-shadow:0 0 0 13px rgba(237,33,36,0)}}
 
   /* العداد: الفلوس ذهبي ومعه + */
@@ -222,7 +229,7 @@
   /* المطلوب من الزبون، والنتيجة، والإلغاء */
   .banner,.confirm{font-size:15px;line-height:1.8;color:var(--t2)} .banner b{color:#fff;font-weight:600}
   .banner .h,.confirm .h{--k:var(--i-sms);display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:20px;font-weight:700;line-height:1.45;color:#fff}
-  .banner .h::before,.confirm .h::before,.game .top::before,.mile .m::before{content:"";flex:none;width:46px;height:46px;border-radius:15px;background:var(--k) center/23px no-repeat rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  .banner .h::before,.confirm .h::before,.game .top::before{content:"";flex:none;width:46px;height:46px;border-radius:15px;background:var(--k) center/23px no-repeat rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
   .banner.bad .h{--k:var(--i-alert)} .banner.lock .h{--k:var(--i-lock)} .banner.flag .h{--k:var(--i-flag)} .banner.late .h{--k:var(--i-clock)} .banner.halt .h,.confirm .h{--k:var(--i-stop)}
   .banner ol{margin-top:4px;counter-reset:s} .banner ol li{position:relative;padding:8px 38px 0 0;counter-increment:s}
   .banner ol li::before{content:counter(s);position:absolute;right:0;top:9px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge-2);font-size:13px;font-weight:700;line-height:1;color:#fff}
@@ -255,9 +262,15 @@
   details p{padding:0 22px 20px;font-size:15px;color:var(--t2)}
   .stop summary{justify-content:flex-start;font-size:15px} .stop summary svg{color:var(--fire-hi)} .stop summary::after{margin-right:auto}
   .faq{margin-top:12px} .faq h2{font-size:17px} .faq details{margin:0 10px 8px;border-radius:18px} .faq details:last-child{margin-bottom:10px} .faq details summary{padding:14px 18px;font-size:15px} .faq details p{padding:0 18px 16px;font-size:14.5px}
-  .mile{margin:10px 0;padding:16px 18px;border-radius:22px;border:1px solid var(--edge);background:var(--tile);font-size:14px;line-height:1.7;color:var(--t2);animation:rise .6s var(--ease)}
-  .mile .m{display:flex;align-items:center;gap:14px} .mile .m::before{--k:var(--i-ok)} .mile .m > div{flex:1}
-  .mile b{display:block;color:#fff;font-size:16px;font-weight:700} .mile time{align-self:flex-start;font-size:13px;color:var(--t3);white-space:nowrap}
+  /* الشغل على طلبه: خطوتين مختصرة لكل مرحلة، وتتحرك لما تصير فعلاً */
+  .work{margin:10px 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;animation:rise .6s var(--ease)} .work.hide{display:none}
+  .work li{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;padding:10px;border-radius:22px;border:1px solid var(--edge);background:linear-gradient(180deg,#141414,#090909);font-size:16px;font-weight:600;line-height:1.4;color:var(--t3);transition:color .4s,border-color .4s}
+  .work li::before{content:"";flex:none;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+  .work .ok{color:var(--t2)} .work .ok::before{border:0;background:var(--i-ok) center/24px no-repeat}
+  .work .cur{color:#fff;border-color:rgba(237,33,36,.55)} .work .cur::before{border:3px solid transparent;background:linear-gradient(#111,#111) padding-box,conic-gradient(from var(--a),transparent 0 30%,var(--fire) 90%,#ffb3a3) border-box;animation:orbit 1s linear infinite}
+  .work .cur::after{content:"";position:absolute;bottom:0;right:0;width:45%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--fire-hi),transparent);animation:sweep 1.7s cubic-bezier(.45,0,.55,1) infinite}
+  @keyframes sweep{from{transform:translateX(100%)}to{transform:translateX(-325%)}}
+  .work .new{animation:swap .6s var(--ease)}
   .net{margin:14px 0 0;padding:10px 20px;border-radius:22px;border:1px solid rgba(255,74,63,.4);background:rgba(237,33,36,.1);font-size:14px;text-align:center}
 
   /* لعبة الانتظار */
@@ -308,8 +321,8 @@
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.intro{display:none}.draw path{stroke-dashoffset:0}}
 
   /* لمسات العمق: خيط ضوء على حافة كل كرت، وضوء أحمر خفيف ورا العنوان */
-  .card,.check,.gc,#got li,.mile,.stop,.faq,.plate,.pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-  .card,.check,.mile{background:linear-gradient(180deg,#121212,#090909)}
+  .card,.check,.gc,#got li,.work li,.stop,.faq,.plate,.pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .card,.check{background:linear-gradient(180deg,#121212,#090909)}
   .bare{background:none;box-shadow:none}
   .home::after{opacity:.6;background:radial-gradient(70% 30% at 50% 27%,#3a0d0f,transparent)}
 
@@ -375,11 +388,17 @@
   .check svg{box-sizing:content-box;width:21px;height:21px;margin:0;padding:11px;border-radius:14px;background:rgba(237,33,36,.1);box-shadow:inset 0 0 0 1px rgba(255,74,63,.22)}
 
   /* الدور: نقاط قدامك وأنت الأحمر */
-  .line{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:20px;font-size:13px;color:var(--t3)}
-  .line b{padding:3px 15px;border-radius:999px;background:var(--fire);color:#fff;font-weight:600;line-height:1.7;box-shadow:0 0 0 5px rgba(237,33,36,.16)}
-  .line i{width:12px;height:12px;border-radius:50%;background:linear-gradient(180deg,#fff,#8a8a8a);animation:ahead 1.8s calc(var(--n)*.18s) ease-in-out infinite}
-  .line s{width:22px;height:1px;background:var(--edge-2)} .line span{font-variant-numeric:tabular-nums}
-  @keyframes ahead{0%,100%{opacity:.35;transform:scale(.8)}40%{opacity:1;transform:none}}
+  .line{margin-top:24px;padding:20px 12px 16px;border-radius:28px;border:1px solid var(--edge);background:linear-gradient(180deg,#141414,#090909);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  :is(.is-queued,.is-launching) .em{width:92px;height:92px;margin-bottom:18px} .is-launching .em .e{display:block} .is-launching .em::after{animation-duration:1.8s} .is-launching .prog{margin-top:24px}
+  .q{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:12px;margin:0;padding:0;list-style:none}
+  .q li{position:relative;flex:none;display:grid;justify-items:center;gap:8px;font-size:13px;line-height:1.4;color:var(--t3);white-space:nowrap}
+  .q li::before{content:attr(data-n);display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;margin:11px 0;border-radius:50%;border:1px solid var(--edge-2);background:#171717;color:var(--t2);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr}
+  .q li + li::after{content:"";position:absolute;top:28px;right:-12px;width:12px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent) 0 0/200% 100%,rgba(255,255,255,.14);animation:flow 1.6s linear infinite}
+  .q .on{color:#fff} .q .on::before{width:48px;height:48px;margin:5px 0;border:3px solid transparent;background:var(--p) center/21px no-repeat,linear-gradient(#171717,#171717) padding-box,conic-gradient(from var(--a),rgba(255,255,255,.12) 0 45%,#fff 95%,rgba(255,255,255,.12)) border-box;animation:orbit 1.4s linear infinite}
+  .q .me{color:#fff;font-weight:700;font-size:14px} .q .me::before{width:58px;height:58px;margin:0;border:0;background:linear-gradient(180deg,var(--fire-hi),var(--fire));color:#fff;font-size:26px;font-weight:700;box-shadow:0 0 0 6px rgba(237,33,36,.16)}
+  .q .af::before{opacity:.4;border-style:dashed} .q.up .me::before{animation:landed 1.1s ease-out}
+  .q-t{margin:14px 6px 0;padding-top:14px;border-top:1px solid var(--edge);font-size:14px;line-height:1.7;color:var(--t2);text-wrap:balance} .q-t b{color:#fff;font-weight:600}
+  @media (max-width:350px){.line{padding-inline:6px}.q{gap:9px}.q li + li::after{right:-9px;width:9px}.q li::before{width:32px;height:32px;margin:13px 0}.q .on::before{width:44px;height:44px;margin:7px 0}}
 
   /* لما نحتاج الزبون: سطر واحد فوق، والمطلوب قدام عينه على طول */
   .stage.is-need_2fa{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:20px;text-align:right;padding:22px 12px 0;margin-bottom:20px}
@@ -482,7 +501,7 @@
 
   <!-- 1b. الزبون يختار العدد (يطلع بس لما السيرفر يرسل choose) -->
   <section id="s-pick" class="hide">
-    <div class="hd"><h2><span class="w">كم</span> <span class="w hot" style="--i:1">تبي؟</span></h2><p class="sub">هذا اللي بيصير عندك باللعبة، وإذا عندك أكثر ما ينقص</p></div>
+    <div class="hd"><h2><span class="w">كم</span> <span class="w hot" style="--i:1">تبي؟</span></h2><p class="sub">حسابك بيصير بهذا العدد بالضبط، حتى لو عندك أكثر</p></div>
     <div class="left hide" id="pk-left" role="status"></div>
     <form id="pk-f" novalidate><div class="modes" role="radiogroup" aria-label="طريقة الاختيار">
         <button type="button" class="md" role="radio" data-mode="default"><b>الديفولت</b><small>الباقة جاهزة</small></button>
@@ -536,8 +555,8 @@
         <h2 id="st-title"></h2>
         <p class="sub" id="st-sub"></p>
       </div>
-      <div class="line hide" id="line" aria-hidden="true"></div>
       <p id="st-eta"></p>
+      <div class="line hide" id="line"></div>
       <div id="fx" class="hide" aria-hidden="true">
         <div class="num" id="fx-num">0</div>
         <div class="unit" id="fx-unit"></div>
@@ -551,6 +570,7 @@
       </ol>
     </div>
 
+    <ol class="work hide" id="work" aria-live="polite"></ol>
     <div class="left hide" id="left" role="timer"></div>
     <div id="prompt" class="card hide"></div>
 
@@ -558,8 +578,6 @@
       <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>لا تفتح اللعبة لين يخلص الطلب</summary>
       <p>اللعب على أي جهاز وقت التنفيذ ممكن يضيّع التمكيس. خل الصفحة مفتوحة وبننبهك أول ما يخلص.</p>
     </details>
-
-    <div id="mile" class="mile hide" role="status"></div>
 
     <div id="game" class="card game hide">
       <div class="top">
@@ -1132,7 +1150,7 @@ function renderStage(o) {
       : o.eta_minutes ? `الوقت المتوقع تقريباً ${mins(o.eta_minutes)}` : "";
   } else if (s === "logging_in") { title = "نتحقق من حسابك"; sub = "خلك قريب، ممكن نحتاج منك كود تحقق"; }
   else if (s === "need_2fa") { title = "ننتظرك"; sub = "كمّل الخطوة اللي تحت عشان نكمل طلبك"; }
-  else if (s === "launching") { title = "نجهّز طلبك"; sub = "خطوة وحدة ويبدأ التمكيس"; }
+  else if (s === "launching") { title = "نجهّز طلبك"; sub = ""; }
   else if (s === "mixing") { title = "جاري التمكيس"; }
   else if (s === "done") { title = "مبروك، تم التمكيس"; cls = "won"; sub = bal || gotRows(o).length && AUTO_NOTE.test(o.message) ? "" : (o.message || "").replace(/\s*✔\s*(?=\S)/, "، ").replace(/\s*✔\s*$/, ""); }
   $("stage").className = `stage is-${s} ${cls}`;
@@ -1140,9 +1158,7 @@ function renderStage(o) {
   if ($("em").dataset.k !== ic) { $("em").dataset.k = ic; $("em").className = "em i-" + ic; $("em").innerHTML = ICON[ic] + EMBERS; }
   headline(title); put("st-sub", sub);
   put("st-eta", etaText(o));
-  const pos = s === "queued" && o.position > 1 ? o.position : 0, row = Math.min(pos - 1, 6);
-  $("line").classList.toggle("hide", !pos);
-  if (pos && $("line").dataset.n !== String(pos)) { $("line").dataset.n = pos; $("line").innerHTML = "<b>أنت</b><s></s>" + Array.from({ length: row }, (_, i) => `<i style="--n:${i}"></i>`).join("") + (pos - 1 > row ? `<span dir="ltr">+${pos - 1 - row}</span>` : ""); }
+  renderLine(o);
   const idx = ORDER.indexOf(s === "need_2fa" ? "logging_in" : s);
   $("prog").classList.toggle("all", s === "done");
   [...$("prog").children].forEach((li, i) => {
@@ -1150,6 +1166,39 @@ function renderStage(o) {
     if (i === idx) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
   });
   $("bal").classList.toggle("hide", s !== "done" || !bal || gotRows(o).some((x) => x.k === "credits"));
+}
+// الطابور: اللي نشتغل عليه الحين ← اللي قبله ← هو ← اللي وراه. ahead و behind من السيرفر، ولو ما وصلوا نعرض دوره بس
+const AT = { logging_in: "مرحلة الحساب", need_2fa: "مرحلة الحساب", launching: "مرحلة التجهيز", mixing: "مرحلة التمكيس" };
+const AT_I = { logging_in: "user", need_2fa: "user", launching: "tune", mixing: "bolt" };
+let lineKey = "", linePos = 0;
+function renderLine(o) {
+  const box = $("line"), pos = o.status === "queued" ? o.position || 0 : 0, ahead = (Array.isArray(o.ahead) ? o.ahead : []).filter((x) => AT[x]), behind = Number(o.behind) || 0;
+  const on = pos > 1 || (pos === 1 && (ahead.length > 0 || behind > 0));
+  box.classList.toggle("hide", !on); if (!on) { lineKey = ""; linePos = 0; return; }
+  const key = [pos, ahead, behind].join("|"); if (key === lineKey) return;
+  const was = {}, moved = linePos > pos; box.querySelectorAll("[data-r]").forEach((li) => (was[li.dataset.r] = li.getBoundingClientRect().left));
+  // قدامه أكثر من 2؟ نجمعهم بدائرة وحدة عشان ما ينزحم السطر
+  const near = Math.min(pos - 1, pos - 1 > 2 ? 1 : 2), more = pos - 1 - near, li = [];
+  if (ahead.length) li.push(`<li class="on" data-r="on" style="--p:var(--i-${AT_I[ahead[0]]})">الحين</li>`);
+  if (more) li.push(`<li data-r="more" data-n="+${more}"></li>`);
+  for (let p = pos - near; p < pos; p++) li.push(`<li data-r="${p - pos}" data-n="${p}"></li>`);
+  li.push(`<li class="me" data-r="0" data-n="${pos}">أنت</li>`);
+  if (behind) li.push(`<li class="af" data-r="1" data-n="+${behind}">وراك</li>`);
+  const now = ahead.length > 1 ? `نشتغل الحين على <b>${ahead.length === 2 ? "طلبين" : ahead.length + " طلبات"}</b> قبلك` : ahead.length ? `الطلب اللي قبلك ب<b>${AT[ahead[0]]}</b>` : "";
+  box.innerHTML = `<ol class="q${moved ? " up" : ""}" aria-hidden="true">${li.join("")}</ol>${now && `<p class="q-t">${now}</p>`}`;
+  if (moved && !noMotion()) box.querySelectorAll("[data-r]").forEach((el) => { const d = was[el.dataset.r] - el.getBoundingClientRect().left; el.animate(Number.isFinite(d) ? [{ transform: `translateX(${d}px)` }, { transform: "none" }] : [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 750, easing: "cubic-bezier(.22,1,.36,1)" }); });
+  if (moved) try { navigator.vibrate?.(60); } catch {}
+  lineKey = key; linePos = pos;
+}
+// خطوتين لكل مرحلة. steps من السيرفر = خطوات بدت فعلاً، وبدونها تكون الأولى هي الشغّالة
+const WORK = { launching: [["open", "نفتح اللعبة"], ["load", "ننزّل حفظك"]], mixing: [["apply", "نضيف باقتك"], ["save", "نثبّتها"]] };
+let workKey = "";
+function renderWork(o) {
+  const box = $("work"), rows = WORK[o.status];
+  box.classList.toggle("hide", !rows); if (!rows) return void (workKey = "");
+  const cur = (Array.isArray(o.steps) ? o.steps : []).some((x) => x.k === rows[1][0]) ? 1 : 0, key = o.status + cur, fresh = !!workKey;
+  if (key === workKey) return; workKey = key;
+  box.innerHTML = rows.map(([, t], i) => `<li class="${i < cur ? "ok" : i === cur ? "cur" + (fresh ? " new" : "") : ""}">${t}</li>`).join("");
 }
 // أرقام الباقة قبل وبعد: order.result = { cars: [قبل, بعد], ... } و"قبل" ممكن تكون null. الطلبات القديمة ما فيها result
 const GOT = [["credits", "الفلوس"], ["spins", "ويل سبن"], ["super_spins", "سوبر ويل سبن"], ["skill_points", "سكيل بوينت"], ["cars", "السيارات في كراجك"]];
@@ -1254,6 +1303,7 @@ function render(o) {
   if (sentAt && o.status !== "logging_in" && !(o.status === "need_2fa" && o.prompt?.pid === livePid)) sentAt = 0;
   track(o, !!lastStatus && lastStatus !== o.status);
   renderStage(o);
+  renderWork(o);
   // أول ما يشوف النتيجة (خلص قدامه، أو رجع للصفحة بعد ما خلص) تشتغل الحركة مرة وحدة
   const reveal = o.status === "done" && lastStatus !== "done";
   renderGot(o, reveal);
@@ -1323,15 +1373,8 @@ const MILE = {
   launching: ["تم تسجيل الدخول بحسابك", "نفتح اللعبة الحين وننزّل حفظك… لا تفتح اللعبة من جهازك"],
   mixing: ["اللعبة فتحت وحفظك نزل", "نضيف الباقة لحسابك الحين… باقي دقايق بسيطة"],
 };
-let mileKey = "";
 function renderMile(s, changed) {
-  const m = MILE[s], box = $("mile");
-  const time = (k) => trk.at[k] ? `<time>${clock(trk.at[k])}</time>` : "";
-  box.classList.toggle("hide", !m);
-  const key = m ? s + time(s) : "";
-  if (mileKey === key) return;
-  mileKey = key;
-  box.innerHTML = (m ? `<div class="m"><div><b>${m[0]}</b>${m[1]}</div>${time(s)}</div>` : "");
+  const m = MILE[s];
   if (!changed || !m) return;
   try { navigator.vibrate?.([120, 80, 120]); } catch {}
   tones([[0, 659, .16], [.16, 880, .28]]);

@@ -178,7 +178,7 @@
   .em::before,.em::after{content:"";position:absolute;inset:-11px;border-radius:50%;border:1px solid var(--edge)}
   .em::after{border:0;background:conic-gradient(from var(--a),transparent 0 55%,var(--fire) 82%,#ffb3a3 96%,transparent);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:orbit 3.2s linear infinite}
   .is-need_2fa .em::after{background:var(--fire);animation:blink 1.4s ease-in-out infinite}
-  .is-mixing .em::after{animation-duration:1.1s} .is-mixing .em svg{animation:flip 3.4s ease-in-out infinite} .is-mixing .em.i-spins svg,.is-mixing .em.i-super_spins svg{animation:none}
+  .is-mixing .em::after{animation-duration:1.1s} .is-mixing .em svg{animation:flip 3.4s ease-in-out infinite} .is-mixing .em.i-spins svg{animation:none}
   .is-mixing .em .w0{transform-box:fill-box;transform-origin:center;animation:spin 1.5s linear infinite}
   /* لما نحتاج منه شي: كل اللي فوق يصغر عشان الخانة تطلع قدامه */
   .is-need_2fa{padding-top:18px;margin-bottom:18px} .is-need_2fa .em{width:64px;height:64px;margin-bottom:14px} .is-need_2fa .em::before,.is-need_2fa .em::after{inset:-6px} .is-need_2fa h2{font-size:32px} .stage.is-need_2fa .sub{margin-top:0} .is-need_2fa .prog{margin-top:20px}
@@ -697,6 +697,8 @@ const HELP = !!(WHATSAPP || DISCORD);
 const $ = (id) => document.getElementById(id);
 const TITLE = document.title;
 const NET_ERR = "الاتصال ضعيف أو انقطع، تأكد من النت وجرب مرة ثانية";
+// «ويل سبن» كلمة وحدة عند الزبون، حتى لو اسم الباقة فيه سوبر
+const packName = (t) => (t || "").replace(/(سوبر|super)\s*(?=ويل|wheel)/gi, "");
 let code = "", timer = null, lastStatus = "", product = "", service = "";
 // كل عملية جديدة تزيد seq، والردود القديمة اللي توصل متأخرة نتجاهلها
 let seq = 0;
@@ -992,7 +994,7 @@ async function openCode(resume) {
   }
   localStorage.setItem("mx_code", code);
   if (!resume) { await yes($("b-code"), "الكود صحيح"); if (my !== seq) return; }
-  product = r.product || ""; service = r.service || "";
+  product = packName(r.product); service = r.service || "";
   const back = draft?.code === code; setChoice(r);
   if (!r.order || (back && choice)) return show(choice ? "s-pick" : "s-cred");
   render(r.order);
@@ -1051,7 +1053,7 @@ function setPick(k, v, from) {
   if (from !== "text") n.value = big(v);
   if (from !== "range") rg.value = pos;
   rg.style.setProperty("--v", (from === "range" ? rg.value : pos) / 10 + "%"); rg.setAttribute("aria-valuetext", big(v));
-  w.classList.toggle("bad", bad); w.textContent = v > c.max ? `أعلى شي ${big(c.max)}` : v < c.min ? `أقل شي ${big(c.min)}` : k === "spins" ? [amount(v), "ومثلها سوبر ويل سبن"].filter(Boolean).join("، ") : amount(v);
+  w.classList.toggle("bad", bad); w.textContent = v > c.max ? `أعلى شي ${big(c.max)}` : v < c.min ? `أقل شي ${big(c.min)}` : amount(v);
   document.querySelectorAll(`.pk[data-k=${k}] .mm button`).forEach((b) => b.classList.toggle("on", v === c[b.dataset.to]));
   $("e-pick").textContent = "";
 }
@@ -1153,7 +1155,7 @@ $("b-cred").onclick = async () => {
   if (my !== seq) return;
   if (r.error === "bad pick") {  // الحدود تغيرت وهو يعبي: نجيب الجديدة ويختار مرة ثانية
     const l = await call("customer.lookup"); if (my !== seq) return;
-    if (l.ok) { product = l.product || ""; service = l.service || ""; setChoice(l); }
+    if (l.ok) { product = packName(l.product); service = l.service || ""; setChoice(l); }
     if (choice) { setMode("custom"); show("s-pick"); return ($("e-pick").textContent = "تغيّر الحد المسموح، اختر العدد من جديد"); }
   }
   if (!order) return no($("b-cred")), ($("e-cred").textContent = r.error || NET_ERR);
@@ -1306,7 +1308,7 @@ function renderWork(o) {
   box.innerHTML = rows.map(([, t], i) => `<li class="${i < cur ? "ok" : i === cur ? "cur" + (fresh ? " new" : "") : ""}">${t}</li>`).join("");
 }
 // أرقام الباقة قبل وبعد: order.result = { cars: [قبل, بعد], ... } و"قبل" ممكن تكون null. الطلبات القديمة ما فيها result
-const GOT = [["credits", "الفلوس"], ["spins", "ويل سبن"], ["super_spins", "سوبر ويل سبن"], ["skill_points", "سكيل بوينت"], ["cars", "السيارات في كراجك"]];
+const GOT = [["credits", "الفلوس"], ["spins", "ويل سبن"], ["skill_points", "سكيل بوينت"], ["cars", "السيارات في كراجك"]];
 // شعارات الباقات: رسم خاص بالمتجر، معدن فضي للكل وذهبي للفلوس بس
 const ICON = (() => {
   const disc = (m, inner) => `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="45.5" fill="url(#mD)" stroke="url(#${m})" stroke-width="3.5"/>${inner}</svg>`;
@@ -1316,7 +1318,6 @@ const ICON = (() => {
     // نفس أشكال صور المتجر: السكيل بوينت كفر داخله نجمة مثل اللعبة. w0 هو الجزء اللي يدور
     credits: disc("mG", `<g transform="translate(48 48) scale(.097)"><circle r="350" fill="none" stroke="url(#mG)" stroke-width="44"/><circle r="292" fill="url(#mG)"/><g transform="translate(-7 10) scale(2.02)" fill="none" stroke="#1a1004" stroke-width="28"><path d="M-17 -21V-27A33 33 0 0 0 -50 -60H-56A33 33 0 0 0 -89 -27V17A33 33 0 0 0 -56 50H-50A33 33 0 0 0 -17 17V11"/><path d="M28 64V-60H61A30 30 0 0 1 61 1H28"/><path d="M50 0H80L111 64H80Z" fill="#1a1004" stroke="none"/></g></g>`),
     spins: disc("mS", `<g transform="translate(48 48) scale(.097)"><g transform="scale(1.78)"><path d="M-68 160H68L74 203H-74Z" fill="url(#mS)"/><g transform="translate(0 12)"><circle r="163" fill="none" stroke="url(#mS)" stroke-width="19"/><g class="w0"><path d="M20.7 -48.8L53.1 -125.2A136 136 0 0 1 125.2 -53.1L48.8 -20.7A53 53 0 0 0 20.7 -48.8Z" fill="url(#mS)"/><path d="M48.8 20.7L125.2 53.1A136 136 0 0 1 53.1 125.2L20.7 48.8A53 53 0 0 0 48.8 20.7Z" fill="url(#mS)"/><path d="M-20.7 48.8L-53.1 125.2A136 136 0 0 1 -125.2 53.1L-48.8 20.7A53 53 0 0 0 -20.7 48.8Z" fill="url(#mS)"/><path d="M-48.8 -20.7L-125.2 -53.1A136 136 0 0 1 -53.1 -125.2L-20.7 -48.8A53 53 0 0 0 -48.8 -20.7Z" fill="url(#mS)"/><circle r="31" fill="url(#mS)"/></g></g><path d="M0 -204L31 -184L30 -168L9 -108Q0 -98 -9 -108L-30 -168L-31 -184Z" fill="url(#mS)" stroke="#0b0b0b" stroke-width="22" paint-order="stroke" stroke-linejoin="round"/></g></g>`),
-    super_spins: disc("mS", `<g transform="translate(48 48) scale(.097)"><g transform="scale(1.78)"><path d="M-68 160H68L74 203H-74Z" fill="url(#mS)"/><g transform="translate(0 12)"><circle r="163" fill="none" stroke="url(#mS)" stroke-width="19"/><g class="w0"><path d="M20.7 -48.8L53.1 -125.2A136 136 0 0 1 125.2 -53.1L48.8 -20.7A53 53 0 0 0 20.7 -48.8Z" fill="url(#mS)"/><path d="M48.8 20.7L125.2 53.1A136 136 0 0 1 53.1 125.2L20.7 48.8A53 53 0 0 0 48.8 20.7Z" fill="url(#mS)"/><path d="M-20.7 48.8L-53.1 125.2A136 136 0 0 1 -125.2 53.1L-48.8 20.7A53 53 0 0 0 -20.7 48.8Z" fill="url(#mS)"/><path d="M-48.8 -20.7L-125.2 -53.1A136 136 0 0 1 -53.1 -125.2L-20.7 -48.8A53 53 0 0 0 -48.8 -20.7Z" fill="url(#mS)"/></g><circle r="72" fill="#0b0b0b"/><path transform="scale(.33)" d="M0.0 -207.0L46.4 -63.9L196.9 -64.0L75.1 24.4L121.7 167.5L0.0 79.0L-121.7 167.5L-75.1 24.4L-196.9 -64.0L-46.4 -63.9Z" fill="url(#mS)"/></g><path d="M0 -204L31 -184L30 -168L9 -108Q0 -98 -9 -108L-30 -168L-31 -184Z" fill="url(#mS)" stroke="#0b0b0b" stroke-width="22" paint-order="stroke" stroke-linejoin="round"/></g></g>`),
     skill_points: disc("mS", `<g transform="translate(48 48) scale(.097)"><circle r="326" fill="none" stroke="url(#mS)" stroke-width="100"/><circle r="225" fill="none" stroke="url(#mS)" stroke-width="26"/><path d="M0.0 -207.0L46.4 -63.9L196.9 -64.0L75.1 24.4L121.7 167.5L0.0 79.0L-121.7 167.5L-75.1 24.4L-196.9 -64.0L-46.4 -63.9Z" fill="url(#mS)"/></g>`),
     cars: disc("mS", `<g transform="translate(48 48) scale(.097)"><g transform="scale(1.29)"><path d="M0 -185Q80 -185 134 -176Q141 -174 145 -168Q172 -130 198 -80Q240 -50 260 -20Q265 -12 265 0C265 60 262 110 255 152Q250 180 232 185H168Q152 182 148 158Q80 161 0 161ZM0 -185Q-80 -185 -134 -176Q-141 -174 -145 -168Q-172 -130 -198 -80Q-240 -50 -260 -20Q-265 -12 -265 0C-265 60 -262 110 -255 152Q-250 180 -232 185H-168Q-152 182 -148 158Q-80 161 0 161ZM196 -86L214 -96V-119H260Q273 -119 273 -106V-85Q273 -72 260 -72H214L204 -70ZM-196 -86L-214 -96V-119H-260Q-273 -119 -273 -106V-85Q-273 -72 -260 -72H-214L-204 -70Z" fill="url(#mS)"/><path d="M0 -161Q70 -161 120 -154Q148 -122 166 -82Q80 -87 0 -87ZM0 -161Q-70 -161 -120 -154Q-148 -122 -166 -82Q-80 -87 0 -87ZM121 40Q146 4 176 -9Q198 -17 222 -20Q236 2 233 23Q176 40 121 40ZM-121 40Q-146 4 -176 -9Q-198 -17 -222 -20Q-236 2 -233 23Q-176 40 -121 40ZM0 14H102L80 53H0ZM0 14H-102L-80 53H0ZM0 102Q60 102 96 100Q102 101 102 108V130Q102 137 95 137Q60 138 0 138ZM0 102Q-60 102 -96 100Q-102 101 -102 108V130Q-102 137 -95 137Q-60 138 0 138Z" fill="#0b0b0b"/></g></g>`),
   };
@@ -1330,8 +1331,9 @@ const big = (v) => v.toLocaleString("en");
 function gotRows(o) {
   const num = (v) => typeof v === "number" && isFinite(v);
   return GOT.flatMap(([k, name]) => {
-    const v = o.result?.[k];
-    return Array.isArray(v) && num(v[1]) && (v[1] || v[0]) ? [{ k, name, from: num(v[0]) ? v[0] : null, to: v[1] }] : [];
+    // الويل سبن كلها خانة وحدة عند الزبون
+    const v = (k === "spins" ? [o.result?.spins, o.result?.super_spins] : [o.result?.[k]]).find((v) => Array.isArray(v) && num(v[1]) && (v[1] || v[0]));
+    return v ? [{ k, name, from: num(v[0]) ? v[0] : null, to: v[1] }] : [];
   });
 }
 const hasMoney = (o) => gotRows(o).length ? !!o.result.credits || service === "money" : packKind() === "money";
@@ -1398,7 +1400,7 @@ function countUp(el, from, to, animate, unit = "", delay = 0) {
   setTimeout(() => put(to), 1600 + delay);
 }
 function render(o) {
-  if (o.picks && o.product) product = o.product;
+  if (o.picks && o.product) product = packName(o.product);
   show("s-track");
   $("net").classList.add("hide");
   const running = !ENDED.includes(o.status);
@@ -1996,7 +1998,7 @@ if ("IntersectionObserver" in window) new IntersectionObserver((es) => { const v
 
 // فيها فلوس؟ ويل سبن بس؟ أو شي ثاني (سيارات، سكيل...) ما له عداد
 const packKind = () => service === "money" ? "money" : service === "wheelspin" ? "wheel" : service === "other" ? "other" : /ويل|سبن|wheel|spin/i.test(product + " " + service) ? "wheel" : "money";
-const packIcon = () => /سكيل|skill/i.test(product) ? "skill_points" : /سيار|car/i.test(product) ? "cars" : /سوبر|super/i.test(product) ? "super_spins" : { money: "credits", wheel: "spins" }[packKind()] || "all";
+const packIcon = () => /سكيل|skill/i.test(product) ? "skill_points" : /سيار|car/i.test(product) ? "cars" : { money: "credits", wheel: "spins" }[packKind()] || "all";
 
 // ---------- عداد التنفيذ (شكلي، ما يمثل الرصيد الحقيقي) ----------
 const fx = { on: false, raf: 0, t0: 0, last: 0, max: 0, popT: 0 };

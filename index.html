@@ -157,6 +157,11 @@
   .gc.r{background:radial-gradient(120% 80% at 50% 0%,#2a0b0c,#000 65%)}
   .gc b{position:absolute;top:8px;right:14px;font:700 21px/1.6 var(--ruq)}
   .gc svg{position:absolute;left:-14px;bottom:-24px;width:122px;height:122px;filter:drop-shadow(-4px -2px 0 rgba(255,74,63,.55));-webkit-mask:linear-gradient(180deg,#000 55%,transparent 98%);mask:linear-gradient(180deg,#000 55%,transparent 98%)}
+  a.gc{display:block;color:#fff;text-decoration:none;transition:transform .2s var(--ease),border-color .25s} a.gc:active{transform:scale(.95);border-color:var(--edge-2)} .gc .em-g{transition:transform .35s var(--ease)} a.gc:active .em-g{transform:scale(1.07)}
+  .gc .go-i{left:11px;top:19px;bottom:auto;width:14px;height:14px;filter:none;-webkit-mask:none;mask:none;opacity:.55} @media (hover:hover){a.gc:hover{border-color:var(--edge-2)}a.gc:hover .em-g{transform:scale(1.07)}a.gc:hover .go-i{opacity:1}}
+  .gc.all{grid-column:1/-1;height:104px;border-color:rgba(255,120,100,.32);background:radial-gradient(70% 150% at 0 60%,#5a0f12,#170506 60%,#0a0303)} .gc.all b{top:50%;right:20px;font-size:32px;line-height:1.5;transform:translateY(-54%)}
+  .gc.all .em-g{--d:78px;left:calc(38px + var(--n)*var(--s,50px));top:13px;bottom:auto;width:var(--d);height:var(--d);filter:drop-shadow(5px 0 7px rgba(0,0,0,.75));-webkit-mask:none;mask:none} .gc.all .go-i{top:15px}
+  @media (max-width:350px){.gc.all{height:92px}.gc.all b{font-size:26px;right:16px}.gc.all .em-g{--d:66px;--s:42px;left:calc(32px + var(--n)*var(--s))}}
   .gc .w0{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite}
 
   /* البيانات */
@@ -469,6 +474,32 @@
   .enjoy i{font-style:normal;margin-left:-.14em}
   #gif{flex:none;width:clamp(104px,33vw,132px);aspect-ratio:1;overflow:hidden;border-radius:16px;background:#141414}
 
+  /* بعد ما يخلص: يقيّمنا بسلة أو يشتري مرة ثانية */
+  .next{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:10px} .next.hide{display:none}
+  .next a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:14px 8px;border-radius:24px;border:1px solid var(--edge);background:radial-gradient(90% 80% at 50% 0,rgba(255,255,255,.08),transparent) var(--tile);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:#fff;font-size:17px;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;white-space:nowrap;animation:rise .8s 1.2s var(--ease) both;transition:transform .2s var(--ease),border-color .25s}
+  .next a:active{transform:scale(.97)} .next .rate{border-color:rgba(255,120,100,.4);background:radial-gradient(110% 100% at 50% 0,#c5181d,#6d0b10)}
+  .next svg{display:block;height:28px;width:28px} .next .st{display:flex;gap:3px;direction:rtl} .next .st svg{width:24px;fill:#ffd36b;animation:star .5s calc(1.5s + var(--i)*.11s) var(--ease) both}
+  @keyframes star{from{opacity:0;transform:scale(.2) rotate(-50deg)}60%{opacity:1;transform:scale(1.25)}}
+  @media (hover:hover){.next a:hover{border-color:var(--edge-2)}.next .rate:hover{border-color:rgba(255,160,140,.75)}}
+  @media (max-width:350px){.next a{font-size:15px}.next .st svg{width:21px}}
+  @media (prefers-reduced-motion:reduce){.next a,.next .st svg{animation:none}}
+
+  /* المتجر داخل الموقع: صفحة المنتج هنا، وسلة للدفع بس */
+  html:has(#shop[open]){overflow:hidden}
+  .shop{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#fff;background:#000;overflow:hidden}
+  .shop[open]{display:flex;flex-direction:column;align-items:center;animation:shopin .45s var(--ease) both} @keyframes shopin{from{opacity:0;transform:translateY(40px)}} .shop::backdrop{background:#000}
+  .shop::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 46% at 50% 24%,#4a0f12,transparent)}
+  .sp-b{position:relative;flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;padding:max(10px,env(safe-area-inset-top)) 16px 12px} .sp-in{max-width:430px;margin:0 auto}
+  .sp-t{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px} .sp-t img{display:block}
+  .sp-x{width:44px;height:44px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--edge-2);background:rgba(0,0,0,.4);color:#fff}
+  .sp-im{position:relative;aspect-ratio:1;border-radius:28px;overflow:hidden;background:#1a0708;box-shadow:0 30px 80px -24px rgba(237,33,36,.55),0 0 0 1px var(--edge)} .sp-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .45s,transform .8s var(--ease)} .sp-im img.on{opacity:1;transform:none}
+  .sp-b{scrollbar-width:none} .sp-b::-webkit-scrollbar{display:none} .shop .modes{position:relative;margin:12px 0 0;background:#0d0708} .shop .md{padding:9px 8px;font-size:17px;font-weight:700}
+  .sp-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 4px 0} .sp-h h2{font:700 clamp(36px,11vw,44px)/1.5 var(--ruq);padding:0 .1em .1em} .sp-p{white-space:nowrap;font-size:32px;font-weight:700;line-height:1.4;font-variant-numeric:tabular-nums} .sp-p small{margin-inline-start:6px;font-size:16px;font-weight:600;color:var(--t2)} .sp-p s{margin-inline-end:10px;font-size:18px;font-weight:400;color:var(--t3);text-decoration-color:var(--fire)}
+  .sp-o{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .sp-o button{flex:1;width:auto;min-width:120px;min-height:50px;margin:0;border:1px solid var(--edge-2);background:none;color:#fff;font-size:16px} .sp-o [aria-pressed=true]{border-color:#fff;background:#fff;color:#000}
+  .sp-n{margin:4px 4px 0;font-size:15px;line-height:1.8;color:var(--t2)} .sp-n p{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--edge)} .sp-n p:first-child{border:0} .sp-n svg{width:20px;height:20px;color:#fff}
+  .sp-f{position:relative;flex:none;width:100%;padding:12px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--edge);background:rgba(8,5,5,.94)} .sp-f button{display:flex;align-items:center;justify-content:center;gap:10px;max-width:430px;margin:0 auto;font-size:19px;font-weight:700} .sp-f p{margin-top:8px;text-align:center;font-size:13px;line-height:1.6;color:var(--t3)}
+  @media (prefers-reduced-motion:reduce){.shop{animation:none!important}.sp-im img{transition:none}}
+
   /* كرت اللعبة */
     .game .top::before{--k:var(--car,var(--i-pad));width:62px;height:62px;border-radius:18px;background-size:54px;background-color:#1a1616;transform:none}
 
@@ -572,6 +603,10 @@
       <ul id="got" class="hide"></ul>
       <div id="ba" class="ba hide"></div>
       <div id="enjoy" class="enjoy hide"><div id="gif"></div><p>افتح اللعبة <b><i>وا</i>ستمتع</b></p></div>
+      <div id="next" class="next hide">
+        <a class="rate" id="n-rate" target="_blank" rel="noopener"><span class="st" aria-hidden="true"><svg viewBox="0 0 24 24" style="--i:0"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg><svg viewBox="0 0 24 24" style="--i:1"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg><svg viewBox="0 0 24 24" style="--i:2"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg><svg viewBox="0 0 24 24" style="--i:3"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg><svg viewBox="0 0 24 24" style="--i:4"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg></span>قيّم تجربتك</a>
+        <a id="n-buy" data-shop="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg>اشترِ مرة ثانية</a>
+      </div>
       <ol class="prog" id="prog">
         <li>الانتظار</li><li>الحساب</li><li>التجهيز</li><li>التمكيس</li><li>تم</li>
       </ol>
@@ -617,7 +652,19 @@
     <button id="h-btn" aria-label="تحتاج مساعدة؟" aria-expanded="false" aria-controls="h-menu"><svg class="x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="q" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 13.5h1.8a1.2 1.2 0 0 1 1.2 1.2v3.1A1.2 1.2 0 0 1 5.8 19H5.5A1.5 1.5 0 0 1 4 17.5zM20 13.5h-1.8a1.2 1.2 0 0 0-1.2 1.2v3.1a1.2 1.2 0 0 0 1.2 1.2h.3a1.5 1.5 0 0 0 1.5-1.5z" fill="currentColor"/><path d="M19 19c-.6 1.5-2 2.3-4 2.3h-1.5" stroke="#ff4a3f"/></svg></button>
   </div>
 
-  <div class="gcards" id="gcards" aria-hidden="true"></div>
+  <dialog id="shop" class="shop" aria-labelledby="sp-name">
+    <div class="sp-b" id="sp-b"><div class="sp-in">
+      <div class="sp-t"><button id="sp-x" class="sp-x" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><img src="brand/lockup-n-silver.svg" alt="نيوك" width="92" height="34"></div>
+      <div class="sp-im" id="sp-im"></div>
+      <div class="modes" id="sp-k" role="radiogroup" aria-label="المنتج"><button type="button" class="md" role="radio" data-p="all">شامل</button><button type="button" class="md" role="radio" data-p="money">فلوس</button></div>
+      <div class="sp-h"><h2 id="sp-name"></h2><div class="sp-p" id="sp-p" aria-live="polite"></div></div>
+      <div class="sp-o hide" id="sp-o"></div>
+      <div class="sp-n" id="sp-n"></div>
+    </div></div>
+    <div class="sp-f"><button id="sp-go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.500"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>ادفع الحين</span></button><p>الدفع عن طريق سلة</p></div>
+  </dialog>
+
+  <div class="gcards" id="gcards"></div>
 
   <!-- FAQ -->
   <details class="faq">
@@ -1271,7 +1318,10 @@ const ICON = (() => {
   };
 })();
 const EMBERS = [-46, 30, -18, 48, 4, -34, 38, -8, 20, -52].map((x, i) => `<i class="e" style="--x:${x};--n:${i}"></i>`).join("");
-$("gcards").innerHTML = [["credits", "فلوس"], ["spins", "ويل سبن"], ["cars", "سيارات"]].map(([k, t], i) => `<div class="gc${i % 2 ? "" : " r"}" style="--i:${i}">${ICON[k]}<b>${t}</b></div>`).join("");
+// متجر سلة. الكروت تفتح المنتج داخل الموقع، والويل سبن والسيارات ضمن الشامل
+const STORE = "https://salla.sa/nukesa/";
+const gcard = (cls, i, t, pics, k = "all") => `<a class="gc${cls}" style="--i:${i}" href="${STORE}-/p${k === "money" ? 642348029 : 698746470}" data-shop="${k}">${pics.map((k, n) => ICON[k].replace("<svg", `<svg class="em-g" style="--n:${n}"`)).join("")}<b>${t}</b><svg class="go-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18L6 6M6 15V6h9"/></svg></a>`;
+$("gcards").innerHTML = gcard(" all", 0, "شامل", ["cars", "skill_points", "spins", "credits"]) + [["credits", "فلوس"], ["spins", "ويل سبن"], ["cars", "سيارات"]].map(([k, t], i) => gcard(i % 2 ? "" : " r", i + 1, t, [k], k === "credits" ? "money" : "all")).join("");
 const big = (v) => v.toLocaleString("en");
 function gotRows(o) {
   const num = (v) => typeof v === "number" && isFinite(v);
@@ -1981,13 +2031,15 @@ function fxStop() { if (!fx.on) return; fx.on = false; cancelAnimationFrame(fx.r
 const noMotion = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 // رقصة الاحتفال من GIPHY (العرض الرسمي حقهم). فاضي = ما يطلع شي
 const GIF = "https://giphy.com/embed/ILx3tjWgaP0cjUf0Wx";
+// التقييم من طلبات الزبون بسلة، وتطلب دخوله أول
+$("n-rate").href = STORE + "account/orders"; $("n-buy").href = STORE + "-/p698746470";
 function winStart() {
   winStop();
-  $("enjoy").classList.remove("hide");
+  $("enjoy").classList.remove("hide"); $("next").classList.remove("hide");
   if (GIF) $("gif").innerHTML = `<iframe src="${GIF}" title="رقصة احتفال" allowfullscreen></iframe>`;
   if (!noMotion()) confetti();
 }
-function winStop() { $("enjoy").classList.add("hide"); $("gif").innerHTML = ""; $("confetti")?.remove(); }
+function winStop() { $("enjoy").classList.add("hide"); $("next").classList.add("hide"); $("gif").innerHTML = ""; $("confetti")?.remove(); }
 // قصاصات على الصفحة كلها: دفعتين من الجوانب ومطر خفيف من فوق
 function confetti() {
   $("confetti")?.remove();
@@ -2015,6 +2067,89 @@ function confetti() {
     if (live && t < 9) requestAnimationFrame(f); else cv.remove();
   });
 }
+
+// ---------- المتجر داخل الموقع ----------
+// السعر والصورة والتوفر من سلة مباشرة، فأي تعديل بالمتجر يوصل هنا لحاله. ولو صار أي خلل نفتح صفحة المنتج بالمتجر
+const SALLA = "https://api.salla.dev/store/v1/", SHOP = {
+  all: { id: 698746470, name: "تمكيس شامل", img: "71953c6e-496b-4d75-8786-63fd427dba9e-500x500-6pr5uFjaPQkPLgvZlfJffCYaVp1fHdYSDLDdG3yT.png", alt: "تمكيس شامل فورزا 6 سوني: فلوس 950 مليون، ويل سبن، كل السيارات، سكيل بوينت، فورزا بوينت" },
+  money: { id: 642348029, name: "تمكيس فلوس", img: "d3592b58-170d-43c1-8bfc-cf741627af0e-500x500-2gw9HPfwe8fe2iMh6yXl9uPkdhrdFugN2JLFjje4.png", alt: "تمكيس فلوس فورزا 6 سوني: 950 مليون" },
+};
+const sp = { k: "all", pick: {}, run: 0 };
+const spUrl = (k) => STORE + "-/p" + SHOP[k].id;
+async function salla(path, cart, body) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 9000);
+  try {
+    const r = await fetch(SALLA + path, { method: body ? "POST" : "GET", signal: ac.signal, headers: { "Store-Identifier": "798634021", Accept: "application/json", "Accept-Language": "ar", ...(cart ? { "S-Cart-Id": String(cart) } : {}), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) });
+    if (!r.ok) throw 0;
+    // رقم السلة أطول من اللي يشيله الجافاسكربت، فنقراه كنص
+    const j = JSON.parse((await r.text()).replace(/"id":(\d{16,})/g, '"id":"$1"')); if (!j.success) throw 0; return j.data;
+  } finally { clearTimeout(t); }
+}
+async function spLoad(k) {
+  const p = SHOP[k]; if (p.d && Date.now() - p.at < 300000) return p.d;
+  return p.wait ??= salla(`products/${p.id}/details?with[]=options&with[]=images`).then((d) => { p.d = d; p.at = Date.now(); return d; }).finally(() => { p.wait = null; });
+}
+// خيارات المنتج (كم مليون): نختار الأساسي، ولو فيه أكثر من واحد تطلع أزرار
+const spOpts = (d) => (Array.isArray(d?.options) ? d.options : []).filter((o) => Array.isArray(o.details) && o.details.length);
+const spVal = (o) => o.details.find((v) => v.id === sp.pick[o.id] && !v.is_out) || o.details.find((v) => v.is_default && !v.is_out) || o.details.find((v) => !v.is_out);
+const spOut = (d) => !!d && (d.is_available === false || d.status === "out" || spOpts(d).some((o) => o.required && !spVal(o)));
+function spPic(k) {
+  const box = $("sp-im"), p = SHOP[k];
+  for (const i of box.children) i.classList.remove("on");
+  let im = box.querySelector(`[data-p="${k}"]`);
+  if (!im) { im = new Image(); im.dataset.p = k; im.alt = p.alt; im.onload = () => { if (sp.k === k) im.classList.add("on"); }; im.src = "https://cdn.salla.sa/oznvB/" + p.img; box.append(im); }
+  else if (im.complete && im.naturalWidth) im.classList.add("on");
+  // الصورة الكبيرة من سلة تاخذ مكان الصغيرة أول ما توصل
+  const u = (p.d?.images?.find((x) => x.main) || p.d?.image)?.url;
+  if (u && /^https:\/\/cdn\.salla\.sa\//.test(u) && im.src !== u && im.dataset.u !== u) { im.dataset.u = u; const n = new Image(); n.onload = () => { im.src = u; }; n.src = u; }
+}
+function spPaint() {
+  const k = sp.k, p = SHOP[k], d = p.d, opts = spOpts(d), out = spOut(d), add = opts.reduce((s, o) => s + (Number(spVal(o)?.additional_price) || 0), 0), cur = d?.currency === "SAR" || !d ? "ر.س" : esc(d.currency);
+  $("sp-k").querySelectorAll("button").forEach((b) => { const on = b.dataset.p === k; b.setAttribute("aria-checked", on); });
+  $("sp-name").textContent = p.name;
+  $("sp-p").innerHTML = d && typeof d.price === "number" ? `${d.regular_price > d.price ? `<s>${big(d.regular_price + add)}</s>` : ""}${big(d.price + add)}<small>${cur}</small>` : "";
+  const many = opts.filter((o) => o.details.length > 1);
+  $("sp-o").classList.toggle("hide", !many.length);
+  $("sp-o").innerHTML = many.map((o) => o.details.map((v) => `<button type="button" data-o="${esc(o.id)}" data-v="${esc(v.id)}" aria-pressed="${v === spVal(o)}"${v.is_out ? " disabled" : ""}>${esc(v.name)}</button>`).join("")).join("");
+  // السطور تتبع وصف المنتج بسلة: لو انشال منه الواتساب أو المزاد، ينشال من هنا
+  const t = d?.description || "", wa = /wa\.me\/966552483072/.test(t), I = (s) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
+  $("sp-n").innerHTML = `<p>${I('<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.300 5H6.700a4 4 0 0 0-4 3.600C2.600 9.400 2 14.500 2 16a3 3 0 0 0 3 3c1 0 1.500-.5 2-1l1.400-1.400A2 2 0 0 1 9.800 16h4.400a2 2 0 0 1 1.400.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.500-.6-6.600-.7-7.400A4 4 0 0 0 17.300 5z"/>')}للسوني بس</p>` +
+    (wa ? `<p>${I('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}بعد الدفع، أرسل رقم طلبك واتساب</p>` : "") +
+    (/المزاد/.test(t) ? `<p>${I('<circle cx="12" cy="12" r="9"/><path d="M12 7.500V13M12 16.500h.01"/>')}لا تنقل فلوسك بالمزاد، فيه خطر باند</p>` : "");
+  if (!sp.busy) { $("sp-go").disabled = out; $("sp-go").querySelector("span").textContent = out ? "خلص حالياً" : d && typeof d.price === "number" ? `ادفع ${big(d.price + add)} ${cur}` : "ادفع الحين"; }
+  spPic(k);
+}
+async function spShow(k) {
+  sp.k = k; $("sp-b").scrollTop = 0; spPaint();
+  await spLoad(k).catch(() => {}); if (sp.k === k && $("shop").open) spPaint();
+}
+function shopOpen(k) {
+  const d = $("shop"); if (d.open) return;
+  sp.from = document.activeElement; d.showModal(); history.pushState({ shop: 1 }, ""); spShow(k);
+}
+function shopReset() { sp.run++; sp.busy = false; spPaint(); }
+addEventListener("popstate", () => { if ($("shop").open) { $("shop").close(); shopReset(); sp.from?.focus?.({ preventScroll: true }); } });
+addEventListener("pageshow", (e) => { if (e.persisted && $("shop").open) shopReset(); });
+$("shop").addEventListener("cancel", (e) => { e.preventDefault(); history.back(); });
+$("sp-x").onclick = () => history.back();
+$("sp-k").onclick = (e) => { const k = e.target.closest("button")?.dataset.p; if (k && k !== sp.k && !sp.busy) spShow(k); };
+$("sp-o").onclick = (e) => { const b = e.target.closest("button"); if (b && !sp.busy) { sp.pick[b.dataset.o] = +b.dataset.v; spPaint(); } };
+$("sp-go").onclick = async () => {
+  if (sp.busy) return;
+  const k = sp.k, id = SHOP[k].id, run = ++sp.run, b = $("sp-go"); sp.busy = true; b.disabled = true; b.querySelector("span").textContent = "لحظة...";
+  let to = spUrl(k);
+  try {
+    const d = await spLoad(k); if (spOut(d)) { if (run === sp.run) shopReset(); return; }
+    const options = Object.fromEntries(spOpts(d).map((o) => [o.id, spVal(o)?.id]).filter((x) => x[1]));
+    const c = (await salla("cart/latest")).cart.id;  // سلة جديدة كل مرة، فما يتكرر المنتج
+    await salla(`cart/${c}/item/${id}/add`, c, { id, quantity: 1, ...(Object.keys(options).length ? { options } : {}) });
+    const u = (await salla(`cart/${c}/status?has_apple_pay=${!!window.ApplePaySession}`, c)).next_step?.url;
+    if (typeof u === "string" && u.startsWith(STORE)) to = u;
+  } catch {}
+  if (run === sp.run) location.href = to;
+};
+// أي رابط عليه data-shop يفتح المنتج هنا، ولو المتصفح قديم يروح للمتجر عادي
+document.addEventListener("click", (e) => { const a = e.target.closest?.("a[data-shop]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !$("shop").showModal) return; e.preventDefault(); shopOpen(a.dataset.shop); });
 
 // ---------- المطلوب من الزبون ----------
 let promptKey = "", livePid = "", wasLive = false;

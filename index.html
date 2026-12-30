@@ -28,6 +28,7 @@
     --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--ruq:"Aref Ruqaa","IBM Plex Sans Arabic",serif;
     --ease:cubic-bezier(.2,.8,.2,1);
     --i-sms:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3Cpath d='M8 10h.01M12 10h.01M16 10h.01'/%3E%3C/svg%3E");
+    --i-mail:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 8 8 5.500L20 8'/%3E%3C/svg%3E");
     --i-alert:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4a3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.700-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E");
     --i-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4a3f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2.5'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 15v2'/%3E%3C/svg%3E");
     --i-flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 22V4s1-1 4-1 5 2 8 2 3-1 3-1v11s-1 1-3 1-5-2-8-2-4 1-4 1'/%3E%3C/svg%3E");
@@ -116,6 +117,7 @@
   .ghost,.opt{border:1px solid var(--edge-2);background:rgba(255,255,255,.06);color:#fff}
   .ghost{min-height:52px;margin-top:12px;font-size:15px}
   .opt{margin-top:8px;border-radius:20px;text-align:right;font-weight:600;font-size:16px}
+  #b-again{display:flex;align-items:center;justify-content:center;gap:10px} #b-again svg{flex:none} #b-again.sure{border-color:var(--fire-hi)}
   .link,.cancel{min-height:44px;margin:0;background:none;color:var(--t2);font-weight:400;font-size:15px}
   .link{margin:4px 0 12px;text-decoration:underline;text-decoration-color:var(--edge-2);text-underline-offset:6px}
   #c-yes{background:var(--fire);color:#fff}
@@ -260,6 +262,19 @@
   button .lv-en{text-align:inherit;color:inherit;opacity:.7} label .lv-en{margin-top:0}
   .lv-hint{display:block;margin-top:4px;font-size:13px;font-weight:400;line-height:1.5;color:var(--t2)}
   .big{margin:10px 0;font-size:62px;font-weight:700;line-height:1.3;letter-spacing:3px;text-align:center;direction:ltr;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* تأكيد الإيميل الاحتياطي: البداية والنهاية كبيرة، والنقط اللي بينهم تتعبى وهو يكتب */
+  .pf-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:16px}
+  .pf{position:relative;display:block;width:100%;min-height:0;margin:0;padding:18px 14px 14px;border-radius:22px;border:1px solid var(--edge-2);background:rgba(255,255,255,.04);color:#fff;text-align:center;font-weight:400;transition:border-color .3s,background-color .3s,opacity .3s}
+  button.pf{padding:12px 14px 10px} button.pf:not(.on){opacity:.5} .pf.on{border-color:rgba(255,255,255,.55)}
+  .pf-m{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;direction:ltr;gap:7px;font-size:min(var(--fs,25px),6.2vw);font-weight:700;line-height:1.3}
+  button.pf .pf-m{--fs:20px}
+  .pf-m > span{display:grid;justify-items:center;gap:4px;max-width:100%;overflow-wrap:anywhere;transition:color .25s}
+  .pf-m small{font-size:12.5px;font-weight:400;line-height:1.4;color:var(--t2);direction:rtl}
+  .pf-d{display:flex!important;gap:5px!important;height:1.3em;align-items:center} .pf-d i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:background-color .25s,transform .25s var(--ease)} .pf-d i.f{background:#fff;transform:scale(1.25)}
+  .pf .ok{color:var(--ok)} .pf .no{color:var(--fire-hi)} .pf.all{border-color:var(--ok);background:rgba(143,240,180,.07)} .pf.all .pf-d i{background:var(--ok)}
+  .pf-say{min-height:1.7em;margin:8px 6px 0;font-size:14px;line-height:1.7;color:var(--t2)} .pf-say.no{color:#ffb3ad} .pf-say.ok{color:var(--ok)}
+  .lv-btns.pf-b button:first-child{flex-basis:100%} .pf-b .ghost{min-height:48px;font-size:14px;padding:8px} .pf-b .lv-hint{display:none}
+  #prompt.busy .pf-say{visibility:hidden} #prompt.busy button.pf{pointer-events:none}
   .proof{display:block;width:100%;margin-top:18px;border-radius:18px;border:1px solid var(--edge)}
   .row{display:flex;gap:8px} .row button{min-height:54px;margin-top:18px;font-size:15px;padding:10px}
 
@@ -622,6 +637,10 @@
     <ol class="work hide" id="work" aria-live="polite"></ol>
     <div class="left hide" id="left" role="timer"></div>
     <div id="prompt" class="card hide"></div>
+    <div id="again" class="hide">
+      <button id="b-again" class="ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4.600 9.500a8 8 0 0 1 14.900.5M4 19v-5h5M19.400 14.500a8 8 0 0 1-14.900-.5"/></svg><span aria-live="polite">إعادة المحاولة من البداية</span></button>
+      <div class="err" id="e-again" role="alert"></div>
+    </div>
 
     <details class="stop hide" id="stop">
       <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>لا تفتح اللعبة لين يخلص الطلب</summary>
@@ -1192,6 +1211,31 @@ $("c-yes").onclick = async () => {
   if (!r.ok) { $("e-cancel").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
   if (r.order) { render(r.order); scrollTo(0, 0); } else poll();
 };
+// ---------- إعادة المحاولة من البداية ----------
+// السيرفر يوقف المحاولة ويمسح بياناتها بدون ما يحسبها إلغاء، والزبون يرجع لخانة الإيميل بنفس الكود
+let sureT = 0;
+const againOff = () => { clearTimeout(sureT); $("b-again").classList.remove("sure"); if (!$("b-again").disabled) $("b-again").querySelector("span").textContent = "إعادة المحاولة من البداية"; };
+const restarted = (o) => o?.status === "cancelled" && o.cancelled_by === "restart" && o.can_resubmit === true;
+function startOver() {
+  seq++; replying = sentAt = 0; livePid = ""; clearTimeout(timer); fxStop(); winStop(); gPause(); keepAwake(false); renderPrompt(null); leftEnd = 0; leftTick(); stopFlash();
+  againOff(); $("cancel-confirm").classList.add("hide"); $("b-cancel").classList.remove("hide"); lastStatus = "cancelled"; $("e-cred").textContent = ""; show("s-cred"); $("b-cred").classList.toggle("ready", MAIL.test(val($("email"))));
+}
+$("b-again").onclick = async () => {
+  const b = $("b-again"); $("e-again").textContent = "";
+  if (!b.classList.contains("sure")) { b.classList.add("sure"); b.querySelector("span").textContent = "متأكد؟ اضغط مرة ثانية"; sureT = setTimeout(againOff, 5000); return; }
+  againOff(); busy(b, true, "نرجعك للبداية...");
+  const my = ++seq; clearTimeout(timer); cancelling = true;
+  let r = await call("customer.restart", {}, false);
+  if (r.net) {  // نشيّك وصل ولا لا قبل ما نعيده
+    const l = await call("customer.lookup");
+    if (my === seq && l.ok && l.order) r = ENDED.includes(l.order.status) ? l : await call("customer.restart", {}, false);
+  }
+  cancelling = false; busy(b, false);
+  if (my !== seq) return;
+  if (!r.ok) { $("e-again").textContent = r.error || NET_ERR; timer = setTimeout(poll, 3000); return; }
+  if (restarted(r.order)) setChoice(r);
+  if (r.order) render(r.order); else poll();
+};
 function times(n) { return n === 1 ? "مرة وحدة" : n === 2 ? "مرتين" : n + " مرات"; }
 function mins(n) {
   if (n >= 90) { const h = Math.round(n / 60); return h === 2 ? "ساعتين" : h <= 10 ? h + " ساعات" : h + " ساعة"; }
@@ -1400,6 +1444,7 @@ function countUp(el, from, to, animate, unit = "", delay = 0) {
   setTimeout(() => put(to), 1600 + delay);
 }
 function render(o) {
+  if (restarted(o)) return startOver();
   if (o.picks && o.product) product = packName(o.product);
   show("s-track");
   $("net").classList.add("hide");
@@ -1464,6 +1509,8 @@ function render(o) {
     show("s-cred");
   };
 
+  // يطلع وقت تسجيل الدخول بس، ولما السيرفر يدعمه
+  { const on = o.can_restart === true && ["logging_in", "need_2fa"].includes(o.status); $("again").classList.toggle("hide", !on); if (!on) againOff(), $("e-again").textContent = ""; }
   // يطلع بس لما السيرفر يرسل cancels_left (يعني الإلغاء مدعوم)
   $("cancel-wrap").classList.toggle("hide", !running || o.can_cancel === false || typeof o.cancels_left !== "number" || o.cancels_left === 0);
   if (!running) $("cancel-confirm").classList.add("hide"), $("b-cancel").classList.remove("hide");
@@ -2184,6 +2231,46 @@ $("sp-go").onclick = async () => {
 document.addEventListener("click", (e) => { const a = e.target.closest?.("a[data-shop]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !$("shop").showModal) return; e.preventDefault(); shopOpen(a.dataset.shop); });
 
 // ---------- المطلوب من الزبون ----------
+// الإيميل الاحتياطي: مايكروسوفت تعطينا أوله وآخره بس (az*****@gmail.com). نقارن وهو يكتب، فما ينرسل إيميل ثاني بالغلط
+const iso = (t) => `\u2066${t}\u2069`;
+function pfCheck(m, v) {
+  v = v.toLowerCase();
+  if (m.kind === "phone") return { head: "", mid: v.length, tail: v.length < 4 ? "" : v.endsWith(m.tail) ? "ok" : "no", say: v.length === 4 && !v.endsWith(m.tail) ? `رقم ثاني. المطلوب آخره ${iso(m.tail)}` : "" };
+  const H = m.head.toLowerCase(), T = m.tail.toLowerCase(), D = T.slice(T.indexOf("@")), i = v.indexOf("@"), loc = i < 0 ? v : v.slice(0, i), dom = i < 0 ? "" : v.slice(i);
+  const head = !v ? "" : loc.startsWith(H) ? "ok" : H.startsWith(loc) && i < 0 ? "" : "no";
+  const tail = !dom ? "" : dom === D ? (loc.endsWith(T.slice(0, T.indexOf("@"))) ? "ok" : "no") : D.startsWith(dom) ? "" : "no";
+  const say = head === "no" ? `ركّز، الإيميل المطلوب أوله ${iso(m.head)}` : tail === "no" ? (dom === D ? `ركّز، الإيميل المطلوب آخره ${iso(m.tail)}` : `كتبت ${iso(dom)} والمطلوب ${iso(D)}`) : "";
+  return { head, mid: Math.max(0, loc.length - H.length), tail, say };
+}
+const pfFull = (m, v) => { const c = pfCheck(m, v); return c.say || (c.tail === "ok" && (m.kind === "phone" || c.head === "ok") ? "" : m.kind === "phone" ? "اكتب 4 أرقام" : `اكتب الإيميل كامل، آخره ${iso(m.tail)}`); };
+function pfCard(m, i, many) {
+  const t = m.kind === "phone", dots = `<span class="pf-d">${"<i></i>".repeat(t ? 6 : 5)}</span>`, small = (x) => many ? "" : `<small>${x}</small>`;
+  const n = (m.head + m.tail).length, fs = many ? "" : ` style="--fs:${n > 24 ? 17 : n > 18 ? 20 : 25}px"`;
+  const face = `<span class="pf-m"${fs}>${m.head ? `<span class="h"><b>${esc(m.head)}</b>${small("أوله")}</span>` : ""}${dots}<span class="t"><b>${esc(m.tail)}</b>${small("آخره")}</span></span>` + (many && t ? `<small>${m.call ? "اتصال على جوالك" : "رسالة على جوالك"}</small>` : "");
+  return many ? `<button type="button" class="pf" data-pf="${i}" aria-pressed="false">${face}</button>` : `<div class="pf" data-pf="${i}">${face}</div>`;
+}
+function pfBind(box, p) {
+  const inp = box.querySelector("[data-f]"), say = box.querySelector(".pf-say"), cards = [...box.querySelectorAll("[data-pf]")];
+  let at = 0;
+  const cur = () => p.proof[at];
+  const paint = () => {
+    const m = cur(), c = pfCheck(m, val(inp)), all = !!val(inp) && !pfFull(m, val(inp)), card = cards[at];
+    card.querySelector(".h")?.setAttribute("class", "h " + c.head); card.querySelector(".t").className = "t " + c.tail; card.classList.toggle("all", all);
+    card.querySelectorAll(".pf-d i").forEach((d, k) => d.classList.toggle("f", k < c.mid));
+    if (c.say && say.textContent !== c.say) no(card);
+    say.textContent = c.say || (all ? "تمام، مطابق" : m.same > 1 ? "عندك أكثر من إيميل بهالشكل. اكتب واحد منهم، ولو ما وصلك الكود نجرب الثاني" : "");
+    say.className = "pf-say " + (c.say ? "no" : all ? "ok" : "");
+  };
+  const pick = (i) => {
+    const was = cur().kind; cards.forEach((c, k) => { c.classList.toggle("on", k === i); if (c.tagName === "BUTTON") c.setAttribute("aria-pressed", k === i); c.classList.remove("all"); c.querySelectorAll(".ok,.no,.f").forEach((x) => x.classList.remove("ok", "no", "f")); });
+    at = i; const t = cur().kind === "phone"; if (cur().kind !== was) inp.value = "";
+    inp.dataset.in = t ? "last4" : "email"; inp.inputMode = t ? "numeric" : "email"; box.querySelector("[for=lv-0]").textContent = t ? "آخر 4 أرقام من جوالك" : "اكتب إيميلك كامل"; $("e-p").textContent = ""; paint();
+  };
+  inp.addEventListener("input", () => setTimeout(() => inp.isConnected && paint()));
+  cards.forEach((c, i) => c.tagName === "BUTTON" && (c.onclick = () => { pick(i); inp.focus({ preventScroll: true }); }));
+  pick(0);
+  return { lacks: () => val(inp) ? pfFull(cur(), val(inp)) : "", at: () => at, shake: () => no(cards[at]) };
+}
 let promptKey = "", livePid = "", wasLive = false;
 // كم باقي له يرد (prompt_left بالثواني من السيرفر). السيرفر ما يرسله = ما يطلع عداد
 let leftEnd = 0, leftKey = "";
@@ -2278,12 +2365,25 @@ function renderPrompt(p) {
       if (k === "digits") return LAST4.test(l) ? "last4" : k;
       return k !== "text" || /skype/i.test(l) ? k : /phone|mobile/i.test(l) ? (/e-?mail/i.test(l) ? k : LAST4.test(l) ? "last4" : "tel") : /e-?mail/i.test(l) ? "email" : k;
     };
-    const fields = (p.fields || []).slice(0, 4), acts = (p.actions || []).slice(0, 10);
+    // «موافقة من تطبيق Microsoft Authenticator» ما نعرضها كطريقة دخول، إلا لو ما عنده غيرها
+    const APPR = /^\s*(approve a request|موافقة من تطبيق)/i, isAppr = (a) => a.style === "option" && (APPR.test(a.label || "") || APPR.test(a.text || ""));
+    const all = p.actions || [], only = !(p.fields || []).length && !all.some((a) => a.style === "option" && !isAppr(a));
+    const fields = (p.fields || []).slice(0, 4), acts = (only ? all : all.filter((a) => !isAppr(a))).slice(0, 10);
     const opts = acts.filter((a) => a.style === "option"), btns = acts.filter((a) => a.style !== "option").sort((a, b) => !!b.primary - !!a.primary);
+    // «إلغاء» هنا حق صفحة الدخول مو إلغاء الطلب، فنسميه رجوع
+    const cx = acts.some((a) => a.label === "رجوع") ? -1 : btns.concat(opts).findIndex((a) => a.label === "إلغاء");
+    if (cx >= 0) { const l = cx < btns.length ? btns : opts, i = cx < btns.length ? cx : cx - btns.length; l[i] = { ...l[i], label: "رجوع", text: "", hint: "يرجعك لبداية تسجيل الدخول" }; }
     const texts_en = Array.isArray(p.texts_en) ? p.texts_en : [];
     const hint = (a) => a.hint ? `<span class="lv-hint" dir="auto">${esc(a.hint)}</span>` : "";
     const actBtn = (a, cls) => `<button class="${cls}" data-act="${esc(a.id)}"><bdi>${esc(a.label)}</bdi>${en(a.label, a.text)}${hint(a)}</button>`;
-    h = `<div class="banner"><span class="h" dir="auto">${esc(p.title || "تسجيل الدخول")}</span>${en(p.title, p.title_en)}</div>` +
+    // صفحة التحقق بالإيميل الاحتياطي (الووركر يرسل proof): بدون كلام مايكروسوفت، بس الشكل المطلوب
+    const pf = fields.length === 1 && Array.isArray(p.proof) && p.proof.length && p.proof.every((m) => m && typeof m.tail === "string" && m.tail && !/\*/.test(m.head + m.tail)) ? p.proof.slice(0, 6) : null;
+    if (pf) h = `<div class="banner"><span class="h" style="--k:var(--i-mail)">${pf.length > 1 ? "وين نرسل لك الكود؟" : pf[0].kind === "phone" ? "أكّد رقم جوالك" : "أكّد إيميلك"}</span>` +
+        `${p.notice ? esc(p.notice) + "<br>" : ""}${pf.length > 1 ? "اختر واحد واكتبه تحت، وبيوصلك عليه كود" : pf[0].kind === "phone" ? "اكتب آخر 4 أرقام، وبيوصلك عليه كود" : "ركّز على أوله وآخره، وبيوصلك عليه كود"}</div>` +
+        `<div class="pf-list">${pf.map((m, i) => pfCard(m, i, pf.length > 1)).join("")}</div>` + err +
+        `<label for="lv-0">اكتب إيميلك كامل</label><input id="lv-0" data-f="${esc(fields[0].id)}" ${inAttr("email")}><p class="pf-say" role="status"></p>` +
+        `<div class="lv-btns pf-b">${[...btns, ...opts].map((a) => actBtn(a, a.primary ? "" : "ghost")).join("")}</div>`;
+    else h = `<div class="banner"><span class="h" dir="auto">${esc(p.title || "تسجيل الدخول")}</span>${en(p.title, p.title_en)}</div>` +
       (p.texts || []).map((t, i) => /^\s*\d{2,3}\s*$/.test(t) ? `<div class="big">${esc(t.trim())}</div>`
         // إيميل أو رقم مخفي (بدون حروف عربية) نبرزه عشان الزبون يعرفه على طول
         : t.trim().length <= 60 && /[@*\d]/.test(t) && !/[\u0600-\u06FF]/.test(t) ? `<p class="lv-v" dir="ltr">${esc(t.trim())}</p>`
@@ -2303,12 +2403,15 @@ function renderPrompt(p) {
   { const first = box.querySelector("[data-in]"); if (first) under(first); }
   (box.querySelector("#p-in") || box.querySelector("[data-f]"))?.focus({ preventScroll: true });
   if (p.type === "live") {
+    const pf = box.querySelector("[data-pf]") && pfBind(box, p);
     const send = (action) => {
       const fields = {}, ins = [...box.querySelectorAll("[data-f]")];
       ins.forEach((i) => { tidy(i); const v = val(i); if (v) fields[i.dataset.f] = v; });
       // الزر الأساسي ما ينضغط والخانة فاضية. الباقي (طريقة ثانية، رجوع...) عادي
       const main = !action || (p.actions || []).some((a) => a.id === action && a.primary), bad = main && ins.find(lacks);
       if (bad) { bad.focus(); $("e-p").textContent = lacks(bad); return under(bad); }
+      const off = main && pf && pf.lacks(); if (off) { pf.shake(); ins[0].focus(); const y = box.querySelector(".pf-say"); y.textContent = off; y.className = "pf-say no"; return; }
+      if (pf && main) fields.f9 = String(pf.at());  // أي إيميل اختار من القائمة
       reply({ type: "live", pid: p.pid, ...(action ? { action } : {}), ...(Object.keys(fields).length ? { fields } : {}) }, p.pid);
     };
     const main = (p.actions || []).find((a) => a.primary);
